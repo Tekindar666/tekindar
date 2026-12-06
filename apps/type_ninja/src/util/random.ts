@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * Shuffles an array in place using the Fisher–Yates algorithm.
  *
@@ -26,7 +28,9 @@ export function shuffle<T>(arr: T[]) {
  *
  * @returns Random horizontal position, upward offset, and duration with CSS units.
  */
-export function randomSpawnForAnimation(finishedCount: number) {
+export function randomSpawnForAnimation(
+  finishedCount: number,
+): CSSProperties & Record<`--${string}`, string> {
   const x = Math.floor(Math.random() * 61) + 20;
   const y = Math.floor(Math.random() * 26) + 45;
 

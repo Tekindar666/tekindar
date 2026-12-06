@@ -1,7 +1,7 @@
 "use client";
 
 import db from "@/db/develop/db.json";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { randomSpawnForAnimation, shuffle } from "@/util/random";
 import { decorateWord } from "@/util/level";
 import styles from "./Game.module.css";
@@ -13,15 +13,27 @@ interface Char {
   status: CharStatus;
 }
 
-async function fetchWords(): Promise<string[]> {
-  const words = db.words.en;
-  return words;
+const BEST_SCORE_KEY = "type-ninja-best-score";
+const segmenter = new Intl.Segmenter();
+
+function graphemes(text: string): string[] {
+  return Array.from(segmenter.segment(text), ({ segment }) => segment);
+}
+
+function readBestScore(): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const score = Number(localStorage.getItem(BEST_SCORE_KEY) ?? 0);
+    return Number.isSafeInteger(score) && score > 0 ? score : 0;
+  } catch {
+    return 0;
+  }
 }
 
 function matchText(target: string, input: string): Char[] {
-  const typedChars = [...input];
+  const typedChars = graphemes(input);
 
-  return [...target].map((value, idx) => {
+  return graphemes(target).map((value, idx) => {
     const status: CharStatus =
       idx >= typedChars.length ? "pend" : value === typedChars[idx] ? "match" : "miss";
 
@@ -44,8 +56,8 @@ function renderStatus(chars: Char[]) {
 }
 
 export function Game() {
-  const [words, setWords] = useState<string[]>(["hello", "world"]);
-  const [currentWord, setCurrentWord] = useState("hello");
+  const [words, setWords] = useState<string[]>([]);
+  const [currentWord, setCurrentWord] = useState("");
   const [userInput, setUserInput] = useState<string>("");
   const [idx, setIdx] = useState<number>(0);
   const [spawnStyle, setSpawnStyle] = useState<ReturnType<typeof randomSpawnForAnimation> | null>(
@@ -54,53 +66,23 @@ export function Game() {
   const [missCount, setMissCount] = useState(0);
   const [finishedCount, setFinishedCount] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
-  const [bestScore, setBestScore] = useState(0);
+  const [bestScore, setBestScore] = useState(readBestScore);
   const isGameOver = missCount >= 3;
   const isPlaying = hasStarted && !isGameOver;
 
-  // fetch words list
-  useEffect(() => {
-    const fetch = async () => {
-      try {
-        const result = await fetchWords();
-        if (result) {
-          setWords(shuffle(result));
-        }
-      } catch (error) {
-        throw new Error(`error: ${error}`);
-      }
-    };
-    fetch();
-  }, []);
+  function recordBestScore(score: number) {
+    if (score <= bestScore) return;
 
-  // fetch highest score
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("type-ninja-best-score");
-      const score = saved === null ? 0 : Number(saved);
-
-      if (Number.isSafeInteger(score) && score > 0) {
-        setBestScore(score);
-      }
-    } catch (error) {
-      throw new Error(`error when reading local storage data, ${error}`);
-    }
-  }, []);
-
-  // update highest score
-  useEffect(() => {
-    if (!isGameOver || finishedCount <= bestScore) return;
-
-    setBestScore(finishedCount);
+    setBestScore(score);
 
     try {
-      localStorage.setItem("type-ninja-best-score", String(finishedCount));
+      localStorage.setItem(BEST_SCORE_KEY, String(score));
     } catch {
       // Keep the in-memory best even if saving fails.
     }
-  }, [isGameOver, finishedCount, bestScore]);
+  }
 
-  function restartGame() {
+  function startGame() {
     const shuffledWords = shuffle([...db.words.en]);
     setWords(shuffledWords);
     setCurrentWord(decorateWord(0, shuffledWords[0] ?? ""));
@@ -109,6 +91,7 @@ export function Game() {
     setMissCount(0);
     setFinishedCount(0);
     setSpawnStyle(randomSpawnForAnimation(0));
+    setHasStarted(true);
   }
 
   function advanceWord(nextFinishedCount: number) {
@@ -131,11 +114,7 @@ export function Game() {
           <button
             type="button"
             className="cursor-pointer rounded border px-6 py-3 text-2xl"
-            onClick={() => {
-              setCurrentWord(decorateWord(0, words[0] ?? ""));
-              setSpawnStyle(randomSpawnForAnimation(0));
-              setHasStarted(true);
-            }}
+            onClick={startGame}
           >
             Start game
           </button>
@@ -155,11 +134,13 @@ export function Game() {
       {spawnStyle && isPlaying && (
         <div
           key={idx}
-          style={spawnStyle as React.CSSProperties}
+          style={spawnStyle}
           className={`${styles.word} text-center text-5xl leading-tight tracking-wide sm:text-7xl`}
           onAnimationEnd={() => {
+            const nextMissCount = missCount + 1;
             advanceWord(finishedCount);
-            setMissCount((current) => current + 1);
+            setMissCount(nextMissCount);
+            if (nextMissCount >= 3) recordBestScore(finishedCount);
           }}
         >
           {getWord()}
@@ -169,6 +150,7 @@ export function Game() {
       {/* Game over display */}
       {isPlaying && (
         <input
+          // oxlint-disable-next-line jsx-a11y/no-autofocus -- the input only mounts after the player presses Start or Restart, and typing is the game's only control
           autoFocus
           className="sr-only"
           aria-label="Type current word"
@@ -192,7 +174,7 @@ export function Game() {
           <button
             type="button"
             className="cursor-pointer rounded border px-6 py-3 text-2xl"
-            onClick={restartGame}
+            onClick={startGame}
           >
             Restart
           </button>
