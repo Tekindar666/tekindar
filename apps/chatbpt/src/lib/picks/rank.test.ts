@@ -13,8 +13,9 @@ import {
 const OLAF = 2;
 const none: Matchups = { strong: [], weak: [], lane: [] };
 
+const anyLane = () => true;
+
 describe("counter ranking", () => {
-  const anyLane = () => true;
   const olaf = [
     { id: 8, play: 345, win: 153 },
     { id: 10, play: 969, win: 444 },

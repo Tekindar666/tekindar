@@ -18,23 +18,24 @@ export type IconResolver = {
   champion: (id: number | null) => string | null;
 };
 
+function file(files: Map<number, string>, id: number, toPath: (name: string) => string) {
+  const name = files.get(id);
+  return name ? toPath(name) : null;
+}
+
 /** Unknown IDs, such as items newer than the Data Dragon patch, resolve to null. */
 export function iconResolver(set: IconSet | null): IconResolver {
   const icon = (id: number | null, path: (set: IconSet, id: number) => string | null) => {
     const found = set && id !== null ? path(set, id) : null;
     return found ? `${DDRAGON_CDN}/${found}` : null;
   };
-  const file = (files: Map<number, string>, id: number, toPath: (file: string) => string) => {
-    const name = files.get(id);
-    return name ? toPath(name) : null;
-  };
   return {
-    item: (id) => icon(id, (s, id) => (s.items.has(id) ? `${s.version}/img/item/${id}.png` : null)),
+    item: (id) => icon(id, (s, n) => (s.items.has(n) ? `${s.version}/img/item/${n}.png` : null)),
     spell: (id) =>
-      icon(id, (s, id) => file(s.spells, id, (name) => `${s.version}/img/spell/${name}`)),
-    rune: (id) => icon(id, (s, id) => file(s.runes, id, (path) => `img/${path}`)),
+      icon(id, (s, n) => file(s.spells, n, (name) => `${s.version}/img/spell/${name}`)),
+    rune: (id) => icon(id, (s, n) => file(s.runes, n, (path) => `img/${path}`)),
     champion: (id) =>
-      icon(id, (s, id) => file(s.champions, id, (name) => `${s.version}/img/champion/${name}`)),
+      icon(id, (s, n) => file(s.champions, n, (name) => `${s.version}/img/champion/${name}`)),
   };
 }
 

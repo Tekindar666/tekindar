@@ -85,7 +85,7 @@ export async function recommend(
   const context = new ReplyContext(locale, catalog);
   const response = await answer(intent, context, deps, pool, signal);
   return {
-    response: agentResponseSchema.parse(response) as AgentResult,
+    response: agentResponseSchema.parse(response),
     timings: { intent: intentDone - started, data: Date.now() - intentDone, llm: needsLlm },
   };
 }

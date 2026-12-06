@@ -50,12 +50,15 @@ export function BuildCard({ response }: { response: BuildResponse }) {
         ? opponent
         : null;
   const { runes, spells, starter, skill_priority: skills, core, boots } = build;
-  const rows: [string, ReactNode][] = [
-    [labels.advantage, advantage && championName(advantage, locale)],
-    [labels.playStyle, build.play_style && (playStyles[build.play_style] ?? build.play_style)],
-    [
-      labels.runes,
-      runes && (
+  const rows: { label: string; value: ReactNode }[] = [
+    { label: labels.advantage, value: advantage && championName(advantage, locale) },
+    {
+      label: labels.playStyle,
+      value: build.play_style && (playStyles[build.play_style] ?? build.play_style),
+    },
+    {
+      label: labels.runes,
+      value: runes && (
         <>
           <span className={styles.group}>
             <Chips entries={[runes.primary_tree]} size={20} />
@@ -67,13 +70,13 @@ export function BuildCard({ response }: { response: BuildResponse }) {
           </span>
         </>
       ),
-    ],
-    [labels.spells, spells && <Chips entries={spells.entries} />],
-    [labels.starter, starter && <Chips entries={starter.entries} />],
-    [labels.skills, skills?.entries.map((entry) => entry.name).join(" > ")],
-    [
-      labels.core,
-      core && (
+    },
+    { label: labels.spells, value: spells && <Chips entries={spells.entries} /> },
+    { label: labels.starter, value: starter && <Chips entries={starter.entries} /> },
+    { label: labels.skills, value: skills?.entries.map((entry) => entry.name).join(" > ") },
+    {
+      label: labels.core,
+      value: core && (
         <>
           <Chips entries={core.entries} between="→" />
           <span className={styles.sample}>
@@ -81,9 +84,9 @@ export function BuildCard({ response }: { response: BuildResponse }) {
           </span>
         </>
       ),
-    ],
-    [labels.boots, boots && <Chips entries={boots.entries} />],
-    [labels.tip, build.tip],
+    },
+    { label: labels.boots, value: boots && <Chips entries={boots.entries} /> },
+    { label: labels.tip, value: build.tip },
   ];
 
   return (
@@ -95,8 +98,8 @@ export function BuildCard({ response }: { response: BuildResponse }) {
       </p>
       <dl className={styles.rows}>
         {rows
-          .filter(([, value]) => value)
-          .map(([label, value]) => (
+          .filter(({ value }) => value)
+          .map(({ label, value }) => (
             <div key={label} className={styles.row}>
               <dt>{label}</dt>
               <dd>{value}</dd>

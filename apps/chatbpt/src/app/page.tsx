@@ -43,10 +43,10 @@ export default function Home() {
   const playerKey = player ? JSON.stringify(player) : null;
 
   useEffect(() => {
-    const pending = summaries.current;
+    const pendingSummaries = summaries.current;
     return () => {
       activeRequest.current?.abort();
-      pending.forEach((controller) => controller.abort());
+      pendingSummaries.forEach((controller) => controller.abort());
     };
   }, []);
   useEffect(() => {
@@ -59,6 +59,7 @@ export default function Home() {
   }, [playerKey]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- scroll to the newest message, status, or error when one appears, not on every keystroke
   }, [messages.length, pending, error]);
 
   async function sendMessage() {
@@ -81,7 +82,7 @@ export default function Home() {
         body: JSON.stringify({
           messages: conversation
             .slice(-MAX_CHAT_MESSAGES)
-            .map(({ role, content }) => ({ role, content })),
+            .map((message) => ({ role: message.role, content: message.content })),
           ...(player && { player }),
           model,
           locale,
@@ -229,7 +230,7 @@ export default function Home() {
               )}
             </article>
           ))}
-          {pending && <p role="status">{t.chat.thinking}</p>}
+          {pending && <output>{t.chat.thinking}</output>}
         </div>
         {error && (
           <p role="alert" className={styles.error}>

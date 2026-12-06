@@ -41,7 +41,7 @@ export function matchupsInto(
 const winning = (evidence: Evidence[]) => evidence.filter((entry) => entry.rate > 50);
 
 export function statisticalCounters(evidence: Evidence[], limit = MAX_COUNTER_PICKS): Evidence[] {
-  return winning(evidence).sort(byRateThenSample).slice(0, limit);
+  return winning(evidence).toSorted(byRateThenSample).slice(0, limit);
 }
 
 /** Pool champions that win the matchup, most personal games first. */
@@ -53,7 +53,7 @@ export function poolPicks(
   const games = new Map(pool.map((entry) => [entry.id, entry.games]));
   return winning(evidence)
     .filter((entry) => games.has(entry.id))
-    .sort((a, b) => games.get(b.id)! - games.get(a.id)! || byRateThenSample(a, b))
+    .toSorted((a, b) => games.get(b.id)! - games.get(a.id)! || byRateThenSample(a, b))
     .slice(0, limit);
 }
 
@@ -67,7 +67,7 @@ export function rankLane(entries: LaneEntry[], idForName: (name: string) => numb
         ? []
         : [{ id, rate: round2((100 * entry.win) / entry.play), games: entry.play }];
     })
-    .sort(byRateThenSample);
+    .toSorted(byRateThenSample);
 }
 
 export function blindPoolPick(pool: PoolEntry[], laneIds: Set<number>) {
@@ -75,7 +75,7 @@ export function blindPoolPick(pool: PoolEntry[], laneIds: Set<number>) {
     pool
       .filter((entry) => laneIds.has(entry.id) && entry.games > 0)
       .map((entry) => ({ ...entry, rate: entry.wins / entry.games }))
-      .sort((a, b) => b.rate - a.rate || b.games - a.games || a.id - b.id)[0] ?? null
+      .toSorted((a, b) => b.rate - a.rate || b.games - a.games || a.id - b.id)[0] ?? null
   );
 }
 
@@ -106,6 +106,6 @@ export function chooseBan(pickId: number, matchups: Matchups): Evidence | null {
       .filter((entry) => entry.play > 0 && entry.id !== pickId)
       .map((entry) => ({ id: entry.id, rate: analysedRate(entry), games: entry.play }))
       .filter((entry) => entry.rate < 50)
-      .sort((a, b) => a.rate - b.rate || b.games - a.games || a.id - b.id)[0] ?? null
+      .toSorted((a, b) => a.rate - b.rate || b.games - a.games || a.id - b.id)[0] ?? null
   );
 }

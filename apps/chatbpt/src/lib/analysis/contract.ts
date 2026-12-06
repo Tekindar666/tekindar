@@ -40,6 +40,10 @@ export const analysisResponseSchema = z.strictObject({
 });
 
 export type Region = (typeof REGIONS)[number];
+
+export function isRegion(value: string): value is Region {
+  return REGIONS.some((region) => region === value);
+}
 export type Player = z.infer<typeof playerSchema>;
 export type AnalysisRequest = z.infer<typeof analysisRequestSchema>;
 export type AnalysisResponse = z.infer<typeof analysisResponseSchema>;

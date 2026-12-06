@@ -20,5 +20,5 @@ export async function login(_state: LoginState, formData: FormData): Promise<Log
     path: "/",
     maxAge: SESSION_SECONDS,
   });
-  redirect("/");
+  return redirect("/");
 }

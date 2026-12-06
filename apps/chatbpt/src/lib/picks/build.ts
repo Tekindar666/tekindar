@@ -13,7 +13,7 @@ export function mostPlayed<T extends BuildOption>(options: T[]): T | null {
   return (
     options
       .filter((option) => option.play > 0 && option.entries.length > 0)
-      .sort((a, b) => b.play - a.play || b.win / b.play - a.win / a.play)[0] ?? null
+      .toSorted((a, b) => b.play - a.play || b.win / b.play - a.win / a.play)[0] ?? null
   );
 }
 
@@ -22,17 +22,19 @@ const sample = (option: BuildOption) => ({
   win_rate: round2((100 * option.win) / option.play),
 });
 
+const withIcons = (entries: BuildEntry[], icon: (id: number | null) => string | null) =>
+  entries.map((entry) => ({ name: entry.name, icon: icon(entry.id) }));
+
+const pick = (choices: BuildOption[], icon: (id: number | null) => string | null) => {
+  const best = mostPlayed(choices);
+  return best ? { entries: withIcons(best.entries, icon), ...sample(best) } : null;
+};
+
 export function selectBuild(
   data: BuildData,
   icons: IconResolver,
   options: { includeTip: boolean },
 ): Omit<Build, "portraits"> {
-  const withIcons = (entries: BuildEntry[], icon: (id: number | null) => string | null) =>
-    entries.map((entry) => ({ name: entry.name, icon: icon(entry.id) }));
-  const pick = (choices: BuildOption[], icon: (id: number | null) => string | null) => {
-    const best = mostPlayed(choices);
-    return best ? { entries: withIcons(best.entries, icon), ...sample(best) } : null;
-  };
   const runes = mostPlayed(data.runes.filter((page) => page.secondary.length > 0));
   return {
     runes: runes

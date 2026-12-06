@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   REGIONS,
   analysisResponseSchema,
+  isRegion,
   playerSchema,
   type Region,
 } from "@/lib/analysis/contract";
@@ -95,9 +96,9 @@ function ProfileForm({ saved }: { saved: SavedProfile | null }) {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(130_000)]),
       });
       if (!response.ok) throw new Error("request failed");
-      const result = analysisResponseSchema.safeParse(await response.json());
-      if (!result.success) throw new Error("invalid reply");
-      saveProfile({ player, analysis: result.data.analysis, model, locale });
+      const reply = analysisResponseSchema.safeParse(await response.json());
+      if (!reply.success) throw new Error("invalid reply");
+      saveProfile({ player, analysis: reply.data.analysis, model, locale });
     } catch {
       if (controller.signal.aborted) return;
       setError(t.profile.errors.failed);
@@ -151,7 +152,10 @@ function ProfileForm({ saved }: { saved: SavedProfile | null }) {
           {t.profile.region}
           <select
             value={region}
-            onChange={(event) => setRegion(event.target.value as Region)}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (isRegion(value)) setRegion(value);
+            }}
             disabled={pending}
           >
             {REGIONS.map((code) => (

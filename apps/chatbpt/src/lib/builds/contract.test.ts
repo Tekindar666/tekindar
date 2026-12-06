@@ -47,6 +47,14 @@ function response(): BuildResponse {
 
 const valid = (data: unknown) => buildResponseSchema.safeParse(data).success;
 
+const withIcon = (icon: string) => ({
+  ...response(),
+  build: {
+    ...response().build!,
+    core: { ...response().build!.core!, entries: [entry("Eclipse", icon)] },
+  },
+});
+
 describe("build contract", () => {
   it("accepts a matchup build with missing pieces", () => {
     expect(valid(response())).toBe(true);
@@ -73,13 +81,6 @@ describe("build contract", () => {
   });
 
   it("only allows icons from Data Dragon", () => {
-    const withIcon = (icon: string) => ({
-      ...response(),
-      build: {
-        ...response().build!,
-        core: { ...response().build!.core!, entries: [entry("Eclipse", icon)] },
-      },
-    });
     expect(valid(withIcon(ICON))).toBe(true);
     expect(valid(withIcon("https://evil.example/pixel.png"))).toBe(false);
     expect(valid(withIcon("https://ddragon.leagueoflegends.com.evil.example/x.png"))).toBe(false);

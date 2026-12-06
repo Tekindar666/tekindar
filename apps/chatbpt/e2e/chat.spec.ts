@@ -57,8 +57,18 @@ const blindReply = {
   limitations: [],
 };
 
+type AgentBody = { messages: { role: string; content: string }[] };
+
+const entry = (name: string, icon: string | null = null) => ({ name, icon });
+
+function lastBody(bodies: AgentBody[]) {
+  const body = bodies.at(-1);
+  if (!body) throw new Error("no agent request was sent");
+  return body;
+}
+
 async function mockAgent(page: Page, handler: (route: Route) => Promise<void>) {
-  const bodies: unknown[] = [];
+  const bodies: AgentBody[] = [];
   await page.route("**/api/agent", async (route) => {
     bodies.push(route.request().postDataJSON());
     await handler(route);
@@ -100,7 +110,7 @@ test("keeps a conversation and sends it as context", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "You" })).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Assistant" })).toHaveCount(2);
 
-  const second = bodies.at(-1) as { messages: { role: string; content: string }[] };
+  const second = lastBody(bodies);
   expect(second.messages.map((message) => message.role)).toEqual(["user", "assistant", "user"]);
   expect(second.messages[1].content).toContain("Counters: **Warwick** 55.7% (1,000 games)");
   expect(second.messages[2]).toEqual({ role: "user", content: "那盲选呢？" });
@@ -241,7 +251,6 @@ test("shows a build card with icons, without a summary, and sends it back as tex
     return route.fulfill({ contentType: "image/png", body: Buffer.from(PIXEL, "base64") });
   });
   const cdn = "https://ddragon.leagueoflegends.com/cdn/16.23.1/img";
-  const entry = (name: string, icon: string | null = null) => ({ name, icon });
   const bodies = await mockAgent(page, (route) =>
     route.fulfill({
       json: {
@@ -305,7 +314,7 @@ test("shows a build card with icons, without a summary, and sends it back as tex
   );
   await expect(card.getByText("2× Health Potion")).toBeVisible();
   await expect(card.locator("img")).toHaveCount(3);
-  expect(icons.sort()).toEqual([
+  expect(icons.toSorted()).toEqual([
     `${cdn}/champion/Aatrox.png`,
     `${cdn}/champion/Olaf.png`,
     `${cdn}/item/6692.png`,
@@ -316,7 +325,7 @@ test("shows a build card with icons, without a summary, and sends it back as tex
   await page.getByLabel("Message").fill("符文呢？");
   await page.getByLabel("Message").press("Enter");
   await expect(page.getByRole("heading", { name: "Assistant" })).toHaveCount(2);
-  const second = bodies.at(-1) as { messages: { role: string; content: string }[] };
+  const second = lastBody(bodies);
   expect(second.messages[1].content).toContain(
     "Items: Eclipse → Sundered Sky → Death's Dance (119 games, 57.1% win)",
   );
@@ -343,7 +352,7 @@ test("sends only the last 10 messages", async ({ page }) => {
     await expect(page.getByRole("heading", { name: "Assistant" })).toHaveCount(turn);
   }
 
-  const last = bodies.at(-1) as { messages: { role: string; content: string }[] };
+  const last = lastBody(bodies);
   expect(last.messages).toHaveLength(10);
   expect(last.messages[0]).toEqual({ role: "assistant", content: expect.any(String) });
   expect(last.messages.at(-1)).toEqual({ role: "user", content: "question 6" });
@@ -454,7 +463,7 @@ test("a failed message returns to the box and leaves the conversation intact", a
   fail = false;
   await input.press("Enter");
   await expect(page.getByRole("heading", { name: "Assistant" })).toHaveCount(2);
-  const retry = bodies.at(-1) as { messages: { role: string }[] };
+  const retry = lastBody(bodies);
   expect(retry.messages.map((message) => message.role)).toEqual(["user", "assistant", "user"]);
 });
 

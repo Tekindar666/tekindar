@@ -9,7 +9,7 @@ import type { Locale } from "../i18n/locales";
 import type { IconSet } from "../ddragon/icons";
 import type { Intent } from "../intent/parse";
 import type { BuildData, Matchup, Matchups } from "../opgg/api";
-import { recommend, type RecommendDeps } from "./recommend";
+import { recommend, type AgentResult, type RecommendDeps } from "./recommend";
 
 const catalog = parseCatalog(
   readFileSync(".agents/skills/chinese-champion-aliases/SKILL.md", "utf8"),
@@ -144,17 +144,48 @@ const ask = (content: string, extra: Partial<AgentRequest> = {}): AgentRequest =
   ...extra,
 });
 
-describe("counter recommendations", () => {
-  const picks = (response: unknown) =>
-    (response as CounterResponse).recommendations.map((pick) => [
-      pick.champion.english_name,
-      pick.category,
-    ]);
+function counterOf(response: AgentResult): CounterResponse {
+  if (response.type !== "counter_recommendations") throw new Error(`got ${response.type}`);
+  return response;
+}
 
+function blindOf(response: AgentResult): BlindPickResponse {
+  if (response.type !== "blind_pick_recommendations") throw new Error(`got ${response.type}`);
+  return response;
+}
+
+function buildOf(response: AgentResult): BuildResponse {
+  if (response.type !== "build_recommendation") throw new Error(`got ${response.type}`);
+  return response;
+}
+
+const picks = (response: AgentResult) =>
+  counterOf(response).recommendations.map((pick) => [pick.champion.english_name, pick.category]);
+
+const buildIntent = (intent: Partial<Intent>) =>
+  vi.fn(async (): Promise<Intent> => ({
+    mode: "build",
+    championId: AATROX,
+    opponentId: OLAF,
+    position: "top",
+    ...intent,
+  }));
+
+async function buildFor(
+  intent: Partial<Intent>,
+  overrides: Partial<RecommendDeps> = {},
+  locale: Locale = "en",
+) {
+  const d = deps({ parseIntent: buildIntent(intent), ...overrides });
+  const { response } = await recommend(ask("我选剑魔，出装呢？", { locale }), d, catalog);
+  return { d, build: buildOf(response) };
+}
+
+describe("counter recommendations", () => {
   it("puts winning pool champions first, then lane counters, from one matchup list", async () => {
     const d = deps();
     const { response, timings } = await recommend(ask("how to beat mordekaiser top"), d, catalog);
-    const counter = response as CounterResponse;
+    const counter = counterOf(response);
 
     expect(timings.llm).toBe(false);
     expect(d.parseIntent).not.toHaveBeenCalled();
@@ -271,7 +302,7 @@ describe("counter recommendations", () => {
 describe("blind-pick recommendations", () => {
   it("returns a pool pick and an accessible pick, each with a ban", async () => {
     const { response } = await recommend(ask("top lane blind pick"), deps(), catalog);
-    const blind = response as BlindPickResponse;
+    const blind = blindOf(response);
     expect(blind.status).toBe("ok");
     expect(
       blind.recommendations.map((pick) => [
@@ -301,31 +332,11 @@ describe("blind-pick recommendations", () => {
   it("merges the categories when one champion wins both", async () => {
     const d = deps({ getRankedPool: vi.fn(async () => [{ id: GAREN, games: 3, wins: 3 }]) });
     const { response } = await recommend(ask("top blind"), d, catalog);
-    expect((response as BlindPickResponse).recommendations.map((pick) => pick.category)).toEqual([
-      "both",
-    ]);
+    expect(blindOf(response).recommendations.map((pick) => pick.category)).toEqual(["both"]);
   });
 });
 
 describe("build recommendations", () => {
-  const buildIntent = (intent: Partial<Intent>) =>
-    vi.fn(async (): Promise<Intent> => ({
-      mode: "build",
-      championId: AATROX,
-      opponentId: OLAF,
-      position: "top",
-      ...intent,
-    }));
-  const buildFor = async (
-    intent: Partial<Intent>,
-    overrides: Partial<RecommendDeps> = {},
-    locale: Locale = "en",
-  ) => {
-    const d = deps({ parseIntent: buildIntent(intent), ...overrides });
-    const { response } = await recommend(ask("我选剑魔，出装呢？", { locale }), d, catalog);
-    return { d, build: response as BuildResponse };
-  };
-
   it("returns the matchup build against the opponent", async () => {
     const { d, build } = await buildFor({});
     expect(d.getBuild).toHaveBeenCalledWith("AATROX", "top", "OLAF", "en", undefined);

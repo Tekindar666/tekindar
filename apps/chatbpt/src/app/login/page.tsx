@@ -20,6 +20,7 @@ export default function LoginPage() {
             name="password"
             autoComplete="current-password"
             required
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- the password is the only field on this page
             autoFocus
           />
         </label>

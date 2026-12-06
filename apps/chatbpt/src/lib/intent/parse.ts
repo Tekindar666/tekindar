@@ -1,4 +1,7 @@
-import { REGIONS, type Player } from "../analysis/contract";
+import { REGIONS, isRegion, type Player } from "../analysis/contract";
+
+const segmenter = new Intl.Segmenter();
+const graphemeCount = (text: string) => [...segmenter.segment(text)].length;
 import type { ChatMessage } from "../agent/contract";
 import type { Catalog } from "../champions/catalog";
 import type { Position } from "../opgg/api";
@@ -54,7 +57,7 @@ const OTHER_TOPIC_WORDS = [
   "guide",
 ];
 
-const isAscii = (text: string) => /^[\x00-\x7f]+$/.test(text);
+const isAscii = (text: string) => /^\p{ASCII}+$/u.test(text);
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 function wordPattern(word: string) {
@@ -66,7 +69,7 @@ function wordPattern(word: string) {
 function takeMatches(text: string, words: string[]) {
   let remaining = text;
   let found = false;
-  for (const word of [...words].sort((a, b) => b.length - a.length)) {
+  for (const word of words.toSorted((a, b) => b.length - a.length)) {
     const pattern = wordPattern(word);
     if (pattern.test(remaining)) {
       found = true;
@@ -91,8 +94,8 @@ let aliasCache: { catalog: Catalog; aliases: string[] } | undefined;
 function matchableAliases(catalog: Catalog) {
   if (aliasCache?.catalog !== catalog) {
     const aliases = [...catalog.aliasIndex.keys()]
-      .filter((alias) => [...alias].length > 1 || SAFE_SINGLE_CHARACTER_NAMES.has(alias))
-      .sort((a, b) => b.length - a.length);
+      .filter((alias) => graphemeCount(alias) > 1 || SAFE_SINGLE_CHARACTER_NAMES.has(alias))
+      .toSorted((a, b) => b.length - a.length);
     aliasCache = { catalog, aliases };
   }
   return aliasCache.aliases;
@@ -145,14 +148,9 @@ export function resolveIntent(messages: ChatMessage[], catalog: Catalog): Resolv
   const parsed = messages
     .filter((message) => message.role === "user")
     .map((message) => parseMessage(message.content, catalog))
-    .reverse();
+    .toReversed();
   const [latest, ...rest] = parsed;
   const earlier = rest.filter((message) => !isOtherTopic(message) && !message.build);
-  const unresolved = (position: Position | null): ResolvedIntent => ({
-    intent: { mode: null, championId: null, opponentId: null, position },
-    needsLlm: true,
-  });
-
   if (latest.build) return unresolved(latest.position);
   if (isOtherTopic(latest)) {
     return {
@@ -196,23 +194,28 @@ export function resolveIntent(messages: ChatMessage[], catalog: Catalog): Resolv
   };
 }
 
+const unresolved = (position: Position | null): ResolvedIntent => ({
+  intent: { mode: null, championId: null, opponentId: null, position },
+  needsLlm: true,
+});
+
 const isOtherTopic = (message: ParsedMessage) =>
   message.otherTopic && !message.blind && !message.counter;
 
 const REGION_PATTERN = new RegExp(`(?<![A-Za-z0-9])(${REGIONS.join("|")})(?![A-Za-z0-9])`);
 
 export function findPlayerInMessages(messages: ChatMessage[]): Player | null {
-  for (const message of [...messages].reverse()) {
+  for (const message of messages.toReversed()) {
     if (message.role !== "user") continue;
     const id = message.content.match(
       /(?:^|\s)([^\s#]{3,16})#([^\s#]{2,5})(?=\s|$|[,，。.!?！？])/u,
     );
     const region = message.content.match(REGION_PATTERN);
-    if (id && region) {
+    if (id && region && isRegion(region[1])) {
       return {
         game_name: id[1],
         tag_line: id[2],
-        region: region[1] as Player["region"],
+        region: region[1],
       };
     }
   }

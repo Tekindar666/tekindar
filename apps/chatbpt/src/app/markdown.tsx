@@ -9,12 +9,18 @@ function withoutNode<T extends { node?: unknown }>(props: T) {
   return rest;
 }
 
-const heading: Components["h1"] = (props) => <h3 {...withoutNode(props)} />;
+const heading: Components["h1"] = ({ children, ...props }) => (
+  <h3 {...withoutNode(props)}>{children}</h3>
+);
 
 const components: Components = {
   h1: heading,
   h2: heading,
-  a: (props) => <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer" />,
+  a: ({ children, ...props }) => (
+    <a {...withoutNode(props)} target="_blank" rel="noopener noreferrer">
+      {children}
+    </a>
+  ),
   img: () => null,
 };
 

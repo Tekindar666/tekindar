@@ -14,6 +14,7 @@ let connection: Promise<Client> | null = null;
 async function connect() {
   const client = new Client({ name: "chatbpt", version: "0.1.0" });
   await client.connect(new StreamableHTTPClientTransport(new URL(OPGG_URL)));
+  // oxlint-disable-next-line unicorn/prefer-add-event-listener -- the MCP Client exposes onclose as a callback, not an EventTarget
   client.onclose = () => {
     connection = null;
   };

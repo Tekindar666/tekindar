@@ -10,6 +10,7 @@ export class TtlCache {
 
   get<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
     const cached = this.entries.get(key);
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- callers give each value type its own key prefix, so a key always holds the type it was stored with
     if (cached && cached.expires > this.now()) return cached.value as Promise<T>;
 
     const value = load();

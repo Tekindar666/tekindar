@@ -352,8 +352,14 @@ const GENERAL_BUILD_FIELDS = [
   "data.skill_masteries.{ids[],play,win}",
 ];
 
-const pair = (names: string[], ids: number[]): BuildEntry[] =>
-  names.map((name, index) => ({ name, id: ids[index] ?? null }));
+const pair = (names: string[], entryIds: number[]): BuildEntry[] =>
+  names.map((name, index) => ({ name, id: entryIds[index] ?? null }));
+
+const items = (entry: z.infer<typeof itemsEntry>) => ({
+  entries: pair(entry.ids_names, entry.ids),
+  play: entry.play,
+  win: entry.win,
+});
 
 /** Build for the champion in a lane: against the opponent when given, otherwise the general build. */
 export function getBuild(
@@ -389,11 +395,6 @@ export function getBuild(
           signal,
         );
     const { my_champion: mine, opponent_champion: theirs, data } = buildSchema.parse(raw);
-    const items = (entry: z.infer<typeof itemsEntry>) => ({
-      entries: pair(entry.ids_names, entry.ids),
-      play: entry.play,
-      win: entry.win,
-    });
     const advantage = data.lane_advantage_champion;
     return {
       runes: data.runes.map((entry) => ({
