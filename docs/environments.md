@@ -14,6 +14,7 @@ Don't edit `.env.local` by hand. Change the value on the platform, then pull aga
 | `apps/chatbpt` | Vercel project `chatbpt`, Development | `apps/chatbpt/.env.local` |
 | `apps/type_ninja` | Vercel project `type-ninja` (no env vars yet) | none |
 | `apps/portfolio` | Vercel project `portfolio` (no env vars yet) | none |
+| `apps/effect-admin` | not deployed yet (homelab later); set `GITHUB_TOKEN` by hand | `apps/effect-admin/.env.local` |
 
 Backend runtime variables such as `CLERK_JWT_ISSUER_DOMAIN` live on the Convex deployment itself, not in a local file.
 
