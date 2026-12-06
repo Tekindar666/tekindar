@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import db from '@/db/develop/db.json';
-import { useEffect, useState } from 'react';
-import { randomSpawnForAnimation, shuffle } from '@/util/random';
-import { decorateWord } from '@/util/level';
-import styles from './Game.module.css';
+import db from "@/db/develop/db.json";
+import { useEffect, useState } from "react";
+import { randomSpawnForAnimation, shuffle } from "@/util/random";
+import { decorateWord } from "@/util/level";
+import styles from "./Game.module.css";
 
-type CharStatus = 'match' | 'miss' | 'pend';
+type CharStatus = "match" | "miss" | "pend";
 
 interface Char {
   value: string;
@@ -23,11 +23,7 @@ function matchText(target: string, input: string): Char[] {
 
   return [...target].map((value, idx) => {
     const status: CharStatus =
-      idx >= typedChars.length
-        ? 'pend'
-        : value === typedChars[idx]
-          ? 'match'
-          : 'miss';
+      idx >= typedChars.length ? "pend" : value === typedChars[idx] ? "match" : "miss";
 
     return { value, status };
   });
@@ -35,9 +31,9 @@ function matchText(target: string, input: string): Char[] {
 
 function renderStatus(chars: Char[]) {
   const colors: Record<CharStatus, string> = {
-    match: 'text-zen-foreground line-through',
-    miss: 'text-[#522929]',
-    pend: 'text-zen-muted',
+    match: "text-zen-foreground line-through",
+    miss: "text-[#522929]",
+    pend: "text-zen-muted",
   };
 
   return chars.map(({ value, status }, idx) => (
@@ -48,13 +44,13 @@ function renderStatus(chars: Char[]) {
 }
 
 export function Game() {
-  const [words, setWords] = useState<string[]>(['hello', 'world']);
-  const [currentWord, setCurrentWord] = useState('hello');
-  const [userInput, setUserInput] = useState<string>('');
+  const [words, setWords] = useState<string[]>(["hello", "world"]);
+  const [currentWord, setCurrentWord] = useState("hello");
+  const [userInput, setUserInput] = useState<string>("");
   const [idx, setIdx] = useState<number>(0);
-  const [spawnStyle, setSpawnStyle] = useState<ReturnType<
-    typeof randomSpawnForAnimation
-  > | null>(null);
+  const [spawnStyle, setSpawnStyle] = useState<ReturnType<typeof randomSpawnForAnimation> | null>(
+    null,
+  );
   const [missCount, setMissCount] = useState(0);
   const [finishedCount, setFinishedCount] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
@@ -80,7 +76,7 @@ export function Game() {
   // fetch highest score
   useEffect(() => {
     try {
-      const saved = localStorage.getItem('type-ninja-best-score');
+      const saved = localStorage.getItem("type-ninja-best-score");
       const score = saved === null ? 0 : Number(saved);
 
       if (Number.isSafeInteger(score) && score > 0) {
@@ -98,7 +94,7 @@ export function Game() {
     setBestScore(finishedCount);
 
     try {
-      localStorage.setItem('type-ninja-best-score', String(finishedCount));
+      localStorage.setItem("type-ninja-best-score", String(finishedCount));
     } catch {
       // Keep the in-memory best even if saving fails.
     }
@@ -107,9 +103,9 @@ export function Game() {
   function restartGame() {
     const shuffledWords = shuffle([...db.words.en]);
     setWords(shuffledWords);
-    setCurrentWord(decorateWord(0, shuffledWords[0] ?? ''));
+    setCurrentWord(decorateWord(0, shuffledWords[0] ?? ""));
     setIdx(0);
-    setUserInput('');
+    setUserInput("");
     setMissCount(0);
     setFinishedCount(0);
     setSpawnStyle(randomSpawnForAnimation(0));
@@ -118,8 +114,8 @@ export function Game() {
   function advanceWord(nextFinishedCount: number) {
     const nextIdx = idx + 1;
     setIdx(nextIdx);
-    setCurrentWord(decorateWord(nextFinishedCount, words[nextIdx] ?? ''));
-    setUserInput('');
+    setCurrentWord(decorateWord(nextFinishedCount, words[nextIdx] ?? ""));
+    setUserInput("");
     setSpawnStyle(randomSpawnForAnimation(nextFinishedCount));
   }
 
@@ -136,7 +132,7 @@ export function Game() {
             type="button"
             className="cursor-pointer rounded border px-6 py-3 text-2xl"
             onClick={() => {
-              setCurrentWord(decorateWord(0, words[0] ?? ''));
+              setCurrentWord(decorateWord(0, words[0] ?? ""));
               setSpawnStyle(randomSpawnForAnimation(0));
               setHasStarted(true);
             }}

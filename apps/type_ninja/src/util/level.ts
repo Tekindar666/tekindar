@@ -32,7 +32,7 @@ function countLevel(finishedCount: number): number {
  */
 export function decorateWord(finishedCount: number, word: string): string {
   if (!word) {
-    return '';
+    return "";
   }
 
   const level = countLevel(finishedCount);
@@ -43,17 +43,17 @@ export function decorateWord(finishedCount: number, word: string): string {
 
     // cap first letter
     case 1: {
-      const wordArr = word.split('');
+      const wordArr = word.split("");
       wordArr[0] = word[0].toUpperCase();
-      return wordArr.join('');
+      return wordArr.join("");
     }
 
     // cap a random char
     case 2: {
-      const wordArr = word.split('');
+      const wordArr = word.split("");
       const randIdx = Math.floor(Math.random() * wordArr.length);
       wordArr[randIdx] = word[randIdx].toUpperCase();
-      return wordArr.join('');
+      return wordArr.join("");
     }
 
     // add a number to end
@@ -65,7 +65,7 @@ export function decorateWord(finishedCount: number, word: string): string {
 
     // surround with special char
     case 4: {
-      const SPECIAL_CHARACTERS = '!@#$%^&*()_+-=[]{}';
+      const SPECIAL_CHARACTERS = "!@#$%^&*()_+-=[]{}";
       const idx1 = Math.floor(Math.random() * SPECIAL_CHARACTERS.length);
       const idx2 = Math.floor(Math.random() * SPECIAL_CHARACTERS.length);
       return SPECIAL_CHARACTERS[idx1] + word + SPECIAL_CHARACTERS[idx2];

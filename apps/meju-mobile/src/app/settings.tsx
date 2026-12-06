@@ -40,11 +40,15 @@ export default function SettingsPage() {
   return (
     <AppScreen>
       <LanguageSelect />
-      <AppText variant="heading" accessibilityRole="header">{m.account}</AppText>
+      <AppText variant="heading" accessibilityRole="header">
+        {m.account}
+      </AppText>
       <AccountAuth isSignedIn={isSignedIn} />
       {isSignedIn ? (
         <View style={layoutStyles.group}>
-          <AppText>{user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? m.signedIn}</AppText>
+          <AppText>
+            {user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? m.signedIn}
+          </AppText>
           <AppText variant="muted" accessibilityLiveRegion="polite">
             {isConnecting
               ? m.connectingAccount
@@ -55,7 +59,9 @@ export default function SettingsPage() {
           <AppButton
             title={isSigningOut ? m.signingOut : m.signOut}
             disabled={isSigningOut}
-            onPress={() => { void handleSignOut(); }}
+            onPress={() => {
+              void handleSignOut();
+            }}
           />
         </View>
       ) : null}

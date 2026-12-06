@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { createBlogCatalog } from "./blog-catalog";
 
 const info = { title: "Title", date: "2026-10-19", description: "Description" };
@@ -14,7 +14,10 @@ test("sorts by newest date, then slug, without filtering future posts", () => {
     },
     ["older", "zebra", "alpha", "future"],
   );
-  assert.deepEqual(posts.map(({ slug }) => slug), ["future", "alpha", "zebra", "older"]);
+  assert.deepEqual(
+    posts.map(({ slug }) => slug),
+    ["future", "alpha", "zebra", "older"],
+  );
   assert.deepEqual(createBlogCatalog({}, []), []);
 });
 

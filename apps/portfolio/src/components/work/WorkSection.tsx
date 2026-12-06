@@ -26,7 +26,9 @@ const experience = [
 export function WorkSection() {
   return (
     <section className={styles.section} aria-labelledby="work-heading">
-      <h2 id="work-heading" className={styles.heading}>Work</h2>
+      <h2 id="work-heading" className={styles.heading}>
+        Work
+      </h2>
       <ul className={styles.list}>
         {experience.map((job) => (
           <li key={`${job.company}-${job.role}`}>

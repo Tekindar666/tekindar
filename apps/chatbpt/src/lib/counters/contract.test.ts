@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { counterResponseSchema } from "./contract";
 
 const champion = (id: number) => ({
-  id, english_name: id === 82 ? "Mordekaiser" : "Warwick",
+  id,
+  english_name: id === 82 ? "Mordekaiser" : "Warwick",
   display_name: id === 82 ? "铁男" : "狼人",
 });
 
@@ -12,15 +13,17 @@ function response() {
     status: "ok" as const,
     opponent: champion(82),
     position: "top" as const,
-    recommendations: [{
-      champion: champion(19),
-      category: "statistical_counter" as "statistical_counter" | "pool_pick" | "both",
-      matchup_win_rate: 55.7,
-      matchup_games: 1000,
-      player_games: null as number | null,
-      assessment: "favorable" as "favorable" | "even" | "unfavorable",
-      reason: "返回的对局中胜率最高，不在已获取的英雄池中。",
-    }],
+    recommendations: [
+      {
+        champion: champion(19),
+        category: "statistical_counter" as "statistical_counter" | "pool_pick" | "both",
+        matchup_win_rate: 55.7,
+        matchup_games: 1000,
+        player_games: null as number | null,
+        assessment: "favorable" as "favorable" | "even" | "unfavorable",
+        reason: "返回的对局中胜率最高，不在已获取的英雄池中。",
+      },
+    ],
     message: "根据你的英雄池和 OP.GG 数据，我推荐：",
     limitations: ["英雄池仅限已获取的记录；历史胜率不保证个人结果。"],
   };
@@ -34,8 +37,11 @@ describe("counter contract", () => {
   it("accepts a pool pick with only one recorded game, but not a losing one", () => {
     const data = response();
     data.recommendations[0] = {
-      ...data.recommendations[0], category: "pool_pick", player_games: 1,
-      matchup_win_rate: 51.4, reason: "对铁男占优，且你有 1 场排位记录。",
+      ...data.recommendations[0],
+      category: "pool_pick",
+      player_games: 1,
+      matchup_win_rate: 51.4,
+      reason: "对铁男占优，且你有 1 场排位记录。",
     };
     expect(counterResponseSchema.safeParse(data).success).toBe(true);
     Object.assign(data.recommendations[0], { matchup_win_rate: 48.2, assessment: "unfavorable" });
@@ -55,8 +61,10 @@ describe("counter contract", () => {
 
   it("rejects unsupported samples, rates, and pool claims", () => {
     for (const change of [
-      { matchup_games: 0 }, { matchup_win_rate: 101 },
-      { category: "pool_pick" }, { player_games: 0 },
+      { matchup_games: 0 },
+      { matchup_win_rate: 101 },
+      { category: "pool_pick" },
+      { player_games: 0 },
       { matchup_win_rate: 48, assessment: "favorable" },
     ]) {
       const data = response();
@@ -76,11 +84,19 @@ describe("counter contract", () => {
     const pick = data.recommendations[0];
     for (const id of [20, 21, 22]) data.recommendations.push({ ...pick, champion: champion(id) });
     for (const id of [30, 31]) {
-      data.recommendations.push({ ...pick, champion: champion(id), category: "pool_pick", player_games: 3 });
+      data.recommendations.push({
+        ...pick,
+        champion: champion(id),
+        category: "pool_pick",
+        player_games: 3,
+      });
     }
     expect(counterResponseSchema.safeParse(data).success).toBe(true);
 
-    const tooManyCounters = { ...data, recommendations: [...data.recommendations, { ...pick, champion: champion(23) }] };
+    const tooManyCounters = {
+      ...data,
+      recommendations: [...data.recommendations, { ...pick, champion: champion(23) }],
+    };
     expect(counterResponseSchema.safeParse(tooManyCounters).success).toBe(false);
 
     data.recommendations[0] = { ...pick, category: "both", player_games: 3 };
@@ -90,9 +106,12 @@ describe("counter contract", () => {
   it("allows missing-data responses but not made-up recommendations", () => {
     const data = { ...response(), status: "insufficient_data", recommendations: [] };
     expect(counterResponseSchema.safeParse(data).success).toBe(true);
-    expect(counterResponseSchema.safeParse({
-      ...data, recommendations: response().recommendations,
-    }).success).toBe(false);
+    expect(
+      counterResponseSchema.safeParse({
+        ...data,
+        recommendations: response().recommendations,
+      }).success,
+    ).toBe(false);
   });
 
   it("requires identity of the opponent and lane for recommendations", () => {
@@ -102,8 +121,12 @@ describe("counter contract", () => {
 
   it("permits clarification without an opponent, lane, or picks", () => {
     const data = {
-      ...response(), status: "needs_clarification", recommendations: [],
-      opponent: null, position: null, message: "你的 Riot ID 和服务器是什么？",
+      ...response(),
+      status: "needs_clarification",
+      recommendations: [],
+      opponent: null,
+      position: null,
+      message: "你的 Riot ID 和服务器是什么？",
     };
     expect(counterResponseSchema.safeParse(data).success).toBe(true);
   });

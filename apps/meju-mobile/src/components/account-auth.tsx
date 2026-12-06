@@ -16,7 +16,11 @@ const AuthControls = lazy(
 export function AccountAuth(props: AccountAuthProps) {
   const { m } = useAppLocale();
   return (
-    <Suspense fallback={<ActivityIndicator color={tokens.color.muted} accessibilityLabel={m.loadingAccount} />}>
+    <Suspense
+      fallback={
+        <ActivityIndicator color={tokens.color.muted} accessibilityLabel={m.loadingAccount} />
+      }
+    >
       <AuthControls {...props} />
     </Suspense>
   );

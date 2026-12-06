@@ -35,19 +35,21 @@ export function searchRecipes<T extends SearchableRecipe>(recipes: T[], query: s
   const normalized = normalize(query);
   if (!normalized) return recipes;
   const tokens = normalized.split(/\s+/);
-  return recipes
-    .map((recipe) => {
-      const nameMatches = tokens.filter((token) => matches(recipe.name, token)).length;
-      const allMatch = tokens.every(
-        (token) =>
-          matches(recipe.name, token) ||
-          recipe.ingredients.some((ingredient) => matches(ingredient, token)),
-      );
-      const score = normalize(recipe.name) === normalized ? tokens.length + 1 : nameMatches;
-      return { recipe, score, allMatch };
-    })
-    .filter(({ allMatch }) => allMatch)
-    // oxlint-disable-next-line unicorn/no-array-sort -- sorts the fresh array from filter(); meju-mobile also imports this file and React Native 0.88's Hermes lacks toSorted()
-    .sort((a, b) => b.score - a.score)
-    .map(({ recipe }) => recipe);
+  return (
+    recipes
+      .map((recipe) => {
+        const nameMatches = tokens.filter((token) => matches(recipe.name, token)).length;
+        const allMatch = tokens.every(
+          (token) =>
+            matches(recipe.name, token) ||
+            recipe.ingredients.some((ingredient) => matches(ingredient, token)),
+        );
+        const score = normalize(recipe.name) === normalized ? tokens.length + 1 : nameMatches;
+        return { recipe, score, allMatch };
+      })
+      .filter(({ allMatch }) => allMatch)
+      // oxlint-disable-next-line unicorn/no-array-sort -- sorts the fresh array from filter(); meju-mobile also imports this file and React Native 0.88's Hermes lacks toSorted()
+      .sort((a, b) => b.score - a.score)
+      .map(({ recipe }) => recipe)
+  );
 }

@@ -3,7 +3,13 @@ import { getAliasSkill, getCatalog } from "@/lib/champions/load";
 import { getIconSet } from "@/lib/ddragon/api";
 import { parseIntentWithLlm } from "@/lib/intent/llm";
 import {
-  getBuild, getDifficulties, getLaneMatchups, getLaneMeta, getMainPositions, getMatchups, getRankedPool,
+  getBuild,
+  getDifficulties,
+  getLaneMatchups,
+  getLaneMeta,
+  getMainPositions,
+  getMatchups,
+  getRankedPool,
 } from "@/lib/opgg/api";
 import { recommend, type RecommendDeps } from "@/lib/picks/recommend";
 
@@ -34,7 +40,8 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json(
       {
-        error: "Expected 1-10 messages ending with a user message, optional player identity, and a supported model.",
+        error:
+          "Expected 1-10 messages ending with a user message, optional player identity, and a supported model.",
       },
       { status: 400 },
     );

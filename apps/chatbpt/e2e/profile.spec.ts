@@ -3,7 +3,8 @@ import { expect, test } from "./fixtures";
 const player = { game_name: "Tekindar666", tag_line: "8848", region: "NA" };
 const saved = {
   player,
-  analysis: "### 当前排位\n黄金 II，46 LP。\n\n| 英雄 | 场次 |\n| --- | --- |\n| 塞拉斯 (Sylas) | 16 |",
+  analysis:
+    "### 当前排位\n黄金 II，46 LP。\n\n| 英雄 | 场次 |\n| --- | --- |\n| 塞拉斯 (Sylas) | 16 |",
 };
 
 test("generates, saves, and reloads an analysis", async ({ page }) => {
@@ -18,7 +19,9 @@ test("generates, saves, and reloads an analysis", async ({ page }) => {
   await page.getByLabel("Tag").fill("#8848");
   await page.getByRole("button", { name: "Generate analysis" }).click();
 
-  await expect(page.getByRole("heading", { name: "Analysis · Tekindar666#8848 (NA)" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Analysis · Tekindar666#8848 (NA)" }),
+  ).toBeVisible();
   await expect(page.getByText("黄金 II，46 LP。")).toBeVisible();
   await expect(page.getByRole("heading", { name: "当前排位" })).toBeVisible();
   await expect(page.getByRole("cell", { name: "塞拉斯 (Sylas)" })).toBeVisible();
@@ -59,9 +62,12 @@ test("a failed request keeps the old analysis and the typed ID", async ({ page }
       sessionStorage.setItem("seeded", "1");
     }
   }, JSON.stringify(saved));
-  await page.route("**/api/analysis", (route) => route.fulfill({
-    status: 502, json: { error: "could not get user data. pls try again" },
-  }));
+  await page.route("**/api/analysis", (route) =>
+    route.fulfill({
+      status: 502,
+      json: { error: "could not get user data. pls try again" },
+    }),
+  );
   await page.goto("/profile");
 
   const name = page.getByLabel("Game name");
@@ -70,10 +76,14 @@ test("a failed request keeps the old analysis and the typed ID", async ({ page }
   await page.getByLabel("Tag").fill("0000");
   await page.getByRole("button", { name: "Regenerate analysis" }).click();
 
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("Could not create the analysis");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText(
+    "Could not create the analysis",
+  );
   await expect(name).toHaveValue("Typo");
   await expect(page.getByLabel("Tag")).toHaveValue("0000");
-  await expect(page.getByRole("heading", { name: "Analysis · Tekindar666#8848 (NA)" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Analysis · Tekindar666#8848 (NA)" }),
+  ).toBeVisible();
 });
 
 test("analysis uses and records the selected model", async ({ page }) => {
@@ -84,18 +94,25 @@ test("analysis uses and records the selected model", async ({ page }) => {
   });
   await page.goto("/profile");
 
-  await page.getByRole("navigation", { name: "Main" }).getByLabel("Model").selectOption("gpt-6.2-sol");
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByLabel("Model")
+    .selectOption("gpt-6.2-sol");
   await page.getByLabel("Game name").fill("Tekindar666");
   await page.getByLabel("Tag").fill("8848");
   await page.getByRole("button", { name: "Generate analysis" }).click();
 
-  await expect(page.getByRole("heading", { name: "Analysis · Tekindar666#8848 (NA) · GPT-6.2-Sol" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Analysis · Tekindar666#8848 (NA) · GPT-6.2-Sol" }),
+  ).toBeVisible();
   expect(bodies).toEqual([{ player, model: "gpt-6.2-sol", locale: "en" }]);
 });
 
 test("shows progress while analyzing", async ({ page }) => {
   let release!: () => void;
-  const waiting = new Promise<void>((resolve) => { release = resolve; });
+  const waiting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   await page.route("**/api/analysis", async (route) => {
     await waiting;
     await route.fulfill({ json: { analysis: saved.analysis } });
@@ -143,12 +160,14 @@ test("chat sends the saved player, and the navbar links both pages", async ({ pa
   await page.getByLabel("Message").fill("上路盲选推荐什么？");
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toBeVisible();
-  expect(bodies).toEqual([{
-    messages: [{ role: "user", content: "上路盲选推荐什么？" }],
-    player,
-    model: "gpt-6.1-sol",
-    locale: "en",
-  }]);
+  expect(bodies).toEqual([
+    {
+      messages: [{ role: "user", content: "上路盲选推荐什么？" }],
+      player,
+      model: "gpt-6.1-sol",
+      locale: "en",
+    },
+  ]);
 
   const nav = page.getByRole("navigation", { name: "Main" });
   await nav.getByRole("link", { name: "Profile" }).click();
@@ -159,7 +178,10 @@ test("chat sends the saved player, and the navbar links both pages", async ({ pa
 });
 
 test("chat preloads the saved player's profile", async ({ page }) => {
-  await page.addInitScript((value) => localStorage.setItem("chatbpt.profile", value), JSON.stringify(saved));
+  await page.addInitScript(
+    (value) => localStorage.setItem("chatbpt.profile", value),
+    JSON.stringify(saved),
+  );
   const warmed: unknown[] = [];
   await page.route("**/api/warm", (route) => {
     warmed.push(route.request().postDataJSON());

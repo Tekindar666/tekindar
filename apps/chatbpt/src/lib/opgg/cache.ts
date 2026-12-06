@@ -3,7 +3,10 @@ type Entry = { expires: number; value: Promise<unknown> };
 export class TtlCache {
   private readonly entries = new Map<string, Entry>();
 
-  constructor(private readonly maxEntries = 2000, private readonly now = () => Date.now()) {}
+  constructor(
+    private readonly maxEntries = 2000,
+    private readonly now = () => Date.now(),
+  ) {}
 
   get<T>(key: string, ttlMs: number, load: () => Promise<T>): Promise<T> {
     const cached = this.entries.get(key);

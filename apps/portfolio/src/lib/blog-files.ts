@@ -46,7 +46,9 @@ export function readBlog(directory: string) {
     return markdown.replace(
       /(!\[[^\]]*\]\()(?:\.\/)?(assets\/[^\s)]+)(\))/g,
       (_, opening: string, path: string, closing: string) => {
-        const asset = assets.find((entry) => entry.slug === slug && `assets/${entry.file}` === path);
+        const asset = assets.find(
+          (entry) => entry.slug === slug && `assets/${entry.file}` === path,
+        );
         if (!asset) throw new Error(`Blog post "${slug}": missing asset ${path}`);
         return `${opening}/blog/${slug}/assets/${encodeURIComponent(asset.file)}${closing}`;
       },

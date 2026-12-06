@@ -19,7 +19,11 @@ describe("TtlCache", () => {
 
   it("does not keep failures", async () => {
     const cache = new TtlCache();
-    await expect(cache.get("k", 100, async () => { throw new Error("down"); })).rejects.toThrow();
+    await expect(
+      cache.get("k", 100, async () => {
+        throw new Error("down");
+      }),
+    ).rejects.toThrow();
     await expect(cache.get("k", 100, async () => "ok")).resolves.toBe("ok");
   });
 

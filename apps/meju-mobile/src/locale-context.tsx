@@ -24,11 +24,21 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void readLanguage(AsyncStorage).then(
-      saved => { if (active) setPreference(saved); },
-      () => { if (active) setLoadFailed(true); },
-    ).finally(() => { if (active) setReady(true); });
-    return () => { active = false; };
+    void readLanguage(AsyncStorage)
+      .then(
+        (saved) => {
+          if (active) setPreference(saved);
+        },
+        () => {
+          if (active) setLoadFailed(true);
+        },
+      )
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function setLocale(next: Locale) {
@@ -37,13 +47,21 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     setLoadFailed(false);
   }
 
-  if (!ready) return <View style={layoutStyles.loading}>
-    <ActivityIndicator color={tokens.color.muted} accessibilityLabel={messages[locale].loading} />
-  </View>;
+  if (!ready)
+    return (
+      <View style={layoutStyles.loading}>
+        <ActivityIndicator
+          color={tokens.color.muted}
+          accessibilityLabel={messages[locale].loading}
+        />
+      </View>
+    );
 
-  return <LocaleContext.Provider value={{ locale, m: messages[locale], setLocale, loadFailed }}>
-    {children}
-  </LocaleContext.Provider>;
+  return (
+    <LocaleContext.Provider value={{ locale, m: messages[locale], setLocale, loadFailed }}>
+      {children}
+    </LocaleContext.Provider>
+  );
 }
 
 export function useAppLocale() {

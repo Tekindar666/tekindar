@@ -12,9 +12,7 @@ export default function UiPreviewClient() {
         <div style={{ display: "grid", gap: 8 }}>
           <Text variant="label">MEJU · COMPONENT PREVIEW</Text>
           <Text variant="heading">Shared components</Text>
-          <Text variant="muted">
-            Resize the window to see the container spacing adapt.
-          </Text>
+          <Text variant="muted">Resize the window to see the container spacing adapt.</Text>
         </div>
 
         <div style={{ display: "grid", gap: 14 }}>
@@ -41,7 +39,8 @@ export default function UiPreviewClient() {
         >
           <Text variant="label">DESIGN TOKENS</Text>
           <Text variant="muted">
-            Background {tokens.color.background} · Text {tokens.color.foreground} · Muted {tokens.color.muted}
+            Background {tokens.color.background} · Text {tokens.color.foreground} · Muted{" "}
+            {tokens.color.muted}
           </Text>
         </div>
       </div>

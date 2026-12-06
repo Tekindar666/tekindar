@@ -7,7 +7,13 @@ import { AppScreen, AppText } from "./app-ui";
 import { layoutStyles, tokens } from "../theme";
 import { useAppLocale } from "../locale-context";
 
-export function RequireAccount({ children, safeAreaEdges = [] }: { children: ReactNode; safeAreaEdges?: Edge[] }) {
+export function RequireAccount({
+  children,
+  safeAreaEdges = [],
+}: {
+  children: ReactNode;
+  safeAreaEdges?: Edge[];
+}) {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const { m } = useAppLocale();
 
@@ -23,9 +29,13 @@ export function RequireAccount({ children, safeAreaEdges = [] }: { children: Rea
     return (
       <SafeAreaView edges={safeAreaEdges} style={layoutStyles.screen}>
         <AppScreen>
-          <AppText variant="heading" accessibilityRole="header">{m.signInToAccess}</AppText>
+          <AppText variant="heading" accessibilityRole="header">
+            {m.signInToAccess}
+          </AppText>
           <AppText variant="muted">{m.accountSettingsHint}</AppText>
-          <Link href="/settings" style={styles.link}>{m.goToSettings}</Link>
+          <Link href="/settings" style={styles.link}>
+            {m.goToSettings}
+          </Link>
         </AppScreen>
       </SafeAreaView>
     );

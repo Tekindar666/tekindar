@@ -30,15 +30,16 @@ export function StackList() {
 
     event.preventDefault();
     setSelectedIndex(nextIndex);
-    const tabs = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
-      '[role="tab"]',
-    );
+    const tabs =
+      event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     tabs?.[nextIndex]?.focus();
   }
 
   return (
     <section className={styles.section} aria-labelledby="stack-heading">
-      <h2 id="stack-heading" className={styles.heading}>Stack</h2>
+      <h2 id="stack-heading" className={styles.heading}>
+        Stack
+      </h2>
       <div className={styles.tabs} role="tablist" aria-label="Tools by category">
         {stackCategories.map((category, index) => (
           <button
@@ -66,7 +67,9 @@ export function StackList() {
         <ul className={styles.list}>
           {selectedCategory.tools.map((tool) => (
             <li key={tool.name} className={styles.item}>
-              <a className={styles.link} href={tool.url}>{tool.name}</a>
+              <a className={styles.link} href={tool.url}>
+                {tool.name}
+              </a>
               <span className={styles.description}>{tool.description}</span>
             </li>
           ))}

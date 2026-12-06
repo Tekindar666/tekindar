@@ -5,9 +5,7 @@ import { usePathname } from "next/navigation";
 import styles from "./RootLayout.module.css";
 import { useLayoutEffect, useRef, type PointerEvent } from "react";
 
-function measureActiveLink(
-  nav: HTMLElement | null,
-): { left: number; width: number } | null {
+function measureActiveLink(nav: HTMLElement | null): { left: number; width: number } | null {
   const link = nav?.querySelector<HTMLAnchorElement>('a[data-status="active"]');
   if (!link) return null;
   return {
@@ -35,8 +33,7 @@ export function Header() {
   const pathname = usePathname();
 
   function linkState(href: string) {
-    const active =
-      pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+    const active = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
     return {
       "data-status": active ? "active" : undefined,
       "aria-current": active ? ("page" as const) : undefined,
@@ -70,32 +67,16 @@ export function Header() {
         }}
       >
         <span ref={pillRef} className={styles.pill} aria-hidden="true" />
-        <Link
-          href="/"
-          {...linkState("/")}
-          onPointerEnter={handleLinkPointerEnter}
-        >
+        <Link href="/" {...linkState("/")} onPointerEnter={handleLinkPointerEnter}>
           About
         </Link>
-        <Link
-          href="/work"
-          {...linkState("/work")}
-          onPointerEnter={handleLinkPointerEnter}
-        >
+        <Link href="/work" {...linkState("/work")} onPointerEnter={handleLinkPointerEnter}>
           Work
         </Link>
-        <Link
-          href="/projects"
-          {...linkState("/projects")}
-          onPointerEnter={handleLinkPointerEnter}
-        >
+        <Link href="/projects" {...linkState("/projects")} onPointerEnter={handleLinkPointerEnter}>
           Projects
         </Link>
-        <Link
-          href="/blog"
-          {...linkState("/blog")}
-          onPointerEnter={handleLinkPointerEnter}
-        >
+        <Link href="/blog" {...linkState("/blog")} onPointerEnter={handleLinkPointerEnter}>
           Blog
         </Link>
       </nav>

@@ -42,15 +42,27 @@ export default function HostedAccountAuth({ isSignedIn }: AccountAuthProps) {
       <AppButton
         title={m.signIn}
         disabled={isOpening}
-        onPress={() => { void openAuth("sign-in"); }}
+        onPress={() => {
+          void openAuth("sign-in");
+        }}
       />
       <AppButton
         title={m.createAccount}
         disabled={isOpening}
-        onPress={() => { void openAuth("sign-up"); }}
+        onPress={() => {
+          void openAuth("sign-up");
+        }}
       />
-      {isOpening ? <AppText variant="muted" accessibilityLiveRegion="polite">{m.openingAuth}</AppText> : null}
-      {error ? <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">{error}</AppText> : null}
+      {isOpening ? (
+        <AppText variant="muted" accessibilityLiveRegion="polite">
+          {m.openingAuth}
+        </AppText>
+      ) : null}
+      {error ? (
+        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
+          {error}
+        </AppText>
+      ) : null}
     </View>
   );
 }

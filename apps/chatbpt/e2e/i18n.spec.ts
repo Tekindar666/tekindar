@@ -5,15 +5,17 @@ const counterReply = {
   status: "ok",
   opponent: { id: 82, english_name: "Mordekaiser", display_name: "铁男" },
   position: "top",
-  recommendations: [{
-    champion: { id: 19, english_name: "Warwick", display_name: "狼人" },
-    category: "statistical_counter",
-    matchup_win_rate: 55.7,
-    matchup_games: 1000,
-    player_games: null,
-    assessment: "favorable",
-    reason: "返回的对局中胜率最高。",
-  }],
+  recommendations: [
+    {
+      champion: { id: 19, english_name: "Warwick", display_name: "狼人" },
+      category: "statistical_counter",
+      matchup_win_rate: 55.7,
+      matchup_games: 1000,
+      player_games: null,
+      assessment: "favorable",
+      reason: "返回的对局中胜率最高。",
+    },
+  ],
   message: "根据 OP.GG 数据，我推荐：",
   limitations: [],
 };
@@ -30,11 +32,15 @@ test("defaults to English and switches to Simplified Chinese", async ({ page, co
 
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "Chat" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "Aatrox build vs Olaf top" })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Aatrox build vs Olaf top" }),
+  ).toBeVisible();
 
   await page.getByLabel("Language").selectOption("zh-CN");
   await expect(page.getByRole("heading", { level: 1, name: "聊天" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "剑魔打奥拉夫怎么出装" })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "剑魔打奥拉夫怎么出装" }),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
   await expect(page.getByRole("link", { name: "资料", exact: true })).toBeVisible();
   expect((await context.cookies()).find((cookie) => cookie.name === "locale")?.value).toBe("zh-CN");
@@ -72,7 +78,10 @@ test.describe("with a Chinese browser", () => {
   });
 });
 
-test("analysis is requested in the selected language and flags a mismatch", async ({ page, context }) => {
+test("analysis is requested in the selected language and flags a mismatch", async ({
+  page,
+  context,
+}) => {
   await context.addCookies([{ name: "locale", value: "zh-CN", url: "http://127.0.0.1:3100" }]);
   const bodies: unknown[] = [];
   await page.route("**/api/analysis", (route) => {
@@ -88,5 +97,7 @@ test("analysis is requested in the selected language and flags a mismatch", asyn
   expect(bodies.at(-1)).toMatchObject({ locale: "zh-CN" });
 
   await page.getByLabel("语言").selectOption("en");
-  await expect(page.getByText("This analysis is in 简体中文. Regenerate it to get it in English.")).toBeVisible();
+  await expect(
+    page.getByText("This analysis is in 简体中文. Regenerate it to get it in English."),
+  ).toBeVisible();
 });

@@ -35,8 +35,8 @@ export function randomSpawnForAnimation(finishedCount: number) {
   const max = 1.5 + 1.5 * 2 ** (-finishedCount / 30);
   const duration = Math.floor(Math.random() * min) + max;
   return {
-    '--spawn-x': `${x}%`,
-    '--rise-y': `-${y}dvh`,
-    '--duration': `${duration}s`,
+    "--spawn-x": `${x}%`,
+    "--rise-y": `-${y}dvh`,
+    "--duration": `${duration}s`,
   };
 }

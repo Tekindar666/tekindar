@@ -16,7 +16,11 @@ export function createToken(secret: string, now = Date.now()): string {
   return `${expiresAt}.${sign(expiresAt, secret)}`;
 }
 
-export function verifyToken(token: string | undefined, secret: string | undefined, now = Date.now()): boolean {
+export function verifyToken(
+  token: string | undefined,
+  secret: string | undefined,
+  now = Date.now(),
+): boolean {
   if (!token || !secret) return false;
   const [expiresAt, signature, ...rest] = token.split(".");
   if (!expiresAt || !signature || rest.length > 0) return false;

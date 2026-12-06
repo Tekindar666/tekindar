@@ -47,8 +47,11 @@ function authDiagnostics(ctx: ServerContext) {
       tokenFormat: "jwt",
       metadataVerified: false,
       issuer: "iss" in payload ? safeString(payload.iss) : undefined,
-      audience: Array.isArray(audience) ? audience.slice(0, 10).map(safeString) : safeString(audience),
-      expiresAtSeconds: "exp" in payload && typeof payload.exp === "number" ? payload.exp : undefined,
+      audience: Array.isArray(audience)
+        ? audience.slice(0, 10).map(safeString)
+        : safeString(audience),
+      expiresAtSeconds:
+        "exp" in payload && typeof payload.exp === "number" ? payload.exp : undefined,
       algorithm: "alg" in header ? safeString(header.alg) : undefined,
       keyId: "kid" in header ? safeString(header.kid) : undefined,
     };
@@ -57,7 +60,10 @@ function authDiagnostics(ctx: ServerContext) {
   }
 }
 
-async function toolResult(ctx: ServerContext, operation: () => Promise<{ recipeId: string }>): Promise<CallToolResult> {
+async function toolResult(
+  ctx: ServerContext,
+  operation: () => Promise<{ recipeId: string }>,
+): Promise<CallToolResult> {
   try {
     const result = await operation();
     return {
@@ -69,42 +75,78 @@ async function toolResult(ctx: ServerContext, operation: () => Promise<{ recipeI
     console.error("MCP authentication diagnostics", authDiagnostics(ctx));
     return {
       isError: true,
-      content: [{ type: "text", text: "Recipe operation failed. Check authentication, recipe ID, ownership, and input, then try again." }],
+      content: [
+        {
+          type: "text",
+          text: "Recipe operation failed. Check authentication, recipe ID, ownership, and input, then try again.",
+        },
+      ],
     };
   }
 }
 
 export function registerRecipeTools(server: McpServer) {
-  server.registerTool("create_recipe", {
-    description: "Create a recipe in the signed-in user's account. Ingredients are free-text lines including quantities. Nutrition is optional and must use the same basis as the recipe.",
-    inputSchema: z.object({
-      name,
-      instructions: z.string(),
-      ingredients: z.array(z.string()),
-      proteinGrams: nutrition.optional(),
-      fatGrams: nutrition.optional(),
-      caloriesKcal: nutrition.optional(),
-    }).strict(),
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
-  }, (args, ctx) => toolResult(ctx, async () => {
-    const recipeId = await clientFor(ctx).mutation(api.recipes.create, args);
-    return { recipeId };
-  }));
+  server.registerTool(
+    "create_recipe",
+    {
+      description:
+        "Create a recipe in the signed-in user's account. Ingredients are free-text lines including quantities. Nutrition is optional and must use the same basis as the recipe.",
+      inputSchema: z
+        .object({
+          name,
+          instructions: z.string(),
+          ingredients: z.array(z.string()),
+          proteinGrams: nutrition.optional(),
+          fatGrams: nutrition.optional(),
+          caloriesKcal: nutrition.optional(),
+        })
+        .strict(),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: false,
+        openWorldHint: false,
+      },
+    },
+    (args, ctx) =>
+      toolResult(ctx, async () => {
+        const recipeId = await clientFor(ctx).mutation(api.recipes.create, args);
+        return { recipeId };
+      }),
+  );
 
-  server.registerTool("edit_recipe", {
-    description: "Edit a recipe owned by the signed-in user using its recipeId. Only supplied fields change. Ingredients replace the entire list; instructions replace the entire text. Set a nutrition field to null to clear it. Omitted fields are preserved.",
-    inputSchema: z.object({
-      recipeId: z.string().min(1),
-      name: name.optional(),
-      instructions: z.string().optional(),
-      ingredients: z.array(z.string()).optional(),
-      proteinGrams: nutrition.nullable().optional(),
-      fatGrams: nutrition.nullable().optional(),
-      caloriesKcal: nutrition.nullable().optional(),
-    }).strict().refine((args) => Object.entries(args).some(([key, value]) => key !== "recipeId" && value !== undefined), "Provide at least one field to edit"),
-    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
-  }, (args, ctx) => toolResult(ctx, async () => {
-    await clientFor(ctx).mutation(api.recipes.edit, args);
-    return { recipeId: args.recipeId };
-  }));
+  server.registerTool(
+    "edit_recipe",
+    {
+      description:
+        "Edit a recipe owned by the signed-in user using its recipeId. Only supplied fields change. Ingredients replace the entire list; instructions replace the entire text. Set a nutrition field to null to clear it. Omitted fields are preserved.",
+      inputSchema: z
+        .object({
+          recipeId: z.string().min(1),
+          name: name.optional(),
+          instructions: z.string().optional(),
+          ingredients: z.array(z.string()).optional(),
+          proteinGrams: nutrition.nullable().optional(),
+          fatGrams: nutrition.nullable().optional(),
+          caloriesKcal: nutrition.nullable().optional(),
+        })
+        .strict()
+        .refine(
+          (args) =>
+            Object.entries(args).some(([key, value]) => key !== "recipeId" && value !== undefined),
+          "Provide at least one field to edit",
+        ),
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    (args, ctx) =>
+      toolResult(ctx, async () => {
+        await clientFor(ctx).mutation(api.recipes.edit, args);
+        return { recipeId: args.recipeId };
+      }),
+  );
 }

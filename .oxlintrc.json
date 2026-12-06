@@ -1,15 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "react",
-    "nextjs",
-    "jsx-a11y"
-  ],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "nextjs", "jsx-a11y"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -18,8 +9,11 @@
     "import/no-unassigned-import": "off",
     "no-underscore-dangle": ["warn", { "allow": ["_id", "_creationTime"] }],
     "react/react-in-jsx-scope": "off",
-    "react/style-prop-object": "off"
+    "react/style-prop-object": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn"
   },
+  "ignorePatterns": [".next/**", "out/**", "next-env.d.ts", "**/convex/_generated/**"],
   "options": {
     "typeAware": true,
     "maxWarnings": 0

@@ -26,12 +26,32 @@ const POSITION_WORDS: [Position, string[]][] = [
 const BLIND_WORDS = ["盲选", "先手", "一楼", "blind pick", "blind", "first pick", "first-pick"];
 const COUNTER_WORDS = ["克制", "怎么打", "怎么对线", "打不过", "counter", "beat", "against"];
 const BUILD_WORDS = [
-  "出装", "装备", "符文", "天赋", "加点", "召唤师技能",
-  "build", "builds", "item", "items", "rune", "runes", "skill order", "summoner spells",
+  "出装",
+  "装备",
+  "符文",
+  "天赋",
+  "加点",
+  "召唤师技能",
+  "build",
+  "builds",
+  "item",
+  "items",
+  "rune",
+  "runes",
+  "skill order",
+  "summoner spells",
 ];
 const OTHER_TOPIC_WORDS = [
-  "技能", "连招", "怎么玩", "攻略", "玩法",
-  "skill", "skills", "combo", "combos", "guide",
+  "技能",
+  "连招",
+  "怎么玩",
+  "攻略",
+  "玩法",
+  "skill",
+  "skills",
+  "combo",
+  "combos",
+  "guide",
 ];
 
 const isAscii = (text: string) => /^[\x00-\x7f]+$/.test(text);
@@ -122,52 +142,71 @@ export type ResolvedIntent = { intent: Intent; needsLlm: boolean };
  * user's champion apart from the opponent using the whole conversation.
  */
 export function resolveIntent(messages: ChatMessage[], catalog: Catalog): ResolvedIntent {
-  const parsed = messages.filter((message) => message.role === "user")
+  const parsed = messages
+    .filter((message) => message.role === "user")
     .map((message) => parseMessage(message.content, catalog))
     .reverse();
   const [latest, ...rest] = parsed;
   const earlier = rest.filter((message) => !isOtherTopic(message) && !message.build);
-  const unresolved = (position: Position | null): ResolvedIntent =>
-    ({ intent: { mode: null, championId: null, opponentId: null, position }, needsLlm: true });
+  const unresolved = (position: Position | null): ResolvedIntent => ({
+    intent: { mode: null, championId: null, opponentId: null, position },
+    needsLlm: true,
+  });
 
   if (latest.build) return unresolved(latest.position);
   if (isOtherTopic(latest)) {
-    return { intent: { mode: "other", championId: null, opponentId: null, position: null }, needsLlm: false };
+    return {
+      intent: { mode: "other", championId: null, opponentId: null, position: null },
+      needsLlm: false,
+    };
   }
   if (latest.ambiguous || latest.championIds.length > 1) return unresolved(latest.position);
 
-  let mode: Mode | null = latest.blind ? "blind_pick"
-    : latest.championIds.length || latest.counter ? "counter" : null;
+  let mode: Mode | null = latest.blind
+    ? "blind_pick"
+    : latest.championIds.length || latest.counter
+      ? "counter"
+      : null;
   let opponentId: number | null = latest.championIds[0] ?? null;
 
   if (!mode) {
-    const topic = earlier.find((message) =>
-      !message.ambiguous && (message.blind || message.championIds.length === 1));
+    const topic = earlier.find(
+      (message) => !message.ambiguous && (message.blind || message.championIds.length === 1),
+    );
     if (topic) {
       mode = topic.blind ? "blind_pick" : "counter";
       opponentId = topic.championIds[0] ?? null;
     }
   } else if (mode === "counter" && opponentId === null) {
-    opponentId = earlier.find((message) =>
-      !message.ambiguous && message.championIds.length === 1)?.championIds[0] ?? null;
+    opponentId =
+      earlier.find((message) => !message.ambiguous && message.championIds.length === 1)
+        ?.championIds[0] ?? null;
   }
 
   const position = latest.position ?? earlier.find((message) => message.position)?.position ?? null;
   if (!mode) return unresolved(position);
   return {
-    intent: { mode, championId: null, opponentId: mode === "counter" ? opponentId : null, position },
+    intent: {
+      mode,
+      championId: null,
+      opponentId: mode === "counter" ? opponentId : null,
+      position,
+    },
     needsLlm: false,
   };
 }
 
-const isOtherTopic = (message: ParsedMessage) => message.otherTopic && !message.blind && !message.counter;
+const isOtherTopic = (message: ParsedMessage) =>
+  message.otherTopic && !message.blind && !message.counter;
 
 const REGION_PATTERN = new RegExp(`(?<![A-Za-z0-9])(${REGIONS.join("|")})(?![A-Za-z0-9])`);
 
 export function findPlayerInMessages(messages: ChatMessage[]): Player | null {
   for (const message of [...messages].reverse()) {
     if (message.role !== "user") continue;
-    const id = message.content.match(/(?:^|\s)([^\s#]{3,16})#([^\s#]{2,5})(?=\s|$|[,，。.!?！？])/u);
+    const id = message.content.match(
+      /(?:^|\s)([^\s#]{3,16})#([^\s#]{2,5})(?=\s|$|[,，。.!?！？])/u,
+    );
     const region = message.content.match(REGION_PATTERN);
     if (id && region) {
       return {

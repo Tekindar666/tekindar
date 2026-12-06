@@ -10,7 +10,9 @@ export const test = base.extend({
     await context.addCookies([
       { name: AUTH_COOKIE, value: createToken(E2E_PASSWORD), url: "http://127.0.0.1:3100" },
     ]);
-    await page.route("**/api/summary", (route) => route.fulfill({ status: 502, json: { error: "stub" } }));
+    await page.route("**/api/summary", (route) =>
+      route.fulfill({ status: 502, json: { error: "stub" } }),
+    );
     await page.route("**/api/warm", (route) => route.fulfill({ status: 204 }));
     await provide(page);
   },

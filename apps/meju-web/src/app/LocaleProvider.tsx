@@ -9,7 +9,13 @@ const LocaleContext = createContext<{
   setLocale: (locale: Locale) => void;
 } | null>(null);
 
-export function LocaleProvider({ initialLocale, children }: { initialLocale: Locale; children: ReactNode }) {
+export function LocaleProvider({
+  initialLocale,
+  children,
+}: {
+  initialLocale: Locale;
+  children: ReactNode;
+}) {
   const [locale, updateLocale] = useState(initialLocale);
   const router = useRouter();
 

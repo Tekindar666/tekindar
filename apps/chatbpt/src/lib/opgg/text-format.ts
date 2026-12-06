@@ -10,7 +10,11 @@ export function parseOpggText(text: string): unknown {
   const body: string[] = [];
   for (const line of trimmed.split("\n")) {
     const header = line.match(CLASS_HEADER);
-    if (header) classes.set(header[1], header[2].split(",").map((field) => field.trim()));
+    if (header)
+      classes.set(
+        header[1],
+        header[2].split(",").map((field) => field.trim()),
+      );
     else if (line.trim()) body.push(line);
   }
   return new Parser(body.join("\n"), classes).parseDocument();
@@ -19,7 +23,10 @@ export function parseOpggText(text: string): unknown {
 class Parser {
   private index = 0;
 
-  constructor(private readonly source: string, private readonly classes: Map<string, string[]>) {}
+  constructor(
+    private readonly source: string,
+    private readonly classes: Map<string, string[]>,
+  ) {}
 
   parseDocument() {
     const value = this.parseValue();
@@ -32,7 +39,7 @@ class Parser {
     this.skipSpace();
     const char = this.source[this.index];
     if (char === "[") return this.parseList();
-    if (char === "\"") return this.parseString();
+    if (char === '"') return this.parseString();
     if (char === "-" || /\d/.test(char ?? "")) return this.parseNumber();
     const word = this.parseWord();
     if (word === "true") return true;

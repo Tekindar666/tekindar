@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /* Component layering lets Tailwind utilities override individual properties. */
 @layer components {
@@ -161,7 +161,10 @@
   }
 
   .zen-nav-indicator[data-ready="true"] {
-    transition: transform 200ms ease, width 200ms ease, height 200ms ease;
+    transition:
+      transform 200ms ease,
+      width 200ms ease,
+      height 200ms ease;
   }
 
   @media (prefers-reduced-motion: reduce) {

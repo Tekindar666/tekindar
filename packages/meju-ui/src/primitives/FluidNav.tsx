@@ -15,10 +15,7 @@ type Props = {
   activeHref: string | null;
 };
 
-function movePill(
-  pill: HTMLSpanElement | null,
-  link: HTMLElement | null,
-) {
+function movePill(pill: HTMLSpanElement | null, link: HTMLElement | null) {
   if (!pill) return;
   pill.style.visibility = link ? "visible" : "hidden";
   if (!link) return;
@@ -36,9 +33,7 @@ export function FluidNav({ children, activeHref }: Props) {
 
   function restoreActiveLink() {
     positionPill(
-      navRef.current?.querySelector<HTMLAnchorElement>(
-        'a[aria-current="page"]',
-      ) ?? null,
+      navRef.current?.querySelector<HTMLAnchorElement>('a[aria-current="page"]') ?? null,
     );
   }
 
@@ -53,9 +48,7 @@ export function FluidNav({ children, activeHref }: Props) {
     const nav = navRef.current;
     function update() {
       const links = nav?.querySelectorAll<HTMLAnchorElement>("a") ?? [];
-      const activeLink = Array.from(links).find(
-        (link) => link.getAttribute("href") === activeHref,
-      );
+      const activeLink = Array.from(links).find((link) => link.getAttribute("href") === activeHref);
       movePill(pillRef.current, activeLink ?? null);
     }
     update();
@@ -83,8 +76,7 @@ export function FluidNav({ children, activeHref }: Props) {
         if (item instanceof HTMLElement && event.currentTarget.contains(item)) positionPill(item);
       }}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
-          restoreActiveLink();
+        if (!event.currentTarget.contains(event.relatedTarget)) restoreActiveLink();
       }}
     >
       <span ref={pillRef} className={styles.pill} aria-hidden="true" />

@@ -15,12 +15,16 @@ async function getJson(url: string): Promise<unknown> {
 
 export function getIconSet(): Promise<IconSet> {
   return cache.get("icons", 6 * HOUR, async () => {
-    const [version] = z.array(z.string()).min(1)
+    const [version] = z
+      .array(z.string())
+      .min(1)
       .parse(await getJson("https://ddragon.leagueoflegends.com/api/versions.json"));
     const data = `${DDRAGON_CDN}/${version}/data/en_US`;
     const [items, spells, runes, champions] = await Promise.all([
-      getJson(`${data}/item.json`), getJson(`${data}/summoner.json`),
-      getJson(`${data}/runesReforged.json`), getJson(`${data}/champion.json`),
+      getJson(`${data}/item.json`),
+      getJson(`${data}/summoner.json`),
+      getJson(`${data}/runesReforged.json`),
+      getJson(`${data}/champion.json`),
     ]);
     return {
       version,

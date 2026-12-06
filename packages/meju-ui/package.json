@@ -10,5 +10,8 @@
   "devDependencies": {
     "@types/react": "^19.3.0",
     "react": "catalog:"
+  },
+  "scripts": {
+    "lint": "oxlint"
   }
 }

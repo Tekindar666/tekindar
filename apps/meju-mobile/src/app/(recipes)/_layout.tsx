@@ -16,11 +16,25 @@ function renderEditHeader({ route }: { route: { params?: object } }) {
 
 export default function RecipeStack() {
   const { m } = useRecipeLocale();
-  return <RequireAccount safeAreaEdges={["top", "left", "right"]}>
-    <Stack screenOptions={{ headerStyle: { backgroundColor: tokens.color.background }, headerTintColor: tokens.color.foreground, contentStyle: { backgroundColor: tokens.color.background } }}>
-      <Stack.Screen name="index" options={{ title: m.recipes }} />
-      <Stack.Screen name="recipe/[id]/index" options={{ title: m.recipes, header: renderRecipeHeader }} />
-      <Stack.Screen name="recipe/[id]/edit" options={{ title: m.editRecipe, header: renderEditHeader }} />
-    </Stack>
-  </RequireAccount>;
+  return (
+    <RequireAccount safeAreaEdges={["top", "left", "right"]}>
+      <Stack
+        screenOptions={{
+          headerStyle: { backgroundColor: tokens.color.background },
+          headerTintColor: tokens.color.foreground,
+          contentStyle: { backgroundColor: tokens.color.background },
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: m.recipes }} />
+        <Stack.Screen
+          name="recipe/[id]/index"
+          options={{ title: m.recipes, header: renderRecipeHeader }}
+        />
+        <Stack.Screen
+          name="recipe/[id]/edit"
+          options={{ title: m.editRecipe, header: renderEditHeader }}
+        />
+      </Stack>
+    </RequireAccount>
+  );
 }

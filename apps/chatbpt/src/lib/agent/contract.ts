@@ -22,7 +22,10 @@ export const chatMessageSchema = z.discriminatedUnion("role", [
 ]);
 
 export const agentRequestSchema = z.strictObject({
-  messages: z.array(chatMessageSchema).min(1).max(MAX_CHAT_MESSAGES)
+  messages: z
+    .array(chatMessageSchema)
+    .min(1)
+    .max(MAX_CHAT_MESSAGES)
     .refine((messages) => messages.at(-1)?.role === "user", {
       message: "The last message must come from the user.",
     }),

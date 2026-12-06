@@ -11,11 +11,15 @@ const byRateThenSample = (a: Evidence, b: Evidence) =>
   b.rate - a.rate || b.games - a.games || a.id - b.id;
 
 /** Rate of the champion listed in a matchup entry, against the analysed champion. */
-const listedRate = (entry: Matchup) => round2(100 * (entry.play - entry.win) / entry.play);
+const listedRate = (entry: Matchup) => round2((100 * (entry.play - entry.win)) / entry.play);
 /** Rate of the analysed champion against the listed champion. */
-const analysedRate = (entry: Matchup) => round2(100 * entry.win / entry.play);
+const analysedRate = (entry: Matchup) => round2((100 * entry.win) / entry.play);
 
-export const allMatchups = (matchups: Matchups) => [...matchups.weak, ...matchups.lane, ...matchups.strong];
+export const allMatchups = (matchups: Matchups) => [
+  ...matchups.weak,
+  ...matchups.lane,
+  ...matchups.strong,
+];
 
 /** Each lane-valid champion's win rate INTO the opponent, from the opponent's matchup entries. */
 export function matchupsInto(
@@ -41,7 +45,11 @@ export function statisticalCounters(evidence: Evidence[], limit = MAX_COUNTER_PI
 }
 
 /** Pool champions that win the matchup, most personal games first. */
-export function poolPicks(evidence: Evidence[], pool: PoolEntry[], limit = MAX_POOL_PICKS): Evidence[] {
+export function poolPicks(
+  evidence: Evidence[],
+  pool: PoolEntry[],
+  limit = MAX_POOL_PICKS,
+): Evidence[] {
   const games = new Map(pool.map((entry) => [entry.id, entry.games]));
   return winning(evidence)
     .filter((entry) => games.has(entry.id))
@@ -52,19 +60,23 @@ export function poolPicks(evidence: Evidence[], pool: PoolEntry[], limit = MAX_P
 export type RankedLaneEntry = { id: number; rate: number; games: number };
 
 export function rankLane(entries: LaneEntry[], idForName: (name: string) => number | undefined) {
-  return entries.flatMap((entry): RankedLaneEntry[] => {
-    const id = idForName(entry.name);
-    return id === undefined || entry.play <= 0
-      ? []
-      : [{ id, rate: round2(100 * entry.win / entry.play), games: entry.play }];
-  }).sort(byRateThenSample);
+  return entries
+    .flatMap((entry): RankedLaneEntry[] => {
+      const id = idForName(entry.name);
+      return id === undefined || entry.play <= 0
+        ? []
+        : [{ id, rate: round2((100 * entry.win) / entry.play), games: entry.play }];
+    })
+    .sort(byRateThenSample);
 }
 
 export function blindPoolPick(pool: PoolEntry[], laneIds: Set<number>) {
-  return pool
-    .filter((entry) => laneIds.has(entry.id) && entry.games > 0)
-    .map((entry) => ({ ...entry, rate: entry.wins / entry.games }))
-    .sort((a, b) => b.rate - a.rate || b.games - a.games || a.id - b.id)[0] ?? null;
+  return (
+    pool
+      .filter((entry) => laneIds.has(entry.id) && entry.games > 0)
+      .map((entry) => ({ ...entry, rate: entry.wins / entry.games }))
+      .sort((a, b) => b.rate - a.rate || b.games - a.games || a.id - b.id)[0] ?? null
+  );
 }
 
 export type AccessibleResult =
@@ -73,8 +85,11 @@ export type AccessibleResult =
   | { status: "none" };
 
 /** Walks the lane list in rank order; asks for the next unknown difficulties when needed. */
-export function accessiblePick(ranked: RankedLaneEntry[], difficulties: Map<number, number>,
-  batchSize = 10): AccessibleResult {
+export function accessiblePick(
+  ranked: RankedLaneEntry[],
+  difficulties: Map<number, number>,
+  batchSize = 10,
+): AccessibleResult {
   for (let i = 0; i < ranked.length; i++) {
     const difficulty = difficulties.get(ranked[i].id);
     if (difficulty === undefined) {
@@ -86,9 +101,11 @@ export function accessiblePick(ranked: RankedLaneEntry[], difficulties: Map<numb
 }
 
 export function chooseBan(pickId: number, matchups: Matchups): Evidence | null {
-  return matchups.weak
-    .filter((entry) => entry.play > 0 && entry.id !== pickId)
-    .map((entry) => ({ id: entry.id, rate: analysedRate(entry), games: entry.play }))
-    .filter((entry) => entry.rate < 50)
-    .sort((a, b) => a.rate - b.rate || b.games - a.games || a.id - b.id)[0] ?? null;
+  return (
+    matchups.weak
+      .filter((entry) => entry.play > 0 && entry.id !== pickId)
+      .map((entry) => ({ id: entry.id, rate: analysedRate(entry), games: entry.play }))
+      .filter((entry) => entry.rate < 50)
+      .sort((a, b) => a.rate - b.rate || b.games - a.games || a.id - b.id)[0] ?? null
+  );
 }

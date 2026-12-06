@@ -16,12 +16,13 @@ function EditRecipe({ id }: { id: string }) {
   const router = useRouter();
 
   if (recipe === undefined) return <output>{m.loadingRecipe}</output>;
-  if (recipe === null) return (
-    <main>
-      <h1>{m.notFound}</h1>
-      <Link href="/recipe">{m.allRecipes}</Link>
-    </main>
-  );
+  if (recipe === null)
+    return (
+      <main>
+        <h1>{m.notFound}</h1>
+        <Link href="/recipe">{m.allRecipes}</Link>
+      </main>
+    );
 
   return (
     <RecipeForm
@@ -39,5 +40,9 @@ function EditRecipe({ id }: { id: string }) {
 
 export default function EditRecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  return <RecipeAccess><EditRecipe key={id} id={id} /></RecipeAccess>;
+  return (
+    <RecipeAccess>
+      <EditRecipe key={id} id={id} />
+    </RecipeAccess>
+  );
 }

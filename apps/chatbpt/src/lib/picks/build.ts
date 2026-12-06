@@ -10,13 +10,17 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /** The most played option; ties go to the higher win rate. */
 export function mostPlayed<T extends BuildOption>(options: T[]): T | null {
-  return options
-    .filter((option) => option.play > 0 && option.entries.length > 0)
-    .sort((a, b) => b.play - a.play || b.win / b.play - a.win / a.play)[0] ?? null;
+  return (
+    options
+      .filter((option) => option.play > 0 && option.entries.length > 0)
+      .sort((a, b) => b.play - a.play || b.win / b.play - a.win / a.play)[0] ?? null
+  );
 }
 
-const sample = (option: BuildOption) =>
-  ({ games: option.play, win_rate: round2(100 * option.win / option.play) });
+const sample = (option: BuildOption) => ({
+  games: option.play,
+  win_rate: round2((100 * option.win) / option.play),
+});
 
 export function selectBuild(
   data: BuildData,
@@ -31,13 +35,18 @@ export function selectBuild(
   };
   const runes = mostPlayed(data.runes.filter((page) => page.secondary.length > 0));
   return {
-    runes: runes ? {
-      primary_tree: { name: runes.tree.name, icon: icons.rune(runes.tree.id) },
-      primary: withIcons(runes.entries, icons.rune),
-      secondary_tree: { name: runes.secondaryTree.name, icon: icons.rune(runes.secondaryTree.id) },
-      secondary: withIcons(runes.secondary, icons.rune),
-      ...sample(runes),
-    } : null,
+    runes: runes
+      ? {
+          primary_tree: { name: runes.tree.name, icon: icons.rune(runes.tree.id) },
+          primary: withIcons(runes.entries, icons.rune),
+          secondary_tree: {
+            name: runes.secondaryTree.name,
+            icon: icons.rune(runes.secondaryTree.id),
+          },
+          secondary: withIcons(runes.secondary, icons.rune),
+          ...sample(runes),
+        }
+      : null,
     spells: pick(data.spells, icons.spell),
     starter: pick(data.starters, icons.item),
     boots: pick(data.boots, icons.item),
@@ -45,11 +54,15 @@ export function selectBuild(
     skill_priority: pick(data.skills, () => null),
     lane_advantage: data.matchup?.advantage ?? null,
     play_style: data.matchup?.playStyle ?? null,
-    tip: options.includeTip ? data.matchup?.tip ?? null : null,
+    tip: options.includeTip ? (data.matchup?.tip ?? null) : null,
   };
 }
 
-export function mainPosition(positions: Map<string, Position>, championId: number, catalog: Catalog) {
+export function mainPosition(
+  positions: Map<string, Position>,
+  championId: number,
+  catalog: Catalog,
+) {
   for (const [name, position] of positions) {
     if (findByName(catalog, name)?.id === championId) return position;
   }

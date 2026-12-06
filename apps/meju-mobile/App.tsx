@@ -4,7 +4,15 @@ import { useLocales } from "expo-localization";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { detectLocale, isLocale, languageNames, localeCookie, locales, messages, type Locale } from "@meju/i18n";
+import {
+  detectLocale,
+  isLocale,
+  languageNames,
+  localeCookie,
+  locales,
+  messages,
+  type Locale,
+} from "@meju/i18n";
 
 function Home() {
   const deviceLocales = useLocales();
@@ -21,8 +29,12 @@ function Home() {
         if (active && isLocale(saved)) setPreference(saved);
       })
       .catch((error: unknown) => console.warn("Unable to read language preference", error))
-      .finally(() => { if (active) setReady(true); });
-    return () => { active = false; };
+      .finally(() => {
+        if (active) setReady(true);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   async function selectLanguage(nextLocale: Locale) {
@@ -51,7 +63,9 @@ function Home() {
                 accessibilityLabel={languageNames[value]}
                 accessibilityState={{ selected: locale === value, disabled: !ready || saving }}
                 disabled={!ready || saving}
-                onPress={() => { void selectLanguage(value); }}
+                onPress={() => {
+                  void selectLanguage(value);
+                }}
                 style={[styles.language, locale === value && styles.selected]}
               >
                 <Text style={styles.languageText}>{languageNames[value]}</Text>
@@ -71,16 +85,33 @@ function Home() {
 }
 
 export default function App() {
-  return <SafeAreaProvider><Home /></SafeAreaProvider>;
+  return (
+    <SafeAreaProvider>
+      <Home />
+    </SafeAreaProvider>
+  );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: "#171b18" },
   content: { flexGrow: 1, padding: 24 },
-  navbar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 16 },
+  navbar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    flexWrap: "wrap",
+    gap: 16,
+  },
   brand: { color: "#dce1dc", fontSize: 22, fontWeight: "700" },
   languages: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  language: { minHeight: 44, paddingHorizontal: 12, paddingVertical: 12, borderWidth: 1, borderColor: "#46534a", borderRadius: 8 },
+  language: {
+    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: "#46534a",
+    borderRadius: 8,
+  },
   selected: { backgroundColor: "#292929", borderColor: "#dce1dc" },
   languageText: { color: "#dce1dc", fontSize: 14 },
   intro: { flex: 1, justifyContent: "center", gap: 16, paddingVertical: 48 },

@@ -8,19 +8,33 @@ import { useRecipeLocale } from "../recipe-context";
 
 export function RecipeError({ retry }: ErrorBoundaryProps) {
   const { m } = useRecipeLocale();
-  return <AppScreen><AppText>{m.loadError}</AppText><AppText>{m.loadErrorDetail}</AppText>
-    <AppButton title={m.tryAgain} onPress={() => { void retry(); }} />
-    <AppButton title={m.allRecipes} onPress={() => router.dismissTo("/")} />
-  </AppScreen>;
+  return (
+    <AppScreen>
+      <AppText>{m.loadError}</AppText>
+      <AppText>{m.loadErrorDetail}</AppText>
+      <AppButton
+        title={m.tryAgain}
+        onPress={() => {
+          void retry();
+        }}
+      />
+      <AppButton title={m.allRecipes} onPress={() => router.dismissTo("/")} />
+    </AppScreen>
+  );
 }
 
 export function SavedRecipe({ children }: { children: (recipe: Doc<"recipes">) => ReactNode }) {
   const { id } = useLocalSearchParams<{ id: Id<"recipes"> }>();
   const { m } = useRecipeLocale();
   const recipe = useQuery(api.recipes.getMine, { recipeId: id });
-  if (!recipe) return <AppScreen>
-    <AppText>{recipe === undefined ? m.loadingRecipe : m.notFound}</AppText>
-    {recipe === null && <AppButton title={m.allRecipes} onPress={() => router.dismissTo("/")} />}
-  </AppScreen>;
+  if (!recipe)
+    return (
+      <AppScreen>
+        <AppText>{recipe === undefined ? m.loadingRecipe : m.notFound}</AppText>
+        {recipe === null && (
+          <AppButton title={m.allRecipes} onPress={() => router.dismissTo("/")} />
+        )}
+      </AppScreen>
+    );
   return children(recipe);
 }

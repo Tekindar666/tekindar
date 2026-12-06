@@ -42,15 +42,16 @@ ${JSON.stringify(messages.slice(-6))}
 }
 
 export function intentFromLlm(result: z.infer<typeof llmIntentSchema>, catalog: Catalog): Intent {
-  const known = (id: number | null) => id !== null && catalog.byId.has(id) ? id : null;
+  const known = (id: number | null) => (id !== null && catalog.byId.has(id) ? id : null);
   const championId = result.mode === "build" ? known(result.my_champion_id) : null;
   const opponentId = known(result.opponent_id);
   return {
     mode: result.mode,
     championId,
-    opponentId: result.mode === "counter" || (result.mode === "build" && opponentId !== championId)
-      ? opponentId
-      : null,
+    opponentId:
+      result.mode === "counter" || (result.mode === "build" && opponentId !== championId)
+        ? opponentId
+        : null,
     position: result.position,
   };
 }

@@ -4,7 +4,8 @@ import path from "node:path";
 import { parseCatalog, type Catalog } from "./catalog";
 
 export const ALIAS_SKILL_PATH = path.join(
-  process.cwd(), ".agents/skills/chinese-champion-aliases/SKILL.md",
+  process.cwd(),
+  ".agents/skills/chinese-champion-aliases/SKILL.md",
 );
 
 let catalog: Catalog | undefined;

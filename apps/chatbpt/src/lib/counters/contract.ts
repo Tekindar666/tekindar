@@ -14,15 +14,19 @@ const counterResponseShape = z.strictObject({
   status: z.enum(["ok", "needs_clarification", "insufficient_data"]),
   opponent: championSchema.nullable(),
   position: z.enum(["top", "jungle", "mid", "adc", "support"]).nullable(),
-  recommendations: z.array(z.strictObject({
-    champion: championSchema,
-    category: z.enum(["statistical_counter", "pool_pick", "both"]),
-    matchup_win_rate: z.number().min(0).max(100),
-    matchup_games: z.number().int().positive(),
-    player_games: z.number().int().positive().nullable(),
-    assessment: z.enum(["favorable", "even", "unfavorable"]),
-    reason: z.string().min(1),
-  })).max(MAX_COUNTER_PICKS + MAX_POOL_PICKS),
+  recommendations: z
+    .array(
+      z.strictObject({
+        champion: championSchema,
+        category: z.enum(["statistical_counter", "pool_pick", "both"]),
+        matchup_win_rate: z.number().min(0).max(100),
+        matchup_games: z.number().int().positive(),
+        player_games: z.number().int().positive().nullable(),
+        assessment: z.enum(["favorable", "even", "unfavorable"]),
+        reason: z.string().min(1),
+      }),
+    )
+    .max(MAX_COUNTER_PICKS + MAX_POOL_PICKS),
   message: z.string().min(1),
   limitations: z.array(z.string().min(1)),
 });
@@ -56,8 +60,12 @@ export const counterResponseSchema = counterResponseShape.superRefine((response,
     if (pick.matchup_win_rate <= 50) {
       issue("Recommendations must win the matchup.");
     }
-    const expected = pick.matchup_win_rate > 50 ? "favorable"
-      : pick.matchup_win_rate < 50 ? "unfavorable" : "even";
+    const expected =
+      pick.matchup_win_rate > 50
+        ? "favorable"
+        : pick.matchup_win_rate < 50
+          ? "unfavorable"
+          : "even";
     if (pick.assessment !== expected) {
       issue("Matchup assessment must agree with the reported win rate.");
     }

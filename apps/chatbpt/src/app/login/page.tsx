@@ -15,9 +15,19 @@ export default function LoginPage() {
       <form action={action} className={styles.form}>
         <label className={styles.field}>
           {t.login.password}
-          <input type="password" name="password" autoComplete="current-password" required autoFocus />
+          <input
+            type="password"
+            name="password"
+            autoComplete="current-password"
+            required
+            autoFocus
+          />
         </label>
-        {state.error && <p className={styles.error} role="alert">{t.login.wrong}</p>}
+        {state.error && (
+          <p className={styles.error} role="alert">
+            {t.login.wrong}
+          </p>
+        )}
         <button type="submit" disabled={pending}>
           {pending ? t.login.submitting : t.login.submit}
         </button>

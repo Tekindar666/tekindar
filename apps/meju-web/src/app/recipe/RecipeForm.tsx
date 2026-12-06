@@ -47,9 +47,15 @@ export function RecipeForm({ initialRecipe, onSave, submitLabel, cancelHref }: P
     if (saving) return;
     setError("");
     try {
-      const values = recipeValues({
-        name, instructions, ingredients: [...currIngredients.map(({ text }) => text), draftIngredient], nutrition,
-      }, { name: m.recipeNameRequired, nutrition: m.invalidNutrition });
+      const values = recipeValues(
+        {
+          name,
+          instructions,
+          ingredients: [...currIngredients.map(({ text }) => text), draftIngredient],
+          nutrition,
+        },
+        { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
+      );
       setSaving(true);
       await onSave(values);
     } catch (cause) {
@@ -120,7 +126,9 @@ export function RecipeForm({ initialRecipe, onSave, submitLabel, cancelHref }: P
 
                             setCurrIngredients((previous) =>
                               previous.map((ingredient) =>
-                                ingredient.id === id ? { ...ingredient, text: updatedText } : ingredient,
+                                ingredient.id === id
+                                  ? { ...ingredient, text: updatedText }
+                                  : ingredient,
                               ),
                             );
                           }}

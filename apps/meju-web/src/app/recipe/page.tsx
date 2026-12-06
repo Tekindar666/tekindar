@@ -66,9 +66,7 @@ function RecipeList() {
             ? matchingRecipes(locale, matches.length)
             : null}
       </output>
-      {searching && !loading && matches.length === 0 && (
-        <p>{m.noMatches}</p>
-      )}
+      {searching && !loading && matches.length === 0 && <p>{m.noMatches}</p>}
       {!searching && !loading && results.length === 0 && (
         <p>
           {m.noRecipes} <Link href="/recipe/create">{m.createFirst}</Link>

@@ -26,12 +26,12 @@ LolGetChampionAnalysis(Data([StrongCounter(420,"Illaoi",2173,1209,0.56)],[Strong
 class A: flag,missing,delta,name,items
 Root(A(false,null,-1.5,"say \\"hi\\"",[]))`;
     expect(parseOpggText(text)).toEqual({
-      a: { flag: false, missing: null, delta: -1.5, name: "say \"hi\"", items: [] },
+      a: { flag: false, missing: null, delta: -1.5, name: 'say "hi"', items: [] },
     });
   });
 
   it("passes JSON responses through", () => {
-    expect(parseOpggText("{\"data\":{\"x\":1}}")).toEqual({ data: { x: 1 } });
+    expect(parseOpggText('{"data":{"x":1}}')).toEqual({ data: { x: 1 } });
   });
 
   it("fails loudly on unknown classes or wrong arity", () => {

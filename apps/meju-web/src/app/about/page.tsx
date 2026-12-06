@@ -9,9 +9,7 @@ export default function AboutPage() {
     <ReadingPage>
       <h1>{m.aboutTitle}</h1>
       <p>{m.aboutIntro}</p>
-      <p>
-        {m.aboutBody}
-      </p>
+      <p>{m.aboutBody}</p>
     </ReadingPage>
   );
 }

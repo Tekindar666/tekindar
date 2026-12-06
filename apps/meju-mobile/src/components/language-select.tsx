@@ -25,42 +25,54 @@ export function LanguageSelect() {
     }
   }
 
-  return <View style={layoutStyles.field}>
-    <AppText variant="label">{m.language}</AppText>
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={m.language}
-      accessibilityValue={{ text: languageNames[locale] }}
-      accessibilityState={{ expanded: open, disabled: saving, busy: saving }}
-      disabled={saving}
-      onPress={() => setOpen(previous => !previous)}
-      style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
-    >
-      <AppText>{languageNames[locale]}</AppText>
-      <AppText accessible={false} variant="muted">{open ? "▴" : "▾"}</AppText>
-    </Pressable>
-    {open && <View accessibilityRole="radiogroup" accessibilityLabel={m.language} style={styles.menu}>
-      {locales.map(option => <Pressable
-        key={option}
-        accessibilityRole="radio"
-        accessibilityLabel={languageNames[option]}
-        accessibilityState={{ checked: option === locale, disabled: saving }}
+  return (
+    <View style={layoutStyles.field}>
+      <AppText variant="label">{m.language}</AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={m.language}
+        accessibilityValue={{ text: languageNames[locale] }}
+        accessibilityState={{ expanded: open, disabled: saving, busy: saving }}
         disabled={saving}
-        onPress={() => { void select(option); }}
-        style={({ pressed }) => [
-          styles.option,
-          option === locale && styles.selected,
-          pressed && styles.pressed,
-        ]}
+        onPress={() => setOpen((previous) => !previous)}
+        style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
       >
-        <AppText>{languageNames[option]}</AppText>
-        {option === locale && <AppText accessible={false}>✓</AppText>}
-      </Pressable>)}
-    </View>}
-    {(failed || loadFailed) && <AppText accessibilityRole="alert">
-      {failed ? m.languageSaveError : m.languageLoadError}
-    </AppText>}
-  </View>;
+        <AppText>{languageNames[locale]}</AppText>
+        <AppText accessible={false} variant="muted">
+          {open ? "▴" : "▾"}
+        </AppText>
+      </Pressable>
+      {open && (
+        <View accessibilityRole="radiogroup" accessibilityLabel={m.language} style={styles.menu}>
+          {locales.map((option) => (
+            <Pressable
+              key={option}
+              accessibilityRole="radio"
+              accessibilityLabel={languageNames[option]}
+              accessibilityState={{ checked: option === locale, disabled: saving }}
+              disabled={saving}
+              onPress={() => {
+                void select(option);
+              }}
+              style={({ pressed }) => [
+                styles.option,
+                option === locale && styles.selected,
+                pressed && styles.pressed,
+              ]}
+            >
+              <AppText>{languageNames[option]}</AppText>
+              {option === locale && <AppText accessible={false}>✓</AppText>}
+            </Pressable>
+          ))}
+        </View>
+      )}
+      {(failed || loadFailed) && (
+        <AppText accessibilityRole="alert">
+          {failed ? m.languageSaveError : m.languageLoadError}
+        </AppText>
+      )}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({

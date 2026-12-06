@@ -14,12 +14,7 @@
       "supportsTablet": true,
       "infoPlist": {
         "ExpoLocalization_supportsRTL": false,
-        "CFBundleLocalizations": [
-          "en",
-          "zh-CN",
-          "en",
-          "zh-CN"
-        ],
+        "CFBundleLocalizations": ["en", "zh-CN", "en", "zh-CN"],
         "ITSAppUsesNonExemptEncryption": false
       },
       "bundleIdentifier": "com.tekindar.meju"
@@ -41,10 +36,7 @@
         "expo-localization",
         {
           "supportsRTL": false,
-          "supportedLocales": [
-            "en",
-            "zh-CN"
-          ]
+          "supportedLocales": ["en", "zh-CN"]
         }
       ],
       "expo-router",

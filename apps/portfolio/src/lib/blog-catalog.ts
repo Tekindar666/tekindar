@@ -44,7 +44,5 @@ export function createBlogCatalog(
     posts.push({ slug, title, date, description });
   }
 
-  return posts.sort(
-    (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
-  );
+  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }

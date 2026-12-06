@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  MAX_ASSISTANT_MESSAGE_LENGTH, MAX_CHAT_MESSAGES, MAX_USER_MESSAGE_LENGTH,
-  agentResponseSchema, type AgentResponse, type ChatMessage,
+  MAX_ASSISTANT_MESSAGE_LENGTH,
+  MAX_CHAT_MESSAGES,
+  MAX_USER_MESSAGE_LENGTH,
+  agentResponseSchema,
+  type AgentResponse,
+  type ChatMessage,
 } from "@/lib/agent/contract";
 import { formatResponse } from "@/lib/chat/format-response";
 import { formatRiotId, useSavedProfile } from "@/lib/analysis/storage";
@@ -75,7 +79,8 @@ export default function Home() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          messages: conversation.slice(-MAX_CHAT_MESSAGES)
+          messages: conversation
+            .slice(-MAX_CHAT_MESSAGES)
             .map(({ role, content }) => ({ role, content })),
           ...(player && { player }),
           model,
@@ -84,32 +89,38 @@ export default function Home() {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(130_000)]),
       });
       if (!response.ok) {
-        throw new Error(response.status === 400
-          ? t.chat.errors.invalidInput
-          : t.chat.errors.server);
+        throw new Error(
+          response.status === 400 ? t.chat.errors.invalidInput : t.chat.errors.server,
+        );
       }
 
       const result = agentResponseSchema.safeParse(await response.json());
       if (!result.success) throw new Error(t.chat.errors.invalidReply);
       const id = nextId.current++;
       const summarize = result.data.status === "ok" && result.data.type !== "build_recommendation";
-      setMessages((current) => [...current, {
-        id,
-        role: "assistant",
-        model,
-        content: formatResponse(result.data, locale).slice(0, MAX_ASSISTANT_MESSAGE_LENGTH),
-        response: result.data,
-        ...(summarize && { summary: { status: "loading" as const } }),
-      }]);
+      setMessages((current) => [
+        ...current,
+        {
+          id,
+          role: "assistant",
+          model,
+          content: formatResponse(result.data, locale).slice(0, MAX_ASSISTANT_MESSAGE_LENGTH),
+          response: result.data,
+          ...(summarize && { summary: { status: "loading" as const } }),
+        },
+      ]);
       if (summarize) void loadSummary(id, result.data);
     } catch (cause) {
       if (controller.signal.aborted) return;
       setMessages((current) => current.filter((message) => message.id !== userMessage.id));
       setDraft(content);
-      setError(cause instanceof Error && cause.name === "TimeoutError"
-        ? t.chat.errors.timeout
-        : cause instanceof Error && cause.name === "Error"
-          ? cause.message : t.chat.errors.network);
+      setError(
+        cause instanceof Error && cause.name === "TimeoutError"
+          ? t.chat.errors.timeout
+          : cause instanceof Error && cause.name === "Error"
+            ? cause.message
+            : t.chat.errors.network,
+      );
     } finally {
       activeRequest.current = null;
       setPending(false);
@@ -119,8 +130,10 @@ export default function Home() {
   async function loadSummary(id: number, response: unknown) {
     const controller = new AbortController();
     summaries.current.add(controller);
-    const update = (summary: DisplayedMessage["summary"]) => setMessages((current) =>
-      current.map((message) => message.id === id ? { ...message, summary } : message));
+    const update = (summary: DisplayedMessage["summary"]) =>
+      setMessages((current) =>
+        current.map((message) => (message.id === id ? { ...message, summary } : message)),
+      );
     try {
       const reply = await fetch("/api/summary", {
         method: "POST",
@@ -129,9 +142,10 @@ export default function Home() {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(40_000)]),
       });
       const data: unknown = reply.ok ? await reply.json() : null;
-      const text = data && typeof data === "object" && "summary" in data && typeof data.summary === "string"
-        ? data.summary
-        : null;
+      const text =
+        data && typeof data === "object" && "summary" in data && typeof data.summary === "string"
+          ? data.summary
+          : null;
       update(text ? { status: "done", text } : undefined);
     } catch {
       if (!controller.signal.aborted) update(undefined);
@@ -162,9 +176,17 @@ export default function Home() {
         </div>
         <p>{t.chat.ephemeral}</p>
         <p>
-          {player
-            ? <>{t.chat.playingAs} {formatRiotId(player)} · <Link href="/profile">{t.chat.change}</Link></>
-            : <>{t.chat.noRiotId} <Link href="/profile">{t.chat.setRiotId}</Link>{t.chat.orInclude}</>}
+          {player ? (
+            <>
+              {t.chat.playingAs} {formatRiotId(player)} ·{" "}
+              <Link href="/profile">{t.chat.change}</Link>
+            </>
+          ) : (
+            <>
+              {t.chat.noRiotId} <Link href="/profile">{t.chat.setRiotId}</Link>
+              {t.chat.orInclude}
+            </>
+          )}
         </p>
       </header>
 
@@ -174,7 +196,9 @@ export default function Home() {
             <p>{t.chat.hint}</p>
             <p className={styles.examplesTitle}>{t.chat.examplesTitle}</p>
             <ul className={styles.examples}>
-              {t.chat.examples.map((example) => <li key={example}>{example}</li>)}
+              {t.chat.examples.map((example) => (
+                <li key={example}>{example}</li>
+              ))}
             </ul>
           </div>
         )}
@@ -186,7 +210,9 @@ export default function Home() {
             >
               <h2>
                 {message.role === "user" ? t.chat.you : t.chat.assistant}
-                {message.model && <span className={styles.model}> · {MODEL_LABELS[message.model]}</span>}
+                {message.model && (
+                  <span className={styles.model}> · {MODEL_LABELS[message.model]}</span>
+                )}
               </h2>
               {message.summary?.status === "loading" && (
                 <p className={styles.summaryPending}>{t.chat.summarizing}</p>
@@ -194,11 +220,13 @@ export default function Home() {
               {message.summary?.status === "done" && (
                 <p className={styles.summary}>{message.summary.text}</p>
               )}
-              {message.role === "user"
-                ? <p>{message.content}</p>
-                : message.response?.type === "build_recommendation" && message.response.build
-                  ? <BuildCard response={message.response} />
-                  : <Markdown>{message.content}</Markdown>}
+              {message.role === "user" ? (
+                <p>{message.content}</p>
+              ) : message.response?.type === "build_recommendation" && message.response.build ? (
+                <BuildCard response={message.response} />
+              ) : (
+                <Markdown>{message.content}</Markdown>
+              )}
             </article>
           ))}
           {pending && <p role="status">{t.chat.thinking}</p>}
@@ -210,18 +238,25 @@ export default function Home() {
         )}
       </section>
 
-      <form className={styles.composer} onSubmit={(event) => {
-        event.preventDefault();
-        void sendMessage();
-      }}>
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void sendMessage();
+        }}
+      >
         <label htmlFor="message">{t.chat.messageLabel}</label>
         <textarea
           id="message"
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey &&
-                !event.nativeEvent.isComposing && event.keyCode !== 229) {
+            if (
+              event.key === "Enter" &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing &&
+              event.keyCode !== 229
+            ) {
               event.preventDefault();
               event.currentTarget.form?.requestSubmit();
             }

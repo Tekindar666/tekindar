@@ -8,26 +8,32 @@ function response() {
     status: "ok" as "ok" | "needs_clarification" | "insufficient_data",
     opponent: null,
     position: "top" as const,
-    recommendations: [{
-      champion: { id: 86, english_name: "Garen", display_name: "盖伦" },
-      category: "pool_pick" as "pool_pick" | "accessible_pick" | "both",
-      personal_record: { games: 1, wins: 1, win_rate: 100 } as {
-        games: number; wins: number; win_rate: number;
-      } | null,
-      role_win_rate: 51.5,
-      role_games: 10000,
-      difficulty: 5 as number | null,
-      ban: {
-        champion: { id: 133, english_name: "Quinn", display_name: "奎因" },
-        pick_win_rate: 46,
-        matchup_games: 1000,
-        reason: "返回的对局中，盖伦对奎因的胜率最低。",
-      } as {
-        champion: { id: number; english_name: string; display_name: string };
-        pick_win_rate: number; matchup_games: number; reason: string;
-      } | null,
-      reason: "个人记录 1 胜 0 负，胜率 100%；样本很小。",
-    }],
+    recommendations: [
+      {
+        champion: { id: 86, english_name: "Garen", display_name: "盖伦" },
+        category: "pool_pick" as "pool_pick" | "accessible_pick" | "both",
+        personal_record: { games: 1, wins: 1, win_rate: 100 } as {
+          games: number;
+          wins: number;
+          win_rate: number;
+        } | null,
+        role_win_rate: 51.5,
+        role_games: 10000,
+        difficulty: 5 as number | null,
+        ban: {
+          champion: { id: 133, english_name: "Quinn", display_name: "奎因" },
+          pick_win_rate: 46,
+          matchup_games: 1000,
+          reason: "返回的对局中，盖伦对奎因的胜率最低。",
+        } as {
+          champion: { id: number; english_name: string; display_name: string };
+          pick_win_rate: number;
+          matchup_games: number;
+          reason: string;
+        } | null,
+        reason: "个人记录 1 胜 0 负，胜率 100%；样本很小。",
+      },
+    ],
     message: "根据个人记录和 OP.GG 数据，推荐：",
     limitations: ["个人记录不一定仅限上路；难度评分不代表盲选安全性。"],
   };
@@ -35,7 +41,9 @@ function response() {
 
 describe("blind-pick contract", () => {
   it("accepts a one-game 100% personal record", () => {
-    expect(blindPickResponseSchema.parse(response()).recommendations[0].personal_record?.games).toBe(1);
+    expect(
+      blindPickResponseSchema.parse(response()).recommendations[0].personal_record?.games,
+    ).toBe(1);
   });
 
   it("accepts an accessible outside pick at the exact difficulty cutoff", () => {
@@ -83,7 +91,8 @@ describe("blind-pick contract", () => {
 
   it("rejects favorable, sample-free, and self bans", () => {
     for (const change of [
-      { pick_win_rate: 50 }, { matchup_games: 0 },
+      { pick_win_rate: 50 },
+      { matchup_games: 0 },
       { champion: { id: 86, english_name: "Garen", display_name: "盖伦" } },
     ]) {
       const data = response();
@@ -107,15 +116,24 @@ describe("blind-pick contract", () => {
   });
 
   it("rejects a missing lane or opponent in blind-pick output", () => {
-    expect(blindPickResponseSchema.safeParse({ ...response(), position: null }).success).toBe(false);
-    expect(blindPickResponseSchema.safeParse({ ...response(), opponent: { id: 82 } }).success).toBe(false);
+    expect(blindPickResponseSchema.safeParse({ ...response(), position: null }).success).toBe(
+      false,
+    );
+    expect(blindPickResponseSchema.safeParse({ ...response(), opponent: { id: 82 } }).success).toBe(
+      false,
+    );
   });
 
   it("allows clarification and missing data without recommendations", () => {
     for (const status of ["needs_clarification", "insufficient_data"]) {
-      expect(blindPickResponseSchema.safeParse({
-        ...response(), status, position: null, recommendations: [],
-      }).success).toBe(true);
+      expect(
+        blindPickResponseSchema.safeParse({
+          ...response(),
+          status,
+          position: null,
+          recommendations: [],
+        }).success,
+      ).toBe(true);
     }
   });
 });
@@ -123,6 +141,8 @@ describe("blind-pick contract", () => {
 describe("mode routing", () => {
   it("validates the response against the selected mode", () => {
     expect(agentResponseSchema.parse(response()).type).toBe("blind_pick_recommendations");
-    expect(agentResponseSchema.safeParse({ ...response(), type: "counter_recommendations" }).success).toBe(false);
+    expect(
+      agentResponseSchema.safeParse({ ...response(), type: "counter_recommendations" }).success,
+    ).toBe(false);
   });
 });

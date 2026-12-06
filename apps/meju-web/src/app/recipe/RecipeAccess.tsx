@@ -14,7 +14,7 @@ export function RecipeAccess({ children }: { children: ReactNode }) {
       </AuthLoading>
       <Unauthenticated>
         <p>
-          <Link href="/sign-in">{m.signIn}</Link>{" "}{m.signInPrompt}
+          <Link href="/sign-in">{m.signIn}</Link> {m.signInPrompt}
         </p>
       </Unauthenticated>
       <Authenticated>{children}</Authenticated>

@@ -19,24 +19,28 @@ export const buildResponseShape = z.strictObject({
   champion: championSchema.nullable(),
   opponent: championSchema.nullable(),
   position: z.enum(["top", "jungle", "mid", "adc", "support"]).nullable(),
-  build: z.strictObject({
-    portraits: z.strictObject({ champion: iconSchema, opponent: iconSchema }),
-    runes: z.strictObject({
-      primary_tree: entrySchema,
-      primary: entriesSchema,
-      secondary_tree: entrySchema,
-      secondary: entriesSchema,
-      ...sample,
-    }).nullable(),
-    spells: optionSchema.nullable(),
-    starter: optionSchema.nullable(),
-    boots: optionSchema.nullable(),
-    core: optionSchema.nullable(),
-    skill_priority: optionSchema.nullable(),
-    lane_advantage: z.enum(["champion", "opponent"]).nullable(),
-    play_style: z.string().min(1).nullable(),
-    tip: z.string().min(1).nullable(),
-  }).nullable(),
+  build: z
+    .strictObject({
+      portraits: z.strictObject({ champion: iconSchema, opponent: iconSchema }),
+      runes: z
+        .strictObject({
+          primary_tree: entrySchema,
+          primary: entriesSchema,
+          secondary_tree: entrySchema,
+          secondary: entriesSchema,
+          ...sample,
+        })
+        .nullable(),
+      spells: optionSchema.nullable(),
+      starter: optionSchema.nullable(),
+      boots: optionSchema.nullable(),
+      core: optionSchema.nullable(),
+      skill_priority: optionSchema.nullable(),
+      lane_advantage: z.enum(["champion", "opponent"]).nullable(),
+      play_style: z.string().min(1).nullable(),
+      tip: z.string().min(1).nullable(),
+    })
+    .nullable(),
   message: z.string().min(1),
   limitations: z.array(z.string().min(1)),
 });
@@ -55,7 +59,10 @@ export const buildResponseSchema = buildResponseShape.superRefine((response, ctx
   if (response.opponent && response.opponent.id === response.champion?.id) {
     issue("The opponent cannot be the user's champion.");
   }
-  if (!response.opponent && (build?.lane_advantage || build?.play_style || build?.tip || build?.portraits.opponent)) {
+  if (
+    !response.opponent &&
+    (build?.lane_advantage || build?.play_style || build?.tip || build?.portraits.opponent)
+  ) {
     issue("Matchup details require an opponent.");
   }
 });

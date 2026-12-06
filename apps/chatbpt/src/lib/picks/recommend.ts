@@ -11,20 +11,38 @@ import { findPlayerInMessages, resolveIntent, type Intent } from "../intent/pars
 import type { BuildData, LaneEntry, Matchup, Matchups, PoolEntry, Position } from "../opgg/api";
 import { mainPosition, selectBuild } from "./build";
 import {
-  MAX_EASY_DIFFICULTY, accessiblePick, allMatchups, blindPoolPick, chooseBan, matchupsInto, poolPicks,
-  rankLane, statisticalCounters, type Evidence, type RankedLaneEntry,
+  MAX_EASY_DIFFICULTY,
+  accessiblePick,
+  allMatchups,
+  blindPoolPick,
+  chooseBan,
+  matchupsInto,
+  poolPicks,
+  rankLane,
+  statisticalCounters,
+  type Evidence,
+  type RankedLaneEntry,
 } from "./rank";
 import { pickText } from "./text";
 
 export type RecommendDeps = {
   getRankedPool: (player: Player, signal?: AbortSignal) => Promise<PoolEntry[]>;
   getMatchups: (championKey: string, position: Position, signal?: AbortSignal) => Promise<Matchups>;
-  getLaneMatchups: (championKey: string, position: Position, signal?: AbortSignal) => Promise<Matchup[]>;
+  getLaneMatchups: (
+    championKey: string,
+    position: Position,
+    signal?: AbortSignal,
+  ) => Promise<Matchup[]>;
   getLaneMeta: (position: Position, signal?: AbortSignal) => Promise<LaneEntry[]>;
   getDifficulties: (championKeys: string[], signal?: AbortSignal) => Promise<Map<number, number>>;
   getMainPositions: (signal?: AbortSignal) => Promise<Map<string, Position>>;
-  getBuild: (championKey: string, position: Position, opponentKey: string | null, locale: Locale,
-    signal?: AbortSignal) => Promise<BuildData>;
+  getBuild: (
+    championKey: string,
+    position: Position,
+    opponentKey: string | null,
+    locale: Locale,
+    signal?: AbortSignal,
+  ) => Promise<BuildData>;
   getIcons: () => Promise<IconSet>;
   parseIntent: (request: AgentRequest, signal?: AbortSignal) => Promise<Intent>;
 };
@@ -35,7 +53,10 @@ export type Timings = { intent: number; data: number; llm: boolean };
 type Settled<T> = { ok: true; value: T } | { ok: false };
 
 const settle = <T>(promise: Promise<T>): Promise<Settled<T>> =>
-  promise.then((value) => ({ ok: true as const, value }), () => ({ ok: false as const }));
+  promise.then(
+    (value) => ({ ok: true as const, value }),
+    () => ({ ok: false as const }),
+  );
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
@@ -55,7 +76,9 @@ export async function recommend(
   let intent = resolved.intent;
   if (needsLlm) {
     const parsed = await settle(deps.parseIntent(request, signal));
-    intent = parsed.ok ? parsed.value : { mode: "other", championId: null, opponentId: null, position: null };
+    intent = parsed.ok
+      ? parsed.value
+      : { mode: "other", championId: null, opponentId: null, position: null };
   }
   const intentDone = Date.now();
 
@@ -70,7 +93,10 @@ export async function recommend(
 class ReplyContext {
   readonly t;
 
-  constructor(readonly locale: Locale, readonly catalog: Catalog) {
+  constructor(
+    readonly locale: Locale,
+    readonly catalog: Catalog,
+  ) {
     this.t = pickText[locale];
   }
 
@@ -121,8 +147,13 @@ function counterClarification(
   position: Position | null,
 ): CounterResponse {
   return {
-    type: "counter_recommendations", status: "needs_clarification",
-    opponent, position, recommendations: [], message, limitations: [],
+    type: "counter_recommendations",
+    status: "needs_clarification",
+    opponent,
+    position,
+    recommendations: [],
+    message,
+    limitations: [],
   };
 }
 
@@ -133,7 +164,15 @@ function blindResponse(
   message: string,
   limitations: string[],
 ): BlindPickResponse {
-  return { type: "blind_pick_recommendations", status, opponent: null, position, recommendations, message, limitations };
+  return {
+    type: "blind_pick_recommendations",
+    status,
+    opponent: null,
+    position,
+    recommendations,
+    message,
+    limitations,
+  };
 }
 
 const rankLaneByName = (entries: LaneEntry[], catalog: Catalog) =>
@@ -142,7 +181,7 @@ const rankLaneByName = (entries: LaneEntry[], catalog: Catalog) =>
 const laneIdSet = (entries: LaneEntry[], catalog: Catalog) =>
   new Set(rankLaneByName(entries, catalog).map((entry) => entry.id));
 
-const assessment = (rate: number) => rate > 50 ? "favorable" : rate < 50 ? "unfavorable" : "even";
+const assessment = (rate: number) => (rate > 50 ? "favorable" : rate < 50 ? "unfavorable" : "even");
 
 async function counter(
   opponent: Champion,
@@ -181,22 +220,30 @@ async function counter(
 
   const gamesFor = (id: number) => poolEntries.find((entry) => entry.id === id)?.games ?? null;
 
-  const recommendation = (pick: Evidence, category: "statistical_counter" | "pool_pick" | "both") => {
+  const recommendation = (
+    pick: Evidence,
+    category: "statistical_counter" | "pool_pick" | "both",
+  ) => {
     const games = gamesFor(pick.id);
     const reasons = [
       ...(category !== "statistical_counter" ? [t.reason.poolPick(opponentName, games!)] : []),
       ...(category !== "pool_pick" ? [t.reason.statisticalCounter(opponentName, lane)] : []),
     ];
     return {
-      champion: context.summary(pick.id), category,
-      matchup_win_rate: pick.rate, matchup_games: pick.games,
-      player_games: games, assessment: assessment(pick.rate), reason: reasons.join(" "),
+      champion: context.summary(pick.id),
+      category,
+      matchup_win_rate: pick.rate,
+      matchup_games: pick.games,
+      player_games: games,
+      assessment: assessment(pick.rate),
+      reason: reasons.join(" "),
     } satisfies CounterResponse["recommendations"][number];
   };
 
   const recommendations = [
     ...fromPool.map((pick) => recommendation(pick, countered.has(pick.id) ? "both" : "pool_pick")),
-    ...counters.filter((pick) => !pooled.has(pick.id))
+    ...counters
+      .filter((pick) => !pooled.has(pick.id))
       .map((pick) => recommendation(pick, "statistical_counter")),
   ];
 
@@ -208,7 +255,9 @@ async function counter(
     ...(!pool ? [t.limit.noPlayer] : !pool.ok ? [t.limit.profileFailed] : []),
     ...(pool?.ok && !poolEntries.length ? [t.limit.emptyPool] : []),
     ...(poolEntries.length && !lanePool.length ? [t.limit.noPoolInLane(lane)] : []),
-    ...(entries && lanePool.length && !fromPool.length ? [t.limit.noPoolWinners(opponentName, lane)] : []),
+    ...(entries && lanePool.length && !fromPool.length
+      ? [t.limit.noPoolWinners(opponentName, lane)]
+      : []),
     t.limit.aggregate,
   ];
 
@@ -218,7 +267,9 @@ async function counter(
     opponent: context.summary(opponent.id),
     position,
     recommendations,
-    message: recommendations.length ? t.message.counter(opponentName, lane) : t.message.insufficient,
+    message: recommendations.length
+      ? t.message.counter(opponentName, lane)
+      : t.message.insufficient,
     limitations,
   };
 }
@@ -232,10 +283,15 @@ async function blind(
 ): Promise<BlindPickResponse> {
   const { t, catalog } = context;
   const lane = t.lanes[position];
-  const [laneMeta, pool] = await Promise.all([settle(deps.getLaneMeta(position, signal)), poolPromise]);
+  const [laneMeta, pool] = await Promise.all([
+    settle(deps.getLaneMeta(position, signal)),
+    poolPromise,
+  ]);
   if (!laneMeta.ok) {
-    return blindResponse("insufficient_data", position, [], t.message.insufficient,
-      [t.limit.laneFailed(lane), t.limit.aggregate]);
+    return blindResponse("insufficient_data", position, [], t.message.insufficient, [
+      t.limit.laneFailed(lane),
+      t.limit.aggregate,
+    ]);
   }
 
   const ranked = rankLaneByName(laneMeta.value, catalog);
@@ -256,16 +312,22 @@ async function blind(
     const step = accessiblePick(ranked, difficulties);
     if (step.status === "found") accessible = step;
     if (step.status !== "needs") break;
-    const loaded = await settle(deps.getDifficulties(step.ids.map((id) => context.champion(id).opggKey), signal));
+    const loaded = await settle(
+      deps.getDifficulties(
+        step.ids.map((id) => context.champion(id).opggKey),
+        signal,
+      ),
+    );
     if (!loaded.ok) break;
-    for (const id of step.ids) difficulties.set(id, loaded.value.get(id) ?? Number.POSITIVE_INFINITY);
+    for (const id of step.ids)
+      difficulties.set(id, loaded.value.get(id) ?? Number.POSITIVE_INFINITY);
   }
   if (accessible) void loadBan(accessible.pick.id);
 
   const poolRecord = (id: number) => {
     const entry = pool?.ok ? pool.value.find((item) => item.id === id) : undefined;
     return entry
-      ? { games: entry.games, wins: entry.wins, win_rate: round2(100 * entry.wins / entry.games) }
+      ? { games: entry.games, wins: entry.wins, win_rate: round2((100 * entry.wins) / entry.games) }
       : null;
   };
 
@@ -273,49 +335,59 @@ async function blind(
     poolPick && accessible && poolPick.id === accessible.pick.id
       ? [{ id: poolPick.id, category: "both" }]
       : [
-        ...(poolPick ? [{ id: poolPick.id, category: "pool_pick" as const }] : []),
-        ...(accessible ? [{ id: accessible.pick.id, category: "accessible_pick" as const }] : []),
-      ];
+          ...(poolPick ? [{ id: poolPick.id, category: "pool_pick" as const }] : []),
+          ...(accessible ? [{ id: accessible.pick.id, category: "accessible_pick" as const }] : []),
+        ];
 
   const limitations: string[] = [];
-  const recommendations = await Promise.all(picks.map(async ({ id, category }) => {
-    const champion = context.champion(id);
-    const name = context.label(champion);
-    const laneEntry = laneById.get(id)!;
-    const record = poolRecord(id);
-    const matchups = await loadBan(id);
-    const ban = matchups.ok ? chooseBan(id, matchups.value) : null;
-    if (!matchups.ok) limitations.push(t.limit.banFailed(name));
-    else if (!ban) limitations.push(t.limit.noBan(name));
+  const recommendations = await Promise.all(
+    picks.map(async ({ id, category }) => {
+      const champion = context.champion(id);
+      const name = context.label(champion);
+      const laneEntry = laneById.get(id)!;
+      const record = poolRecord(id);
+      const matchups = await loadBan(id);
+      const ban = matchups.ok ? chooseBan(id, matchups.value) : null;
+      if (!matchups.ok) limitations.push(t.limit.banFailed(name));
+      else if (!ban) limitations.push(t.limit.noBan(name));
 
-    const reasons = [
-      ...(category !== "accessible_pick" && record
-        ? [t.reason.blindPool(lane, record.wins, record.games), ...(record.games < 10 ? [t.reason.smallSample] : [])]
-        : []),
-      ...(category !== "pool_pick" ? [t.reason.accessible(lane, MAX_EASY_DIFFICULTY)] : []),
-    ];
-    return {
-      champion: context.summary(id),
-      category,
-      personal_record: record,
-      role_win_rate: laneEntry.rate,
-      role_games: laneEntry.games,
-      difficulty: difficulties.get(id) !== undefined && Number.isFinite(difficulties.get(id))
-        ? difficulties.get(id)!
-        : null,
-      ban: ban ? {
-        champion: context.summary(ban.id),
-        pick_win_rate: ban.rate,
-        matchup_games: ban.games,
-        reason: t.reason.ban(name),
-      } : null,
-      reason: reasons.join(" "),
-    } satisfies BlindPickResponse["recommendations"][number];
-  }));
+      const reasons = [
+        ...(category !== "accessible_pick" && record
+          ? [
+              t.reason.blindPool(lane, record.wins, record.games),
+              ...(record.games < 10 ? [t.reason.smallSample] : []),
+            ]
+          : []),
+        ...(category !== "pool_pick" ? [t.reason.accessible(lane, MAX_EASY_DIFFICULTY)] : []),
+      ];
+      return {
+        champion: context.summary(id),
+        category,
+        personal_record: record,
+        role_win_rate: laneEntry.rate,
+        role_games: laneEntry.games,
+        difficulty:
+          difficulties.get(id) !== undefined && Number.isFinite(difficulties.get(id))
+            ? difficulties.get(id)!
+            : null,
+        ban: ban
+          ? {
+              champion: context.summary(ban.id),
+              pick_win_rate: ban.rate,
+              matchup_games: ban.games,
+              reason: t.reason.ban(name),
+            }
+          : null,
+        reason: reasons.join(" "),
+      } satisfies BlindPickResponse["recommendations"][number];
+    }),
+  );
 
   limitations.unshift(
     ...(!pool ? [t.limit.noPlayer] : !pool.ok ? [t.limit.profileFailed] : []),
-    ...(pool?.ok && !poolPick ? [pool.value.length ? t.limit.noPoolInLane(lane) : t.limit.emptyPool] : []),
+    ...(pool?.ok && !poolPick
+      ? [pool.value.length ? t.limit.noPoolInLane(lane) : t.limit.emptyPool]
+      : []),
     ...(pool?.ok && poolPick ? [t.limit.personalScope] : []),
     t.limit.laneList(lane),
     accessible ? t.limit.difficulty : t.limit.noAccessible(MAX_EASY_DIFFICULTY),
@@ -351,7 +423,10 @@ async function build(
   const opponentSummary = opponent ? context.summary(opponent.id) : null;
   if (intent.championId === null) {
     return buildResponse("needs_clarification", {
-      champion: null, opponent: opponentSummary, position: intent.position, message: t.ask.champion,
+      champion: null,
+      opponent: opponentSummary,
+      position: intent.position,
+      message: t.ask.champion,
     });
   }
   const champion = context.champion(intent.championId);
@@ -377,7 +452,9 @@ async function build(
   const loaded = await icons;
   const resolve = iconResolver(loaded.ok ? loaded.value : null);
   // OP.GG only writes matchup tips in English.
-  const selected = data.ok ? selectBuild(data.value, resolve, { includeTip: locale === "en" }) : null;
+  const selected = data.ok
+    ? selectBuild(data.value, resolve, { includeTip: locale === "en" })
+    : null;
   const usable = selected && (selected.core || selected.runes);
   const shownOpponent = opponent && !matchupFailed ? opponentSummary : null;
   const limitations = [
@@ -387,17 +464,27 @@ async function build(
     t.limit.buildSample,
   ];
   if (!usable) {
-    return buildResponse("insufficient_data", { ...fields, message: t.message.insufficient }, null, limitations);
+    return buildResponse(
+      "insufficient_data",
+      { ...fields, message: t.message.insufficient },
+      null,
+      limitations,
+    );
   }
-  return buildResponse("ok", {
-    ...fields,
-    opponent: shownOpponent,
-    message: t.message.build(name, shownOpponent ? context.label(opponent!) : null, lane),
-  }, {
-    ...selected,
-    portraits: {
-      champion: resolve.champion(champion.id),
-      opponent: shownOpponent ? resolve.champion(shownOpponent.id) : null,
+  return buildResponse(
+    "ok",
+    {
+      ...fields,
+      opponent: shownOpponent,
+      message: t.message.build(name, shownOpponent ? context.label(opponent!) : null, lane),
     },
-  }, limitations);
+    {
+      ...selected,
+      portraits: {
+        champion: resolve.champion(champion.id),
+        opponent: shownOpponent ? resolve.champion(shownOpponent.id) : null,
+      },
+    },
+    limitations,
+  );
 }

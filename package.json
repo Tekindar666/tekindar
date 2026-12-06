@@ -10,9 +10,12 @@
     "dev:meju-mobile": "turbo dev --filter=meju-mobile",
     "dev:meju-convex": "pnpm --filter @meju/backend dev:convex",
     "preview:meju-ui": "pnpm --filter meju-web dev --port 3001",
-    "test": "turbo test"
+    "test": "turbo test",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check"
   },
   "devDependencies": {
+    "oxfmt": "0.81.0",
     "oxlint": "^1.93.0",
     "oxlint-tsgolint": "^7.0.2006",
     "turbo": "^2.11.10"

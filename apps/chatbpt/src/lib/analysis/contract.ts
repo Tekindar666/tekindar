@@ -3,8 +3,24 @@ import { modelSchema } from "../models";
 import { localeSchema } from "../i18n/locales";
 
 export const REGIONS = [
-  "NA", "EUW", "EUNE", "KR", "JP", "BR", "LAN", "LAS", "OCE",
-  "RU", "TR", "PH", "SG", "TH", "TW", "VN", "ME", "SEA",
+  "NA",
+  "EUW",
+  "EUNE",
+  "KR",
+  "JP",
+  "BR",
+  "LAN",
+  "LAS",
+  "OCE",
+  "RU",
+  "TR",
+  "PH",
+  "SG",
+  "TH",
+  "TW",
+  "VN",
+  "ME",
+  "SEA",
 ] as const;
 
 export const playerSchema = z.strictObject({

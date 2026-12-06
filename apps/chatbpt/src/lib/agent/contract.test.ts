@@ -39,11 +39,14 @@ describe("agent request", () => {
 
   it("rejects the old single-message shape and unexpected fields", () => {
     expect(agentRequestSchema.safeParse({ message: "铁男" }).success).toBe(false);
-    expect(agentRequestSchema.safeParse({ messages: [user("铁男")], system: "x" }).success)
-      .toBe(false);
-    expect(agentRequestSchema.safeParse({
-      messages: [{ role: "user", content: "铁男", extra: true }],
-    }).success).toBe(false);
+    expect(agentRequestSchema.safeParse({ messages: [user("铁男")], system: "x" }).success).toBe(
+      false,
+    );
+    expect(
+      agentRequestSchema.safeParse({
+        messages: [{ role: "user", content: "铁男", extra: true }],
+      }).success,
+    ).toBe(false);
   });
 
   it("accepts only supported locales", () => {

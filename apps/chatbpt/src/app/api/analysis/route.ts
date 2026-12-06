@@ -11,9 +11,11 @@ const analysisOutputSchema = z.strictObject({ analysis: z.string().min(1) });
 
 export async function POST(request: Request) {
   try {
-    const { player, model = DEFAULT_MODEL, locale } = analysisRequestSchema.parse(
-      await request.json(),
-    );
+    const {
+      player,
+      model = DEFAULT_MODEL,
+      locale,
+    } = analysisRequestSchema.parse(await request.json());
     const profile = await getProfileDetails(player, request.signal);
     const { analysis } = await runQuickJson(
       buildAnalysisPrompt(player, profile, locale),

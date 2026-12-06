@@ -10,9 +10,7 @@ export function BlogPage() {
       <ul className={styles.list}>
         {posts.map((post) => (
           <li key={post.slug}>
-            <Link href={`/blog/${post.slug}`}>
-              {post.title}
-            </Link>
+            <Link href={`/blog/${post.slug}`}>{post.title}</Link>
             <time dateTime={post.date}>{post.date}</time>
           </li>
         ))}

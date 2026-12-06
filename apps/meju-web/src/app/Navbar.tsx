@@ -74,22 +74,24 @@ function LanguageSelector() {
         {locale === "en" ? "en" : "cn"}
       </button>
       <ul id={optionsId} className={styles.languageOptions} hidden={!open} aria-label={m.language}>
-        {locales.filter((value) => value !== locale).map((value) => (
-          <li key={value}>
-            <button
-              type="button"
-              className={styles.languageOption}
-              aria-label={languageNames[value]}
-              onClick={() => {
-                setLocale(value);
-                setOpen(false);
-                triggerRef.current?.focus();
-              }}
-            >
-              {value === "en" ? "en" : "cn"}
-            </button>
-          </li>
-        ))}
+        {locales
+          .filter((value) => value !== locale)
+          .map((value) => (
+            <li key={value}>
+              <button
+                type="button"
+                className={styles.languageOption}
+                aria-label={languageNames[value]}
+                onClick={() => {
+                  setLocale(value);
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+              >
+                {value === "en" ? "en" : "cn"}
+              </button>
+            </li>
+          ))}
       </ul>
     </div>
   );
@@ -150,11 +152,7 @@ export function Navbar() {
 
   return (
     <header ref={headerRef} className={styles.header} style={languageStyle}>
-      <Link
-        href="/"
-        className={styles.name}
-        style={{ color: tokens.color.foreground }}
-      >
+      <Link href="/" className={styles.name} style={{ color: tokens.color.foreground }}>
         Meju
       </Link>
       <button
@@ -166,23 +164,24 @@ export function Navbar() {
         aria-controls={menuId}
         onClick={() => setMenuPath(menuOpen ? null : pathname)}
       >
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
           <path d={menuOpen ? "M6 6l12 12M6 18L18 6" : "M4 6h16M4 12h16M4 18h16"} />
         </svg>
       </button>
-      <div
-        id={menuId}
-        className={styles.controls}
-        data-open={menuOpen}
-      >
+      <div id={menuId} className={styles.controls} data-open={menuOpen}>
         <div className={styles.desktopNav}>
           <FluidNav activeHref={activeHref}>
             {items.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                aria-current={activeHref === href ? "page" : undefined}
-              >
+              <Link key={href} href={href} aria-current={activeHref === href ? "page" : undefined}>
                 {label}
               </Link>
             ))}
@@ -190,7 +189,12 @@ export function Navbar() {
         </div>
         <nav className={styles.mobileNav} aria-label={m.navigation}>
           {items.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={activeHref === href ? "page" : undefined} onClick={() => setMenuPath(null)}>
+            <Link
+              key={href}
+              href={href}
+              aria-current={activeHref === href ? "page" : undefined}
+              onClick={() => setMenuPath(null)}
+            >
               {label}
             </Link>
           ))}

@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "sortPackageJson": false,
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "**/convex/_generated/**",
+    "**/.agents/**",
+    ".claude/**",
+    "**/*.md"
+  ]
+}

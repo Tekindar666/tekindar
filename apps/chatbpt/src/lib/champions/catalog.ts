@@ -20,13 +20,21 @@ export function toOpggKey(name: string) {
 const normalize = (text: string) => text.trim().toLowerCase();
 
 export function parseCatalog(markdown: string): Catalog {
-  const champions = markdown.split("\n")
+  const champions = markdown
+    .split("\n")
     .filter((line) => /^\|\s*\d+\s*\|/.test(line))
     .map((line): Champion => {
-      const [id, name, internalKey, officialName, title, aliases] = line.split("|")
-        .slice(1, -1).map((cell) => cell.trim());
-      const names = [name, internalKey, officialName, title,
-        ...aliases.split("、").map((alias) => alias.trim())];
+      const [id, name, internalKey, officialName, title, aliases] = line
+        .split("|")
+        .slice(1, -1)
+        .map((cell) => cell.trim());
+      const names = [
+        name,
+        internalKey,
+        officialName,
+        title,
+        ...aliases.split("、").map((alias) => alias.trim()),
+      ];
       return {
         id: Number(id),
         name,

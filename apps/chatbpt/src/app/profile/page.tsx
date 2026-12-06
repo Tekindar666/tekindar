@@ -3,10 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  REGIONS, analysisResponseSchema, playerSchema, type Region,
+  REGIONS,
+  analysisResponseSchema,
+  playerSchema,
+  type Region,
 } from "@/lib/analysis/contract";
 import {
-  clearProfile, formatRiotId, saveProfile, useSavedProfile, type SavedProfile,
+  clearProfile,
+  formatRiotId,
+  saveProfile,
+  useSavedProfile,
+  type SavedProfile,
 } from "@/lib/analysis/storage";
 import { useSelectedModel } from "@/lib/model-preference";
 import { MODEL_LABELS } from "@/lib/models";
@@ -31,7 +38,9 @@ export default function ProfilePage() {
           <div className={styles.analysisHeader}>
             <h2 id="analysis-heading">
               {t.profile.analysis} · {formatRiotId(profile.player)}
-              {profile.model && <span className={styles.muted}> · {MODEL_LABELS[profile.model]}</span>}
+              {profile.model && (
+                <span className={styles.muted}> · {MODEL_LABELS[profile.model]}</span>
+              )}
             </h2>
             <button type="button" className={styles.secondary} onClick={clearProfile}>
               {t.profile.clear}
@@ -99,10 +108,13 @@ function ProfileForm({ saved }: { saved: SavedProfile | null }) {
   }
 
   return (
-    <form className={styles.form} onSubmit={(event) => {
-      event.preventDefault();
-      void generate();
-    }}>
+    <form
+      className={styles.form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void generate();
+      }}
+    >
       <div className={styles.fields}>
         <label className={`${styles.field} ${styles.name}`}>
           {t.profile.gameName}
@@ -142,7 +154,11 @@ function ProfileForm({ saved }: { saved: SavedProfile | null }) {
             onChange={(event) => setRegion(event.target.value as Region)}
             disabled={pending}
           >
-            {REGIONS.map((code) => <option key={code} value={code}>{code}</option>)}
+            {REGIONS.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
           </select>
         </label>
       </div>
@@ -151,7 +167,11 @@ function ProfileForm({ saved }: { saved: SavedProfile | null }) {
           {pending ? t.profile.analyzing : saved ? t.profile.regenerate : t.profile.generate}
         </button>
       </div>
-      {error && <p role="alert" className={styles.error}>{error}</p>}
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
     </form>
   );
 }

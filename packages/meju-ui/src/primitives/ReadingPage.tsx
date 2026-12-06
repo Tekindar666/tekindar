@@ -2,11 +2,7 @@ import type { ComponentProps, CSSProperties } from "react";
 import { tokens } from "../tokens";
 import styles from "./ReadingPage.module.css";
 
-export function ReadingPage({
-  className,
-  style,
-  ...props
-}: ComponentProps<"main">) {
+export function ReadingPage({ className, style, ...props }: ComponentProps<"main">) {
   const pageStyle: CSSProperties & Record<`--${string}`, string> = {
     "--reading-text": tokens.color.foreground,
     "--reading-muted": tokens.color.muted,
@@ -21,14 +17,6 @@ export function ReadingPage({
   );
 }
 
-export function ChronologicalList({
-  className,
-  ...props
-}: ComponentProps<"ul">) {
-  return (
-    <ul
-      {...props}
-      className={[styles.list, className].filter(Boolean).join(" ")}
-    />
-  );
+export function ChronologicalList({ className, ...props }: ComponentProps<"ul">) {
+  return <ul {...props} className={[styles.list, className].filter(Boolean).join(" ")} />;
 }

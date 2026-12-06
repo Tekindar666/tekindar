@@ -47,11 +47,7 @@ export default function NativeAccountAuth({ isSignedIn }: AccountAuthProps) {
         onRequestClose={() => setIsAuthOpen(false)}
       >
         <View style={layoutStyles.screen}>
-          <AuthView
-            key={authMode}
-            mode={authMode}
-            onDismiss={() => setIsAuthOpen(false)}
-          />
+          <AuthView key={authMode} mode={authMode} onDismiss={() => setIsAuthOpen(false)} />
         </View>
       </Modal>
     </>

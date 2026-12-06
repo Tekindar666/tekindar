@@ -11,9 +11,7 @@ const I18nContext = createContext<{ locale: Locale; t: Messages }>({
 
 export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
   return (
-    <I18nContext.Provider value={{ locale, t: messages[locale] }}>
-      {children}
-    </I18nContext.Provider>
+    <I18nContext.Provider value={{ locale, t: messages[locale] }}>{children}</I18nContext.Provider>
   );
 }
 

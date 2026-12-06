@@ -41,7 +41,11 @@ export function Nav() {
           if (next.success) saveSelectedModel(next.data);
         }}
       >
-        {MODEL_IDS.map((id) => <option key={id} value={id}>{MODEL_LABELS[id]}</option>)}
+        {MODEL_IDS.map((id) => (
+          <option key={id} value={id}>
+            {MODEL_LABELS[id]}
+          </option>
+        ))}
       </select>
       <select
         aria-label={t.nav.language}
@@ -54,7 +58,11 @@ export function Nav() {
           router.refresh();
         }}
       >
-        {LOCALES.map((code) => <option key={code} value={code}>{LOCALE_NAMES[code]}</option>)}
+        {LOCALES.map((code) => (
+          <option key={code} value={code}>
+            {LOCALE_NAMES[code]}
+          </option>
+        ))}
       </select>
     </nav>
   );

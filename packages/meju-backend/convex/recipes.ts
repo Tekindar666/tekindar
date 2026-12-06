@@ -124,9 +124,13 @@ export const edit = mutation({
       ...(changes.name !== undefined ? { name: changes.name } : {}),
       ...(changes.instructions !== undefined ? { instructions: changes.instructions } : {}),
       ...(changes.ingredients !== undefined ? { ingredients: changes.ingredients } : {}),
-      ...(changes.proteinGrams !== undefined ? { proteinGrams: changes.proteinGrams ?? undefined } : {}),
+      ...(changes.proteinGrams !== undefined
+        ? { proteinGrams: changes.proteinGrams ?? undefined }
+        : {}),
       ...(changes.fatGrams !== undefined ? { fatGrams: changes.fatGrams ?? undefined } : {}),
-      ...(changes.caloriesKcal !== undefined ? { caloriesKcal: changes.caloriesKcal ?? undefined } : {}),
+      ...(changes.caloriesKcal !== undefined
+        ? { caloriesKcal: changes.caloriesKcal ?? undefined }
+        : {}),
       updatedAt: Date.now(),
     });
     return null;

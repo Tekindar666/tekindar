@@ -28,7 +28,8 @@ const en = {
   authError: "Unable to complete authentication. Please try again.",
   connectingAccount: "Connecting to your recipe account…",
   connectedAccount: "Connected to your recipe account.",
-  accountConnectionError: "Signed in to Clerk, but not connected to Convex. Check your connection and the Convex JWT configuration.",
+  accountConnectionError:
+    "Signed in to Clerk, but not connected to Convex. Check your connection and the Convex JWT configuration.",
   signOut: "Sign out",
   signingOut: "Signing out…",
   signOutError: "Unable to sign out. Please try again.",
@@ -87,7 +88,8 @@ const en = {
   tryAgain: "Try again",
   aboutTitle: "About Meju",
   aboutIntro: "A quiet place to keep the recipes you want to cook again.",
-  aboutBody: "Save ingredients, write down the steps, and add nutrition details when you have them. Your recipes stay together, ready for the next time you’re deciding what to make.",
+  aboutBody:
+    "Save ingredients, write down the steps, and add nutrition details when you have them. Your recipes stay together, ready for the next time you’re deciding what to make.",
   mobileTagline: "MEJU · COOK WITH WHAT YOU HAVE",
   mobileHeading: "Good food starts with what’s in your kitchen.",
   mobileBody: "Find something good to cook from the ingredients you already have.",
@@ -166,7 +168,8 @@ const zh: Messages = {
   tryAgain: "重试",
   aboutTitle: "关于 Meju",
   aboutIntro: "一个安静收藏食谱的地方，留住你想再次烹饪的美味。",
-  aboutBody: "保存食材，记下做法，也可以补充营养信息。把食谱收在一起，下次不知道做什么时，随时翻阅。",
+  aboutBody:
+    "保存食材，记下做法，也可以补充营养信息。把食谱收在一起，下次不知道做什么时，随时翻阅。",
   mobileTagline: "MEJU · 用手边的食材做好饭",
   mobileHeading: "美味，从厨房里已有的食材开始。",
   mobileBody: "用家里现有的食材，找到值得一做的美味。",
@@ -188,6 +191,9 @@ export function nonNegativeNumber(locale: Locale, label: string): string {
 
 export function formatRecipeDate(locale: Locale, timestamp: number): string {
   return new Intl.DateTimeFormat(locale, {
-    year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
   }).format(timestamp);
 }

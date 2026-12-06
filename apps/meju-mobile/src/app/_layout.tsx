@@ -21,7 +21,11 @@ const clerkPublishableKey: string = publishableKey;
 const convex = new ConvexReactClient(convexUrl);
 
 export default function RootLayout() {
-  return <LocaleProvider><AppLayout /></LocaleProvider>;
+  return (
+    <LocaleProvider>
+      <AppLayout />
+    </LocaleProvider>
+  );
 }
 
 function AppLayout() {

@@ -47,7 +47,9 @@ export function AppButton({
         disabled && styles.disabled,
       ]}
     >
-      <AppText style={[styles.buttonText, variant === "primary" && styles.primaryText]}>{title}</AppText>
+      <AppText style={[styles.buttonText, variant === "primary" && styles.primaryText]}>
+        {title}
+      </AppText>
     </Pressable>
   );
 }

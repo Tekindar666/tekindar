@@ -3,7 +3,8 @@ import type { Locale } from "../i18n/locales";
 
 const LANGUAGE_RULES: Record<Locale, string> = {
   en: "Write in English, including headings. Use English champion names.",
-  "zh-CN": "Write in Simplified Chinese, including headings. Champion names in Chinese\nwith the English name in parentheses.",
+  "zh-CN":
+    "Write in Simplified Chinese, including headings. Champion names in Chinese\nwith the English name in parentheses.",
 };
 
 export function buildAnalysisPrompt(player: Player, profile: unknown, locale: Locale = "zh-CN") {

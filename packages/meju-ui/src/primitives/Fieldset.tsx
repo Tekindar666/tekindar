@@ -28,9 +28,7 @@ export function Fieldset({ legend, children, style, ...props }: Props) {
       >
         {legend}
       </legend>
-      <div style={{ display: "grid", gap: tokens.spacing[4] }}>
-        {children}
-      </div>
+      <div style={{ display: "grid", gap: tokens.spacing[4] }}>{children}</div>
     </fieldset>
   );
 }

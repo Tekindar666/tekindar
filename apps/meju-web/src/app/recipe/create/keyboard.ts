@@ -10,13 +10,22 @@ type Navigation = {
   length: number;
 };
 
-export function fieldDirection({ key, modified, composing, multiline, start, end, length }: Navigation): -1 | 0 | 1 {
+export function fieldDirection({
+  key,
+  modified,
+  composing,
+  multiline,
+  start,
+  end,
+  length,
+}: Navigation): -1 | 0 | 1 {
   if (modified || composing || (key !== "ArrowUp" && key !== "ArrowDown")) return 0;
   if (multiline && (start !== end || (key === "ArrowUp" ? start !== 0 : end !== length))) return 0;
   return key === "ArrowUp" ? -1 : 1;
 }
 
-type FieldKeyEvent = Pick<KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
+type FieldKeyEvent = Pick<
+  KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
   "target" | "key" | "altKey" | "ctrlKey" | "metaKey" | "shiftKey" | "preventDefault"
 > & { nativeEvent: Pick<globalThis.KeyboardEvent, "isComposing"> };
 
@@ -35,9 +44,11 @@ export function navigateFields(event: FieldKeyEvent) {
   if (direction === 0) return;
   const group = target.closest("[data-field-group]");
   if (!group) return;
-  const fields = Array.from(group.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
-    "input:not(:disabled), textarea:not(:disabled)",
-  ));
+  const fields = Array.from(
+    group.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input:not(:disabled), textarea:not(:disabled)",
+    ),
+  );
   const index = fields.indexOf(target);
   if (index < 0) return;
   const next = fields[index + direction];
