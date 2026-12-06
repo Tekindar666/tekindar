@@ -21,7 +21,7 @@
     "@modelcontextprotocol/server": "^2.4.0",
     "convex": "catalog:",
     "mcp-handler": "^2.4.0",
-    "next": "^16.4.6",
+    "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "zod": "^4.6.7"

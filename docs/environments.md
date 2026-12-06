@@ -11,6 +11,9 @@ Don't edit `.env.local` by hand. Change the value on the platform, then pull aga
 | `apps/meju-web` | Vercel project `meju`, Development | `apps/meju-web/.env.local` |
 | `apps/meju-mobile` | EAS project `@tekindar/mobile`, `development` | `apps/meju-mobile/.env.local` |
 | `packages/meju-backend` | Convex project, your cloud dev deployment | `packages/meju-backend/.env.local` (written by `convex dev`) |
+| `apps/chatbpt` | Vercel project `chatbpt`, Development | `apps/chatbpt/.env.local` |
+| `apps/type_ninja` | Vercel project `type-ninja` (no env vars yet) | none |
+| `apps/portfolio` | Vercel project `portfolio` (no env vars yet) | none |
 
 Backend runtime variables such as `CLERK_JWT_ISSUER_DOMAIN` live on the Convex deployment itself, not in a local file.
 
@@ -25,6 +28,9 @@ cd apps/meju-web
 pnpm dlx vercel login
 pnpm dlx vercel link            # choose the existing `meju` project
 
+cd ../chatbpt
+pnpm dlx vercel link            # choose the existing `chatbpt` project
+
 cd ../meju-mobile
 pnpm dlx eas-cli login          # account: tekindar
 
@@ -38,6 +44,7 @@ Run from the repository root:
 
 ```bash
 (cd apps/meju-web && pnpm dlx vercel env pull .env.local)
+(cd apps/chatbpt && pnpm dlx vercel env pull .env.local)
 (cd apps/meju-mobile && pnpm dlx eas-cli env:pull --environment development)
 (cd packages/meju-backend && pnpm exec convex dev --once)
 ```
@@ -59,7 +66,7 @@ pnpm dev:meju-convex
 Change it on the platform for each environment that needs it, then pull again on every machine.
 
 ```bash
-# meju-web
+# meju-web or chatbpt
 (cd apps/meju-web && pnpm dlx vercel env add NAME development)
 
 # meju-mobile
