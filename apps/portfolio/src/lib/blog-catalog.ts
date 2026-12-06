@@ -5,6 +5,10 @@ export interface BlogPost {
   description: string;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 /** Checks content pairs and metadata before exposing posts to the UI. */
 export function createBlogCatalog(
   metadata: Record<string, unknown>,
@@ -23,16 +27,16 @@ export function createBlogCatalog(
     }
     if (!content.has(slug)) fail("missing content.md");
     const info = metadata[slug];
-    if (!info || typeof info !== "object" || Array.isArray(info)) {
-      fail("missing or invalid info.json");
-    }
-    const fields = info as Record<string, unknown>;
-    for (const key of ["title", "date", "description"]) {
-      if (typeof fields[key] !== "string" || !fields[key].trim()) {
-        fail(`${key} must be a non-empty string`);
-      }
-    }
-    const { title, date, description } = fields as Record<string, string>;
+    const fields = isRecord(info) ? info : fail("missing or invalid info.json");
+    const text = (key: string): string => {
+      const value = fields[key];
+      return typeof value === "string" && value.trim()
+        ? value
+        : fail(`${key} must be a non-empty string`);
+    };
+    const title = text("title");
+    const date = text("date");
+    const description = text("description");
     const parsed = new Date(`${date}T00:00:00Z`);
     if (
       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
@@ -44,5 +48,5 @@ export function createBlogCatalog(
     posts.push({ slug, title, date, description });
   }
 
-  return posts.sort((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
+  return posts.toSorted((a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug));
 }

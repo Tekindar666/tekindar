@@ -56,7 +56,7 @@ export function readBlog(directory: string) {
   }
 
   function loadAsset(slug: string, file: string) {
-    if (!assets.some((asset) => asset.slug === slug && asset.file === file)) return;
+    if (!assets.some((asset) => asset.slug === slug && asset.file === file)) return undefined;
     return {
       data: new Uint8Array(readFileSync(join(directory, slug, "assets", file))),
       contentType: imageTypes[extname(file)],

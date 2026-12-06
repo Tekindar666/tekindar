@@ -52,7 +52,7 @@ export function Header() {
 
   useLayoutEffect(() => {
     positionPill(pillRef.current, measureActiveLink(navRef.current));
-  }, [pathname]);
+  });
 
   return (
     <header className={styles.header}>
