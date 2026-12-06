@@ -1,0 +1,12 @@
+{
+  "name": "@meju/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev:convex": "convex dev",
+    "lint": "oxlint --type-aware convex"
+  },
+  "dependencies": {
+    "convex": "catalog:"
+  }
+}

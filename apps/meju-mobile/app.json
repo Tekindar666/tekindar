@@ -1,0 +1,74 @@
+{
+  "expo": {
+    "experiments": {
+      "typedRoutes": true
+    },
+    "scheme": "meju",
+    "name": "meju",
+    "slug": "mobile",
+    "version": "1.0.2",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "ExpoLocalization_supportsRTL": false,
+        "CFBundleLocalizations": [
+          "en",
+          "zh-CN",
+          "en",
+          "zh-CN"
+        ],
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.tekindar.meju"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#171b18",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false,
+          "supportedLocales": [
+            "en",
+            "zh-CN"
+          ]
+        }
+      ],
+      "expo-router",
+      "@clerk/expo",
+      [
+        "@clerk/expo-native-components",
+        {
+          "theme": "./clerk-theme.json"
+        }
+      ],
+      "expo-secure-store",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "supportsRTL": false,
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "22ac95a6-487c-4570-a2c6-2fb782a95c53"
+      }
+    },
+    "owner": "tekindar"
+  }
+}

@@ -1,0 +1,24 @@
+.container {
+  padding-inline: var(--compact-padding);
+}
+@media (min-width: 720px) {
+  .container {
+    padding-inline: var(--wide-padding);
+  }
+}
+.button:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.button:active:not(:disabled) {
+  opacity: 0.72;
+}
+.numberInput {
+  outline: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.numberInput::-webkit-inner-spin-button,
+.numberInput::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

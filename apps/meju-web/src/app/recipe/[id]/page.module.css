@@ -1,0 +1,52 @@
+.header {
+  display: grid;
+  gap: 16px;
+}
+
+.header h1 {
+  margin-bottom: 0;
+}
+
+.content {
+  display: grid;
+  gap: 40px;
+  margin-top: 40px;
+}
+
+.ingredients {
+  margin: 0;
+  padding-left: 24px;
+  font-style: italic;
+  list-style-type: disc;
+}
+
+.ingredients li + li {
+  margin-top: 8px;
+}
+
+.instructions {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.85;
+  white-space: pre-wrap;
+}
+
+.nutrition {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  margin: 0;
+}
+
+.nutrition dt {
+  font-size: 0.875rem;
+}
+
+.nutrition dd {
+  margin: 8px 0 0;
+}
+
+.backLink {
+  display: inline-block;
+  margin-top: 48px;
+}

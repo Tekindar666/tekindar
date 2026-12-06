@@ -1,0 +1,20 @@
+{
+  "name": "tekindar",
+  "private": true,
+  "scripts": {
+    "dev": "turbo dev",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "dev:meju-web": "turbo dev --filter=meju-web",
+    "dev:meju-mobile": "turbo dev --filter=meju-mobile",
+    "dev:meju-convex": "pnpm --filter @meju/backend dev:convex",
+    "preview:meju-ui": "pnpm --filter meju-web dev --port 3001"
+  },
+  "devDependencies": {
+    "oxlint": "^1.93.0",
+    "oxlint-tsgolint": "^7.0.2006",
+    "turbo": "^2.11.10"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

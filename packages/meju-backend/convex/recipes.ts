@@ -1,0 +1,149 @@
+import { getCurrentUser, getOrCreateUserId, requireUserId } from "./auth";
+import { paginationResultValidator, paginationOptsValidator } from "convex/server";
+import { v } from "convex/values";
+import schema from "./schema";
+import { mutation, query } from "./_generated/server";
+
+const recipeDoc = schema.doc("recipes");
+
+const recipeFields = {
+  name: v.string(),
+  instructions: v.string(),
+  ingredients: v.array(v.string()),
+  proteinGrams: v.optional(v.number()),
+  fatGrams: v.optional(v.number()),
+  caloriesKcal: v.optional(v.number()),
+};
+
+export const listMine = query({
+  args: { paginationOpts: paginationOptsValidator },
+  returns: paginationResultValidator(recipeDoc),
+  handler: async (ctx, args) => {
+    if (!(await ctx.auth.getUserIdentity())) throw new Error("Authentication required");
+    const user = await getCurrentUser(ctx);
+    if (!user) return { page: [], isDone: true, continueCursor: "" };
+
+    return await ctx.db
+      .query("recipes")
+      .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
+      .order("desc")
+      .paginate(args.paginationOpts);
+  },
+});
+
+export const getMine = query({
+  args: { recipeId: v.string() },
+  returns: v.union(recipeDoc, v.null()),
+  handler: async (ctx, args) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) return null;
+
+    const recipeId = ctx.db.normalizeId("recipes", args.recipeId);
+    if (!recipeId) return null;
+
+    const recipe = await ctx.db.get(recipeId);
+    if (!recipe || recipe.ownerId !== user._id) return null;
+
+    return recipe;
+  },
+});
+
+export const create = mutation({
+  args: recipeFields,
+  returns: v.id("recipes"),
+  handler: async (ctx, args) => {
+    const ownerId = await getOrCreateUserId(ctx);
+    if (!args.name.trim()) {
+      throw new Error("Recipe name cannot be empty");
+    }
+
+    const now = Date.now();
+    return await ctx.db.insert("recipes", {
+      ...args,
+      ownerId,
+      updatedAt: now,
+    });
+  },
+});
+
+export const update = mutation({
+  args: {
+    recipeId: v.id("recipes"),
+    ...recipeFields,
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const ownerId = await requireUserId(ctx);
+    const recipe = await ctx.db.get(args.recipeId);
+    if (!recipe || recipe.ownerId !== ownerId) {
+      throw new Error("Recipe not found");
+    }
+    if (!args.name.trim()) {
+      throw new Error("Recipe name cannot be empty");
+    }
+
+    const { recipeId, ...fields } = args;
+    await ctx.db.patch("recipes", recipeId, {
+      ...fields,
+      caloriesKcal: fields.caloriesKcal,
+      proteinGrams: fields.proteinGrams,
+      fatGrams: fields.fatGrams,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+export const edit = mutation({
+  args: {
+    recipeId: v.string(),
+    name: v.optional(v.string()),
+    instructions: v.optional(v.string()),
+    ingredients: v.optional(v.array(v.string())),
+    proteinGrams: v.optional(v.union(v.number(), v.null())),
+    fatGrams: v.optional(v.union(v.number(), v.null())),
+    caloriesKcal: v.optional(v.union(v.number(), v.null())),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const ownerId = await requireUserId(ctx);
+    const { recipeId: rawRecipeId, ...changes } = args;
+    const recipeId = ctx.db.normalizeId("recipes", rawRecipeId);
+    const recipe = recipeId ? await ctx.db.get(recipeId) : null;
+    if (!recipeId || !recipe || recipe.ownerId !== ownerId) {
+      throw new Error("Recipe not found");
+    }
+    if (args.name !== undefined && !args.name.trim()) {
+      throw new Error("Recipe name cannot be empty");
+    }
+
+    if (!Object.values(changes).some((value) => value !== undefined)) {
+      throw new Error("Provide at least one field to edit");
+    }
+    await ctx.db.patch("recipes", recipeId, {
+      ...(changes.name !== undefined ? { name: changes.name } : {}),
+      ...(changes.instructions !== undefined ? { instructions: changes.instructions } : {}),
+      ...(changes.ingredients !== undefined ? { ingredients: changes.ingredients } : {}),
+      ...(changes.proteinGrams !== undefined ? { proteinGrams: changes.proteinGrams ?? undefined } : {}),
+      ...(changes.fatGrams !== undefined ? { fatGrams: changes.fatGrams ?? undefined } : {}),
+      ...(changes.caloriesKcal !== undefined ? { caloriesKcal: changes.caloriesKcal ?? undefined } : {}),
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
+export const remove = mutation({
+  args: { recipeId: v.id("recipes") },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const ownerId = await requireUserId(ctx);
+    const recipe = await ctx.db.get(args.recipeId);
+    if (!recipe || recipe.ownerId !== ownerId) {
+      throw new Error("Recipe not found");
+    }
+
+    await ctx.db.delete(args.recipeId);
+    return null;
+  },
+});

@@ -1,0 +1,56 @@
+# dependencies
+node_modules/
+
+# Turborepo cache
+.turbo/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# Next.js
+.next/
+out/
+
+# production
+build/
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+
+# database files
+*.db
+*.sqlite
+*.sqlite3
+
+# local data exports
+/local-backups/
+
+# temporary files
+*.tmp
+*.temp
+*.log

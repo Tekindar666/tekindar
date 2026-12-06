@@ -1,0 +1,45 @@
+.nav {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+}
+
+.nav a,
+.nav [data-fluid-nav-item] {
+  color: var(--nav-muted);
+  font-size: 0.875rem;
+  padding: 3.5px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.nav [data-fluid-nav-item] {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nav a[aria-current="page"] {
+  color: var(--nav-text);
+}
+
+.pill {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 60px;
+  visibility: hidden;
+  border-radius: 999px;
+  background-color: var(--nav-pill);
+  z-index: -1;
+  pointer-events: none;
+  transition:
+    transform 200ms ease,
+    width 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill {
+    transition: none;
+  }
+}
