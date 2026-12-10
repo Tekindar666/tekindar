@@ -7,11 +7,11 @@ import {
   GithubJsonError,
   GithubNetworkError,
 } from "./errors";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
 const GH_TOKEN = process.env.GITHUB_TOKEN;
 
-export async function GET(request: NextRequest) {
+export async function GET() {
   const query = `
    query {
      viewer {
