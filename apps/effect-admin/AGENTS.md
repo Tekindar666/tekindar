@@ -19,7 +19,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 this is a self-host admin page for homelab.
 the goal for this project is to
 
-- learn orpc
+- learn effect http-api (typed api layer)
 - learn effect.ts
 
 features and initial plan
