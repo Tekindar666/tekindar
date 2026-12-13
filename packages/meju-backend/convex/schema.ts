@@ -16,6 +16,7 @@ export default defineSchema({
     .index("by_tokenIdentifier", ["tokenIdentifier"])
     .index("email", ["email"])
     .index("phone", ["phone"]),
+
   recipes: defineTable({
     ownerId: v.id("users"),
     name: v.string(),
@@ -26,4 +27,12 @@ export default defineSchema({
     caloriesKcal: v.optional(v.number()),
     updatedAt: v.number(),
   }).index("by_owner", ["ownerId"]),
+
+  recipeTags: defineTable({
+    ownerId: v.id("users"),
+    recipeId: v.id("recipes"),
+    tag: v.string(),
+  })
+    .index("by_owner_tag", ["ownerId", "tag"])
+    .index("by_recipe", ["recipeId"]),
 });

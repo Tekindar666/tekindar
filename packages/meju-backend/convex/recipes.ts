@@ -31,6 +31,30 @@ export const listMine = query({
   },
 });
 
+export const listByTag = query({
+  args: { paginationOpts: paginationOptsValidator, tag: v.string() },
+  returns: paginationResultValidator(recipeDoc),
+  handler: async (ctx, args) => {
+    // probably should make this a unified helper 'checkAuth()';
+    if (!(await ctx.auth.getUserIdentity())) throw new Error("Authentication required");
+    const user = await getCurrentUser(ctx);
+    if (!user) return { page: [], isDone: true, continueCursor: "" };
+
+    const result = await ctx.db
+      .query("recipeTags")
+      .withIndex("by_owner_tag", (q) => q.eq("ownerId", user._id).eq("tag", args.tag.trim()))
+      .order("desc")
+      .paginate(args.paginationOpts);
+
+    const docs = await Promise.all(result.page.map((row) => ctx.db.get(row.recipeId)));
+
+    return {
+      ...result,
+      page: docs.filter((doc) => doc !== null),
+    };
+  },
+});
+
 export const getMine = query({
   args: { recipeId: v.string() },
   returns: v.union(recipeDoc, v.null()),
@@ -49,20 +73,36 @@ export const getMine = query({
 });
 
 export const create = mutation({
-  args: recipeFields,
+  args: { ...recipeFields, tags: v.optional(v.array(v.string())) },
   returns: v.id("recipes"),
   handler: async (ctx, args) => {
+    const { tags, ...recipe } = args;
     const ownerId = await getOrCreateUserId(ctx);
     if (!args.name.trim()) {
       throw new Error("Recipe name cannot be empty");
     }
-
     const now = Date.now();
-    return await ctx.db.insert("recipes", {
-      ...args,
+    const recipeId = await ctx.db.insert("recipes", {
+      ...recipe,
       ownerId,
       updatedAt: now,
     });
+
+    if (tags) {
+      for (const rawTag of tags) {
+        const tag = rawTag.trim();
+        if (tag.length === 0) {
+          continue;
+        }
+        await ctx.db.insert("recipeTags", {
+          recipeId,
+          ownerId,
+          tag,
+        });
+      }
+    }
+
+    return recipeId;
   },
 });
 
@@ -147,6 +187,11 @@ export const remove = mutation({
       throw new Error("Recipe not found");
     }
 
+    for await (const recipeTag of ctx.db
+      .query("recipeTags")
+      .withIndex("by_recipe", (q) => q.eq("recipeId", args.recipeId))) {
+      await ctx.db.delete(recipeTag._id);
+    }
     await ctx.db.delete(args.recipeId);
     return null;
   },
