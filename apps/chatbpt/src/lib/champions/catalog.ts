@@ -2,6 +2,7 @@ export type Champion = {
   id: number;
   name: string;
   opggKey: string;
+  opggSlug: string;
   zhName: string;
   aliases: string[];
 };
@@ -39,6 +40,7 @@ export function parseCatalog(markdown: string): Catalog {
         id: Number(id),
         name,
         opggKey: toOpggKey(name),
+        opggSlug: internalKey.toLowerCase(),
         zhName: title,
         aliases: [...new Set(names.filter((alias) => alias && alias !== "—"))],
       };
