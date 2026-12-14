@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { catalog, buildData } from "../../../lib/mayhem/fixtures/data";
+import { augmentData, buildData, catalog, iconSet } from "../../../lib/mayhem/fixtures/data";
 
 vi.mock("@/lib/champions/load", async () => ({
   getCatalog: () => catalog,
@@ -29,6 +29,8 @@ import * as ranked from "@/lib/opgg/api";
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(getMayhemBuild).mockResolvedValue(buildData());
+  vi.mocked(getAugments).mockResolvedValue(augmentData(266));
+  vi.mocked(getIconSet).mockResolvedValue(iconSet);
 });
 const request = (body: unknown) =>
   new Request("http://localhost/api/agent", {
@@ -43,11 +45,14 @@ it.each(["ranked", "mayhem", undefined])("validates and enforces API mode: %s", 
   const data = await response.json();
   expect(data).toMatchObject(
     mode === "mayhem"
-      ? { type: "mayhem_build", mode: "mayhem", champion: { id: 266 }, status: "ok" }
+      ? { type: "mayhem_recommendation", mode: "mayhem", champion: { id: 266 }, status: "ok" }
       : { type: "mode_clarification", mode: "ranked", href: "/mayhem" },
   );
-  expect(getMayhemBuild).toHaveBeenCalledTimes(mode === "mayhem" ? 1 : 0);
-  for (const dep of [...Object.values(ranked), getIconSet, parseIntentWithLlm, getAugments])
+  for (const dep of [getMayhemBuild, getAugments, getIconSet])
+    expect(dep).toHaveBeenCalledTimes(mode === "mayhem" ? 1 : 0);
+  if (mode === "mayhem") expect(data.build).not.toBeNull();
+  if (mode === "mayhem") expect(data.augments).not.toBeNull();
+  for (const dep of [...Object.values(ranked), parseIntentWithLlm])
     expect(dep).not.toHaveBeenCalled();
 });
 it("rejects unsupported modes before any data work", async () => {

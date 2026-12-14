@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DDRAGON_CDN, iconResolver, parseImages, parseItems, parseRunes } from "./icons";
+import {
+  DDRAGON_CDN,
+  iconResolver,
+  parseImages,
+  parseImagesById,
+  parseItems,
+  parseRunes,
+} from "./icons";
 
 const champions = {
   data: {
@@ -29,6 +36,7 @@ const set = {
   version: "16.23.1",
   items: parseItems(items),
   spells: parseImages(spells),
+  spellNames: parseImagesById(spells),
   runes: parseRunes(runes),
   champions: parseImages(champions),
 };
@@ -59,6 +67,9 @@ describe("iconResolver", () => {
   it("builds patch-versioned URLs, except for runes", () => {
     expect(icons.item(6692)).toBe(`${DDRAGON_CDN}/16.23.1/img/item/6692.png`);
     expect(icons.spell(14)).toBe(`${DDRAGON_CDN}/16.23.1/img/spell/SummonerDot.png`);
+    expect(icons.spellByName("SummonerFlash")).toBe(
+      `${DDRAGON_CDN}/16.23.1/img/spell/SummonerFlash.png`,
+    );
     expect(icons.champion(62)).toBe(`${DDRAGON_CDN}/16.23.1/img/champion/MonkeyKing.png`);
     expect(icons.rune(8010)).toBe(
       `${DDRAGON_CDN}/img/perk-images/Styles/Precision/Conqueror/Conqueror.png`,
@@ -69,5 +80,7 @@ describe("iconResolver", () => {
     expect(icons.item(6610)).toBeNull();
     expect(icons.rune(null)).toBeNull();
     expect(iconResolver(null).item(6692)).toBeNull();
+    expect(icons.spellByName("SummonerUnknown")).toBeNull();
+    expect(iconResolver(null).spellByName("SummonerFlash")).toBeNull();
   });
 });

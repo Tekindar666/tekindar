@@ -7,6 +7,8 @@ export type IconSet = {
   version: string;
   items: Set<number>;
   spells: Map<number, string>;
+  /** Summoner spells by Data Dragon string ID, e.g. SummonerFlash. */
+  spellNames: Map<string, string>;
   runes: Map<number, string>;
   champions: Map<number, string>;
 };
@@ -14,6 +16,7 @@ export type IconSet = {
 export type IconResolver = {
   item: (id: number | null) => string | null;
   spell: (id: number | null) => string | null;
+  spellByName: (id: string) => string | null;
   rune: (id: number | null) => string | null;
   champion: (id: number | null) => string | null;
 };
@@ -33,6 +36,10 @@ export function iconResolver(set: IconSet | null): IconResolver {
     item: (id) => icon(id, (s, n) => (s.items.has(n) ? `${s.version}/img/item/${n}.png` : null)),
     spell: (id) =>
       icon(id, (s, n) => file(s.spells, n, (name) => `${s.version}/img/spell/${name}`)),
+    spellByName: (id) => {
+      const name = set?.spellNames.get(id);
+      return set && name ? `${DDRAGON_CDN}/${set.version}/img/spell/${name}` : null;
+    },
     rune: (id) => icon(id, (s, n) => file(s.runes, n, (path) => `img/${path}`)),
     champion: (id) =>
       icon(id, (s, n) => file(s.champions, n, (name) => `${s.version}/img/champion/${name}`)),
@@ -49,6 +56,13 @@ export function parseImages(json: unknown): Map<number, string> {
     Object.values(imageData.parse(json).data)
       .filter((entry) => /^\d+$/.test(entry.key))
       .map((entry) => [Number(entry.key), entry.image.full]),
+  );
+}
+
+/** Parses summoner.json: string spell ID (the record key) to image file. */
+export function parseImagesById(json: unknown): Map<string, string> {
+  return new Map(
+    Object.entries(imageData.parse(json).data).map(([id, entry]) => [id, entry.image.full]),
   );
 }
 

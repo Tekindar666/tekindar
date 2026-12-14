@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { championSchema } from "../counters/contract";
 import { localeSchema } from "../i18n/locales";
 
 export const RARITIES = ["silver", "gold", "prismatic"] as const;
@@ -57,25 +56,3 @@ export const augmentDataSchema = z
     }
   });
 export type AugmentData = z.infer<typeof augmentDataSchema>;
-
-export const augmentResponseSchema = z
-  .strictObject({
-    type: z.literal("augment_rankings"),
-    mode: z.literal("mayhem"),
-    status: z.enum(["ok", "needs_clarification", "insufficient_data"]),
-    champion: championSchema.nullable(),
-    ranking: augmentDataSchema.nullable(),
-    message: z.string().min(1).max(1000),
-    limitations: z.array(z.string().min(1).max(1000)),
-  })
-  .superRefine((response, ctx) => {
-    const { ranking, champion, status } = response;
-    if (
-      (status === "ok" && (!champion || !ranking)) ||
-      (status !== "ok" && ranking) ||
-      (ranking && champion?.id !== ranking.champion_id) ||
-      (status === "insufficient_data" && !champion)
-    )
-      ctx.addIssue({ code: "custom", message: "Ranking status and champion must agree." });
-  });
-export type AugmentResponse = z.infer<typeof augmentResponseSchema>;

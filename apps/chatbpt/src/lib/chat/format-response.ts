@@ -24,13 +24,10 @@ export function formatResponse(response: AgentResponse, locale: Locale): string 
         ? `\n\n[${response.href === "/mayhem" ? "ARAM Mayhem" : "Ranked"}](${response.href})`
         : "")
     );
-  if (response.type === "augment_rankings" || response.type === "mayhem_build")
+  if (response.type === "mayhem_recommendation")
     return (
       MAYHEM_CONTEXT +
-      JSON.stringify({
-        championId: response.status === "ok" ? response.champion?.id : null,
-        topic: response.type === "mayhem_build" ? "build" : "augments",
-      }) +
+      JSON.stringify({ championId: response.champion.id }) +
       "\n" +
       response.message
     );

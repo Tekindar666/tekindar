@@ -108,17 +108,20 @@ export function matchChampionMentions(text: string, catalog: Catalog) {
   let remaining = text.toLowerCase();
   const championIds = new Set<number>();
   let ambiguous = false;
+  const candidates = new Set<number>();
 
   for (const alias of matchableAliases(catalog)) {
     const pattern = wordPattern(alias);
     if (!pattern.test(remaining)) continue;
     const ids = catalog.aliasIndex.get(alias)!;
-    if (ids.size > 1) ambiguous = true;
-    else championIds.add([...ids][0]);
+    if (ids.size > 1) {
+      ambiguous = true;
+      for (const id of ids) candidates.add(id);
+    } else championIds.add([...ids][0]);
     remaining = remaining.replace(pattern, (match) => " ".repeat(match.length));
   }
 
-  return { remaining, championIds: [...championIds], ambiguous };
+  return { remaining, championIds: [...championIds], ambiguous, candidates: [...candidates] };
 }
 
 export function parseMessage(text: string, catalog: Catalog): ParsedMessage {

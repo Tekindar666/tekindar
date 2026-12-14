@@ -61,6 +61,7 @@ const aatroxVsOlaf: BuildData = {
 const fakeIcons: IconResolver = {
   item: (id) => (id === null || id === 6610 ? null : `item/${id}`),
   spell: (id) => `spell/${id}`,
+  spellByName: (id) => `spell/${id}`,
   rune: (id) => `rune/${id}`,
   champion: (id) => `champion/${id}`,
 };

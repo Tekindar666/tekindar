@@ -18,8 +18,7 @@ import { useSelectedModel } from "@/lib/model-preference";
 import { MODEL_LABELS, type ModelId } from "@/lib/models";
 import { useI18n } from "@/lib/i18n/provider";
 import type { PageMode } from "@/lib/mayhem/intent";
-import { MayhemBuildCard } from "./mayhem-build-card";
-import { AugmentCard } from "./augment-card";
+import { MayhemCard } from "./mayhem-card";
 import { BuildCard } from "./build-card";
 import { Markdown } from "./markdown";
 import styles from "./page.module.css";
@@ -207,14 +206,14 @@ export function Chat({ mode }: { mode: PageMode }) {
             <p>
               {mode === "mayhem"
                 ? locale === "en"
-                  ? "Champion builds and augment rankings for ARAM Mayhem, not normal ARAM."
-                  : "海克斯大乱斗英雄出装和强化符文排名，不是普通大乱斗。"
+                  ? "Name a champion to get its ARAM Mayhem build and top augments together. Normal ARAM is not covered."
+                  : "说出一个英雄名，即可同时查看它的海克斯大乱斗出装和强化符文排行。不含普通大乱斗。"
                 : t.chat.hint}
             </p>
             <p className={styles.examplesTitle}>{t.chat.examplesTitle}</p>
             <ul className={styles.examples}>
               {(mode === "mayhem"
-                ? ["Aatrox mayhem build", "剑魔海克斯", "那装备呢"]
+                ? ["Aatrox mayhem build", "剑魔", "ez 符文怎么选", "换光辉"]
                 : t.chat.examples
               ).map((example) => (
                 <li key={example}>{example}</li>
@@ -242,10 +241,8 @@ export function Chat({ mode }: { mode: PageMode }) {
               )}
               {message.role === "user" ? (
                 <p>{message.content}</p>
-              ) : message.response?.type === "mayhem_build" ? (
-                <MayhemBuildCard response={message.response} locale={locale} />
-              ) : message.response?.type === "augment_rankings" ? (
-                <AugmentCard response={message.response} locale={locale} />
+              ) : message.response?.type === "mayhem_recommendation" ? (
+                <MayhemCard response={message.response} locale={locale} />
               ) : message.response?.type === "build_recommendation" && message.response.build ? (
                 <BuildCard response={message.response} />
               ) : (
@@ -293,8 +290,8 @@ export function Chat({ mode }: { mode: PageMode }) {
               ? t.chat.followUpPlaceholder
               : mode === "mayhem"
                 ? locale === "en"
-                  ? "Champion build or augments?"
-                  : "想查哪个英雄的出装或强化符文？"
+                  ? "Which champion?"
+                  : "想查哪个英雄？"
                 : t.chat.placeholder
           }
           aria-describedby="message-help"

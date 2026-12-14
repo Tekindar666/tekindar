@@ -8,7 +8,7 @@ const sample = {
 };
 
 /** Icons are built on the server and may only point at Riot's Data Dragon CDN. */
-const iconSchema = z.string().startsWith(`${DDRAGON_CDN}/`).nullable();
+export const iconSchema = z.string().startsWith(`${DDRAGON_CDN}/`).nullable();
 const entrySchema = z.strictObject({ name: z.string().min(1), icon: iconSchema });
 const entriesSchema = z.array(entrySchema).min(1);
 const optionSchema = z.strictObject({ entries: entriesSchema, ...sample });

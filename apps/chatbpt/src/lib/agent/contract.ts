@@ -1,6 +1,5 @@
 import { z } from "zod";
-import { mayhemBuildResponseSchema, modeClarificationSchema } from "../mayhem/contract";
-import { augmentResponseSchema } from "../augments/contract";
+import { mayhemResponseSchema, modeClarificationSchema } from "../mayhem/contract";
 import { counterResponseSchema } from "../counters/contract";
 import { playerSchema } from "../analysis/contract";
 import { blindPickResponseSchema } from "../blind-picks/contract";
@@ -44,8 +43,7 @@ export const agentResponseSchema = z.discriminatedUnion("type", [
   counterResponseSchema,
   blindPickResponseSchema,
   buildResponseSchema,
-  augmentResponseSchema,
-  mayhemBuildResponseSchema,
+  mayhemResponseSchema,
   modeClarificationSchema,
 ]);
 
