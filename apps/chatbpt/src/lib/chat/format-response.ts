@@ -1,8 +1,5 @@
-import type { AugmentResponse } from "../augments/contract";
-import { AUGMENT_CONTEXT_PREFIX } from "../augments/text";
-import type { CounterResponse } from "../counters/contract";
-import type { BlindPickResponse } from "../blind-picks/contract";
-import type { BuildResponse } from "../builds/contract";
+import type { AgentResponse } from "../agent/contract";
+import { MAYHEM_CONTEXT } from "../mayhem/intent";
 import { stack } from "../builds/stack";
 import type { Locale } from "../i18n/locales";
 import { messages } from "../i18n/messages";
@@ -19,11 +16,24 @@ const names = (entries: { name: string }[]) => entries.map((entry) => entry.name
 const stacked = (entries: { name: string }[]) =>
   stack(entries).map(({ entry, count }) => (count > 1 ? `${count}× ${entry.name}` : entry.name));
 
-export function formatResponse(
-  response: CounterResponse | BlindPickResponse | BuildResponse | AugmentResponse,
-  locale: Locale,
-): string {
-  if (response.type === "augment_rankings") return AUGMENT_CONTEXT_PREFIX + response.message;
+export function formatResponse(response: AgentResponse, locale: Locale): string {
+  if (response.type === "mode_clarification")
+    return (
+      response.message +
+      (response.href
+        ? `\n\n[${response.href === "/mayhem" ? "ARAM Mayhem" : "Ranked"}](${response.href})`
+        : "")
+    );
+  if (response.type === "augment_rankings" || response.type === "mayhem_build")
+    return (
+      MAYHEM_CONTEXT +
+      JSON.stringify({
+        championId: response.status === "ok" ? response.champion?.id : null,
+        topic: response.type === "mayhem_build" ? "build" : "augments",
+      }) +
+      "\n" +
+      response.message
+    );
   const t = messages[locale].reply;
   const name = (champion: Champion) => championName(champion, locale);
   const count = (value: number) => formatCount(value, locale);

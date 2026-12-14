@@ -5,7 +5,7 @@ import { AugmentCard } from "../../app/augment-card";
 import { MAX_ASSISTANT_MESSAGE_LENGTH, canSummarize } from "../agent/contract";
 import { formatResponse } from "../chat/format-response";
 import { augmentResponseSchema } from "./contract";
-import { AUGMENT_CONTEXT_PREFIX } from "./text";
+import { MAYHEM_CONTEXT } from "../mayhem/intent";
 
 it("renders all entries beyond the conversation cap as escaped text, with semantic rarity labels and provenance", () => {
   const entries = Array.from({ length: 200 }, (_, index) => ({
@@ -16,6 +16,7 @@ it("renders all entries beyond the conversation cap as escaped text, with semant
   }));
   const response = augmentResponseSchema.parse({
     type: "augment_rankings",
+    mode: "mayhem",
     status: "ok",
     champion: { id: 81, english_name: "Ezreal", display_name: "Ezreal" },
     message: "Ezreal — ARAM Mayhem augment rankings",
@@ -43,7 +44,12 @@ it("renders all entries beyond the conversation cap as escaped text, with semant
   expect(html).toContain("Tier OP");
   expect(html).toContain("<time");
   expect(html).toContain('href="https://op.gg/lol/modes/aram-mayhem/ezreal/augments"');
-  expect(formatResponse(response, "en")).toBe(AUGMENT_CONTEXT_PREFIX + response.message);
+  expect(formatResponse(response, "en")).toBe(
+    MAYHEM_CONTEXT +
+      JSON.stringify({ championId: 81, topic: "augments" }) +
+      "\n" +
+      response.message,
+  );
   expect(canSummarize(response)).toBe(false);
   const zh = renderToStaticMarkup(createElement(AugmentCard, { response, locale: "zh-CN" }));
   for (const label of ["白银", "黄金", "棱彩", "获取时间", "暂无可验证"])

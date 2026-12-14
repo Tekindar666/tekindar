@@ -14,7 +14,8 @@ export function Nav() {
   const model = useSelectedModel();
   const { locale, t } = useI18n();
   const links = [
-    { href: "/", label: t.nav.chat },
+    { href: "/", label: locale === "en" ? "Ranked" : "排位" },
+    { href: "/mayhem", label: locale === "en" ? "ARAM Mayhem" : "海克斯大乱斗" },
     { href: "/profile", label: t.nav.profile },
   ];
 

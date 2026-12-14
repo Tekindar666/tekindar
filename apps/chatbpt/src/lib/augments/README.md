@@ -1,6 +1,6 @@
 # ARAM Mayhem augment rankings
 
-Ask `EZ 海克斯推荐`, `推荐拉克丝的海克斯`, or `Ezreal mayhem augments`. In an augment conversation, `拉克丝呢` / `what about Lux?` switches champions. Unknown or ambiguous names ask for clarification. Explicit build, counter, and blind-pick requests leave this context; augment turns are excluded from later intent parsing. This feature only ranks augments, not builds, synergy, viability, or a choice among offered augments.
+On `/mayhem`, ask `EZ 海克斯推荐`, `推荐拉克丝的海克斯`, or `Ezreal mayhem augments`. In a Mayhem conversation, `拉克丝呢` / `what about Lux?` switches champions. Unknown or ambiguous names ask for clarification. `那装备呢` switches to a [Mayhem build](../mayhem/README.md) while retaining the champion; `海克斯呢` switches back. Ranked requests get page guidance, not ranked data. The ranked page links here rather than serving augment data. No synergy, viability or three-choice feature is supported.
 
 ## Source and rank rule
 
@@ -16,7 +16,7 @@ Only the fixed HTTPS OP.GG origin is fetched, without credentials or redirects. 
 
 Clear augment requests use deterministic alias resolution and ranking. They do not call the LLM, player/ranked data, main-position lookups, or icons. Both the client and summary API reject background summarization for augment responses.
 
-`AugmentCard` renders every available entry in three labeled, initially expanded semantic lists. Names are React text, never upstream HTML or Markdown. The full structured response is kept separately from the concise conversation message, so the existing 8,000-character conversation cap cannot truncate the displayed ranking. A short context marker preserves the mode when the 10-message history window drops the original user prompt.
+`AugmentCard` renders every available entry in three labeled, initially expanded semantic lists. Names are React text, never upstream HTML or Markdown. The full structured response is kept separately from the concise conversation message, so the existing 8,000-character conversation cap cannot truncate the displayed ranking. A short validated champion/topic context marker preserves the conversation when the 10-message history window drops the original user prompt. It cannot change the authoritative request mode.
 
 ## Verification
 
@@ -33,6 +33,6 @@ pnpm test:mayhem:live
 
 On a fresh checkout, `pnpm exec next typegen` generates the existing app's `LayoutProps` type before standalone `tsc`. A build also generates it. Do not run Playwright for this change.
 
-Offline tests cover the captured Ezreal dataset, chunk splitting and JSON escapes, all tiers and rarity mapping, ordering, metadata exclusions, malformed/wrong pages, size limits, source failures/timeouts/cancellation, cache expiry and locale separation, intent transitions, contract invariants, summary exclusion, and React server rendering of long lists and untrusted names. `fixtures/ezreal.json` projects the 223 source rows captured on 2026-12-13 from the English source above (ranking fields plus the first tooltip for escaping); the test helper wraps them in the observed SSR shape. Live tests are excluded from normal `pnpm test`; they fetch Ezreal and Lux in both locales through the same adapter and print counts, tiers, localized first entries, URLs, and retrieval times.
+Offline tests cover the captured Ezreal dataset, chunk splitting and JSON escapes, all tiers and rarity mapping, ordering, metadata exclusions, malformed/wrong pages, size limits, source failures/timeouts/cancellation, cache expiry and locale separation, intent transitions, contract invariants, summary exclusion, and React server rendering of long lists and untrusted names. `fixtures/ezreal.json` projects the 223 source rows captured on 2026-12-13 from the English source above (ranking fields plus the first tooltip for escaping); the test helper wraps them in the observed SSR shape. Live tests are excluded from normal `pnpm test`; they fetch Aatrox, Ezreal and Lux augments, plus Aatrox and Lux builds, in both locales through the same adapters and print counts, tiers, localized first entries, URLs, and retrieval times.
 
 Verification snapshot: Ezreal 49 silver / 79 gold / 58 prismatic, 37 incomplete; Lux 50 / 81 / 55, 34 incomplete; both include tiers 0–5. Counts are observations, not permanent live-test expectations. Browser layout and interaction still require manual review; server-rendering checks are not a visual browser test.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mayhemBuildResponseSchema, modeClarificationSchema } from "../mayhem/contract";
 import { augmentResponseSchema } from "../augments/contract";
 import { counterResponseSchema } from "../counters/contract";
 import { playerSchema } from "../analysis/contract";
@@ -30,6 +31,7 @@ export const agentRequestSchema = z.strictObject({
     .refine((messages) => messages.at(-1)?.role === "user", {
       message: "The last message must come from the user.",
     }),
+  mode: z.enum(["ranked", "mayhem"]).optional(),
   player: playerSchema.optional(),
   model: modelSchema.optional(),
   locale: localeSchema.optional(),
@@ -43,6 +45,8 @@ export const agentResponseSchema = z.discriminatedUnion("type", [
   blindPickResponseSchema,
   buildResponseSchema,
   augmentResponseSchema,
+  mayhemBuildResponseSchema,
+  modeClarificationSchema,
 ]);
 
 export type AgentResponse = z.infer<typeof agentResponseSchema>;

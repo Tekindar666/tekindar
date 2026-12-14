@@ -65,12 +65,15 @@ describe("Mayhem intent and isolation", () => {
     "asks for clarification on %s",
     async (text) => {
       const d = deps();
-      const result = await recommend({ messages: messages(text), locale: "en" }, d, catalog);
+      const result = await recommend(
+        { mode: "mayhem", messages: messages(text), locale: "en" },
+        d,
+        catalog,
+      );
       expect(result.response).toMatchObject({
-        type: "augment_rankings",
+        type: "mode_clarification",
+        mode: "mayhem",
         status: "needs_clarification",
-        champion: null,
-        ranking: null,
       });
       expect(result.timings.llm).toBe(false);
       for (const dep of Object.values(d)) expect(dep).not.toHaveBeenCalled();
@@ -141,6 +144,7 @@ describe("Mayhem response contract", () => {
     const d = deps();
     const result = await recommend(
       {
+        mode: "mayhem",
         messages: messages("EZ augments"),
         locale: "en",
         player: { game_name: "Player", tag_line: "EUW", region: "EUW" },
@@ -165,7 +169,7 @@ describe("Mayhem response contract", () => {
     const d = deps();
     const signal = new AbortController().signal;
     const { response } = await recommend(
-      { messages: messages("推荐拉克丝的海克斯"), locale: "zh-CN" },
+      { mode: "mayhem", messages: messages("推荐拉克丝的海克斯"), locale: "zh-CN" },
       d,
       catalog,
       signal,
@@ -188,7 +192,7 @@ describe("Mayhem response contract", () => {
         return data;
       });
       const { response } = await recommend(
-        { messages: messages("EZ augments"), locale: "en" },
+        { mode: "mayhem", messages: messages("EZ augments"), locale: "en" },
         d,
         catalog,
       );
@@ -199,6 +203,7 @@ describe("Mayhem response contract", () => {
   it("rejects invalid status, source URLs, duplicate IDs, unknown tiers, and unsorted groups", () => {
     const response = {
       type: "augment_rankings",
+      mode: "mayhem",
       status: "ok",
       champion: { id: 81, english_name: "Ezreal", display_name: "Ezreal" },
       ranking: ranking(),

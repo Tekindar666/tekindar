@@ -1,6 +1,6 @@
-import type { AgentRequest } from "../agent/contract";
-import type { AugmentResponse } from "../augments/contract";
-import { recommendAugments, type GetAugments } from "../augments/recommend";
+import type { AgentRequest, AgentResponse } from "../agent/contract";
+import { routePageMode, mayhemPageGuidance, type GetMayhemBuild } from "../mayhem/recommend";
+import type { GetAugments } from "../augments/recommend";
 import { agentResponseSchema } from "../agent/contract";
 import type { Player } from "../analysis/contract";
 import type { BlindPickResponse } from "../blind-picks/contract";
@@ -33,6 +33,7 @@ import {
 import { pickText } from "./text";
 
 export type RecommendDeps = {
+  getMayhemBuild?: GetMayhemBuild;
   getAugments: GetAugments;
   getRankedPool: (player: Player, signal?: AbortSignal) => Promise<PoolEntry[]>;
   getMatchups: (championKey: string, position: Position, signal?: AbortSignal) => Promise<Matchups>;
@@ -55,7 +56,7 @@ export type RecommendDeps = {
   parseIntent: (request: AgentRequest, signal?: AbortSignal) => Promise<Intent>;
 };
 
-export type AgentResult = CounterResponse | BlindPickResponse | BuildResponse | AugmentResponse;
+export type AgentResult = AgentResponse;
 export type Timings = { intent: number; data: number; llm: boolean };
 
 type Settled<T> = { ok: true; value: T } | { ok: false };
@@ -75,6 +76,12 @@ export async function recommend(
   signal?: AbortSignal,
 ): Promise<{ response: AgentResult; timings: Timings }> {
   const started = Date.now();
+  const scoped = await routePageMode(request, catalog, deps, signal);
+  if (scoped)
+    return {
+      response: agentResponseSchema.parse(scoped),
+      timings: { intent: 0, data: Date.now() - started, llm: false },
+    };
   const locale: Locale = request.locale ?? "zh-CN";
   const player = request.player ?? findPlayerInMessages(request.messages);
   const resolved = resolveIntent(request.messages, catalog);
@@ -95,13 +102,17 @@ export async function recommend(
       ? parsed.value
       : { mode: "other", championId: null, opponentId: null, position: null };
   }
+  if (intent.mode === "augments") {
+    const guidance = mayhemPageGuidance(locale);
+    return {
+      response: agentResponseSchema.parse(guidance),
+      timings: { intent: Date.now() - started, data: 0, llm: needsLlm },
+    };
+  }
   const intentDone = Date.now();
 
   const context = new ReplyContext(locale, catalog);
-  const response =
-    intent.mode === "augments"
-      ? await recommendAugments(intent, locale, catalog, deps.getAugments, signal)
-      : await answer(intent, context, deps, pool, signal);
+  const response = await answer(intent, context, deps, pool, signal);
   return {
     response: agentResponseSchema.parse(response),
     timings: { intent: intentDone - started, data: Date.now() - intentDone, llm: needsLlm },

@@ -9,7 +9,7 @@ const catalog = parseCatalog(
 );
 const source = createAugmentSource(catalog);
 
-for (const championId of [81, 99]) {
+for (const championId of [266, 81, 99]) {
   for (const locale of ["en", "zh-CN"] as const) {
     it(`live Mayhem: ${catalog.byId.get(championId)!.name} / ${locale}`, async () => {
       const data = await source(championId, locale);

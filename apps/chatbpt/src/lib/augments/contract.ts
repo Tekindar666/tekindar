@@ -61,6 +61,7 @@ export type AugmentData = z.infer<typeof augmentDataSchema>;
 export const augmentResponseSchema = z
   .strictObject({
     type: z.literal("augment_rankings"),
+    mode: z.literal("mayhem"),
     status: z.enum(["ok", "needs_clarification", "insufficient_data"]),
     champion: championSchema.nullable(),
     ranking: augmentDataSchema.nullable(),
