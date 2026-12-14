@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { augmentResponseSchema } from "../augments/contract";
 import { counterResponseSchema } from "../counters/contract";
 import { playerSchema } from "../analysis/contract";
 import { blindPickResponseSchema } from "../blind-picks/contract";
@@ -41,6 +42,11 @@ export const agentResponseSchema = z.discriminatedUnion("type", [
   counterResponseSchema,
   blindPickResponseSchema,
   buildResponseSchema,
+  augmentResponseSchema,
 ]);
 
 export type AgentResponse = z.infer<typeof agentResponseSchema>;
+
+export const canSummarize = (response: AgentResponse) =>
+  response.status === "ok" &&
+  (response.type === "counter_recommendations" || response.type === "blind_pick_recommendations");

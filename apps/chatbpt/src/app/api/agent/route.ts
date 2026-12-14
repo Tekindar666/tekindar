@@ -1,3 +1,4 @@
+import { getAugments } from "@/lib/augments/api";
 import { agentRequestSchema } from "@/lib/agent/contract";
 import { getAliasSkill, getCatalog } from "@/lib/champions/load";
 import { getIconSet } from "@/lib/ddragon/api";
@@ -16,6 +17,7 @@ import { recommend, type RecommendDeps } from "@/lib/picks/recommend";
 export const runtime = "nodejs";
 
 const deps: RecommendDeps = {
+  getAugments,
   getRankedPool,
   getMatchups,
   getLaneMatchups,

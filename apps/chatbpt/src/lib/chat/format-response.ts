@@ -1,3 +1,5 @@
+import type { AugmentResponse } from "../augments/contract";
+import { AUGMENT_CONTEXT_PREFIX } from "../augments/text";
 import type { CounterResponse } from "../counters/contract";
 import type { BlindPickResponse } from "../blind-picks/contract";
 import type { BuildResponse } from "../builds/contract";
@@ -18,9 +20,10 @@ const stacked = (entries: { name: string }[]) =>
   stack(entries).map(({ entry, count }) => (count > 1 ? `${count}× ${entry.name}` : entry.name));
 
 export function formatResponse(
-  response: CounterResponse | BlindPickResponse | BuildResponse,
+  response: CounterResponse | BlindPickResponse | BuildResponse | AugmentResponse,
   locale: Locale,
 ): string {
+  if (response.type === "augment_rankings") return AUGMENT_CONTEXT_PREFIX + response.message;
   const t = messages[locale].reply;
   const name = (champion: Champion) => championName(champion, locale);
   const count = (value: number) => formatCount(value, locale);

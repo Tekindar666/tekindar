@@ -1,0 +1,1713 @@
+[
+  {
+    "id": 3123,
+    "tier": 0,
+    "popular": 3.87,
+    "performance": 77.27,
+    "name": "Jeweled Bracelet",
+    "rarity": 4,
+    "tooltip": "<font color='#F0C200'>?</font> can <crit>Critically Strike</crit> for 45% increased damage.<br><br>Gain <crit>25% Critical Strike Chance</crit>.<br><br><rules>Damage Dealt to Champions: ?</rules>"
+  },
+  {
+    "id": 3078,
+    "tier": 0,
+    "popular": 3.25,
+    "performance": 88.79,
+    "name": "The Boom and the Bass",
+    "rarity": 4
+  },
+  {
+    "id": 1048,
+    "tier": 0,
+    "popular": 3,
+    "performance": 82.6,
+    "name": "Jeweled Gauntlet",
+    "rarity": 8
+  },
+  {
+    "id": 1029,
+    "tier": 0,
+    "popular": 2.74,
+    "performance": 77.84,
+    "name": "Ethereal Weapon",
+    "rarity": 4
+  },
+  {
+    "id": 1996,
+    "tier": 0,
+    "popular": 2.59,
+    "performance": 84.77,
+    "name": "Upgrade Sheen",
+    "rarity": 4
+  },
+  {
+    "id": 1068,
+    "tier": 0,
+    "popular": 2.4,
+    "performance": 81.57,
+    "name": "Recursion",
+    "rarity": 4
+  },
+  {
+    "id": 2136,
+    "tier": 0,
+    "popular": 2.33,
+    "performance": 79.22,
+    "name": "Trusty Weapon",
+    "rarity": 1
+  },
+  {
+    "id": 1007,
+    "tier": 0,
+    "popular": 2.23,
+    "performance": 84.56,
+    "name": "Blunt Force",
+    "rarity": 1
+  },
+  {
+    "id": 1415,
+    "tier": 0,
+    "popular": 2.2,
+    "performance": 80.49,
+    "name": "Twin Fire",
+    "rarity": 1
+  },
+  {
+    "id": 3086,
+    "tier": 0,
+    "popular": 2.12,
+    "performance": 86.87,
+    "name": "BEES!!!",
+    "rarity": 4
+  },
+  {
+    "id": 1134,
+    "tier": 0,
+    "popular": 2,
+    "performance": 103.38,
+    "name": "Draw Your Sword",
+    "rarity": 8
+  },
+  {
+    "id": 3176,
+    "tier": 0,
+    "popular": 1.9,
+    "performance": 87.01,
+    "name": "Empower!",
+    "rarity": 4
+  },
+  {
+    "id": 3170,
+    "tier": 0,
+    "popular": 1.68,
+    "performance": 87.83,
+    "name": "HEAVY",
+    "rarity": 4
+  },
+  {
+    "id": 3048,
+    "tier": 0,
+    "popular": 1.01,
+    "performance": 111.3,
+    "name": "Bouncing Bees",
+    "rarity": 8
+  },
+  {
+    "id": 1133,
+    "tier": 1,
+    "popular": 1.99,
+    "performance": 80.16,
+    "name": "Magic Missile",
+    "rarity": 4
+  },
+  {
+    "id": 3060,
+    "tier": 1,
+    "popular": 1.86,
+    "performance": 79.91,
+    "name": "One Hit Wonder",
+    "rarity": 4
+  },
+  {
+    "id": 3088,
+    "tier": 1,
+    "popular": 1.8,
+    "performance": 77.62,
+    "name": "CRIMSON COBALT",
+    "rarity": 4
+  },
+  {
+    "id": 1058,
+    "tier": 1,
+    "popular": 1.77,
+    "performance": 78.47,
+    "name": "Mystic Punch",
+    "rarity": 8
+  },
+  {
+    "id": 2016,
+    "tier": 1,
+    "popular": 1.64,
+    "performance": 82.95,
+    "name": "Juiced",
+    "rarity": 1
+  },
+  {
+    "id": 1238,
+    "tier": 1,
+    "popular": 1.63,
+    "performance": 81,
+    "name": "Transmute: Prismatic",
+    "rarity": 4
+  },
+  {
+    "id": 2087,
+    "tier": 1,
+    "popular": 1.48,
+    "performance": 73.92,
+    "name": "Archmage",
+    "rarity": 8
+  },
+  {
+    "id": 2018,
+    "tier": 1,
+    "popular": 1.45,
+    "performance": 81.31,
+    "name": "Purist - Caster",
+    "rarity": 1
+  },
+  {
+    "id": 2072,
+    "tier": 1,
+    "popular": 1.44,
+    "performance": 83.79,
+    "name": "Spell Split",
+    "rarity": 8
+  },
+  {
+    "id": 3081,
+    "tier": 1,
+    "popular": 1.43,
+    "performance": 85.94,
+    "name": "Weapon of Destiny",
+    "rarity": 4
+  },
+  {
+    "id": 2116,
+    "tier": 1,
+    "popular": 1.43,
+    "performance": 82.55,
+    "name": "Pursuit of Power",
+    "rarity": 4
+  },
+  {
+    "id": 1373,
+    "tier": 1,
+    "popular": 1.32,
+    "performance": 82.52,
+    "name": "Shrink Engine",
+    "rarity": 4
+  },
+  {
+    "id": 1113,
+    "tier": 1,
+    "popular": 1.28,
+    "performance": 74.17,
+    "name": "Skilled Sniper",
+    "rarity": 4
+  },
+  {
+    "id": 1084,
+    "tier": 1,
+    "popular": 1.14,
+    "performance": 77.35,
+    "name": "Thread the Needle",
+    "rarity": 4
+  },
+  {
+    "id": 1103,
+    "tier": 1,
+    "popular": 1.12,
+    "performance": 79.91,
+    "name": "Bread And Butter",
+    "rarity": 4
+  },
+  {
+    "id": 1138,
+    "tier": 1,
+    "popular": 1.11,
+    "performance": 83.16,
+    "name": "Goredrink",
+    "rarity": 1
+  },
+  {
+    "id": 1004,
+    "tier": 1,
+    "popular": 1.06,
+    "performance": 89.39,
+    "name": "Back To Basics",
+    "rarity": 8
+  },
+  {
+    "id": 1206,
+    "tier": 1,
+    "popular": 1.05,
+    "performance": 83.44,
+    "name": "escAPADe",
+    "rarity": 1
+  },
+  {
+    "id": 1105,
+    "tier": 1,
+    "popular": 1.02,
+    "performance": 84.08,
+    "name": "Homeguard",
+    "rarity": 1
+  },
+  {
+    "id": 1388,
+    "tier": 1,
+    "popular": 0.93,
+    "performance": 86.36,
+    "name": "Infinite Recursion",
+    "rarity": 8
+  },
+  {
+    "id": 1237,
+    "tier": 1,
+    "popular": 0.9,
+    "performance": 80.02,
+    "name": "Transmute: Gold",
+    "rarity": 1
+  },
+  {
+    "id": 2083,
+    "tier": 1,
+    "popular": 0.87,
+    "performance": 87.11,
+    "name": "Tooth Fairy",
+    "rarity": 4
+  },
+  {
+    "id": 3116,
+    "tier": 1,
+    "popular": 0.87,
+    "performance": 79.67,
+    "name": "Take'em Down Down Down",
+    "rarity": 4
+  },
+  {
+    "id": 3051,
+    "tier": 1,
+    "popular": 0.87,
+    "performance": 87.11,
+    "name": "Blue Barrier",
+    "rarity": 1
+  },
+  {
+    "id": 1311,
+    "tier": 1,
+    "popular": 0.87,
+    "performance": 81.94,
+    "name": "Overflow",
+    "rarity": 4
+  },
+  {
+    "id": 2127,
+    "tier": 1,
+    "popular": 0.71,
+    "performance": 83.02,
+    "name": "Forged By The Master",
+    "rarity": 1
+  },
+  {
+    "id": 1195,
+    "tier": 1,
+    "popular": 0.62,
+    "performance": 86.08,
+    "name": "Giant Slayer",
+    "rarity": 8
+  },
+  {
+    "id": 1056,
+    "tier": 1,
+    "popular": 0.56,
+    "performance": 85.79,
+    "name": "Mind to Matter",
+    "rarity": 1
+  },
+  {
+    "id": 3131,
+    "tier": 1,
+    "popular": 0.56,
+    "performance": 82.59,
+    "name": "Still Here",
+    "rarity": 4
+  },
+  {
+    "id": 1053,
+    "tier": 1,
+    "popular": 0.55,
+    "performance": 89.04,
+    "name": "Mad Scientist",
+    "rarity": 8
+  },
+  {
+    "id": 2141,
+    "tier": 1,
+    "popular": 0.51,
+    "performance": 85.37,
+    "name": "Ultra Hydra",
+    "rarity": 8
+  },
+  {
+    "id": 3159,
+    "tier": 2,
+    "popular": 1.17,
+    "performance": 71.58,
+    "name": "RISE",
+    "rarity": 8
+  },
+  {
+    "id": 3055,
+    "tier": 2,
+    "popular": 0.99,
+    "performance": 74.45,
+    "name": "Ultimate Recursion",
+    "rarity": 1
+  },
+  {
+    "id": 2055,
+    "tier": 2,
+    "popular": 0.73,
+    "performance": 77.53,
+    "name": "Multishot",
+    "rarity": 8
+  },
+  {
+    "id": 2103,
+    "tier": 2,
+    "popular": 0.72,
+    "performance": 78.68,
+    "name": "From Downtown",
+    "rarity": 4
+  },
+  {
+    "id": 2100,
+    "tier": 2,
+    "popular": 0.69,
+    "performance": 78.63,
+    "name": "Pursuit of Haste",
+    "rarity": 4
+  },
+  {
+    "id": 1151,
+    "tier": 2,
+    "popular": 0.64,
+    "performance": 75.08,
+    "name": "Bread and Cheese",
+    "rarity": 4
+  },
+  {
+    "id": 1092,
+    "tier": 2,
+    "popular": 0.64,
+    "performance": 76.81,
+    "name": "Vulnerability",
+    "rarity": 4
+  },
+  {
+    "id": 3018,
+    "tier": 2,
+    "popular": 0.64,
+    "performance": 74.36,
+    "name": "Big Shot",
+    "rarity": 8
+  },
+  {
+    "id": 2009,
+    "tier": 2,
+    "popular": 0.62,
+    "performance": 76.78,
+    "name": "Zealot",
+    "rarity": 1
+  },
+  {
+    "id": 1320,
+    "tier": 2,
+    "popular": 0.61,
+    "performance": 76.29,
+    "name": "Upgrade Collector",
+    "rarity": 1
+  },
+  {
+    "id": 1390,
+    "tier": 2,
+    "popular": 0.6,
+    "performance": 78.63,
+    "name": "Phenomenal Evil",
+    "rarity": 4
+  },
+  {
+    "id": 1129,
+    "tier": 2,
+    "popular": 0.57,
+    "performance": 74.62,
+    "name": "Marksmage",
+    "rarity": 4
+  },
+  {
+    "id": 3118,
+    "tier": 2,
+    "popular": 0.57,
+    "performance": 71.94,
+    "name": "Arcane Axiom",
+    "rarity": 4
+  },
+  {
+    "id": 1243,
+    "tier": 2,
+    "popular": 0.54,
+    "performance": 79.48,
+    "name": "Transmute: Chaos",
+    "rarity": 8
+  },
+  {
+    "id": 1030,
+    "tier": 2,
+    "popular": 0.54,
+    "performance": 81.71,
+    "name": "Eureka",
+    "rarity": 8
+  },
+  {
+    "id": 1416,
+    "tier": 2,
+    "popular": 0.53,
+    "performance": 81.72,
+    "name": "Hextech Soul",
+    "rarity": 1
+  },
+  {
+    "id": 3150,
+    "tier": 2,
+    "popular": 0.53,
+    "performance": 78.35,
+    "name": "Upgrade Stormsurge",
+    "rarity": 4
+  },
+  {
+    "id": 3036,
+    "tier": 2,
+    "popular": 0.53,
+    "performance": 78.19,
+    "name": "Double Time",
+    "rarity": 4
+  },
+  {
+    "id": 1088,
+    "tier": 2,
+    "popular": 0.53,
+    "performance": 74.96,
+    "name": "Ultimate Revolution",
+    "rarity": 8
+  },
+  {
+    "id": 1077,
+    "tier": 2,
+    "popular": 0.53,
+    "performance": 74.89,
+    "name": "Soul Siphon",
+    "rarity": 4
+  },
+  {
+    "id": 1349,
+    "tier": 2,
+    "popular": 0.52,
+    "performance": 74.21,
+    "name": "Ultimate Awakening",
+    "rarity": 8
+  },
+  {
+    "id": 1054,
+    "tier": 2,
+    "popular": 0.51,
+    "performance": 75.91,
+    "name": "Master of Duality",
+    "rarity": 8
+  },
+  {
+    "id": 1205,
+    "tier": 2,
+    "popular": 0.49,
+    "performance": 74.44,
+    "name": "ADAPt",
+    "rarity": 1
+  },
+  {
+    "id": 1098,
+    "tier": 2,
+    "popular": 0.47,
+    "performance": 82.12,
+    "name": "With Haste",
+    "rarity": 4
+  },
+  {
+    "id": 1225,
+    "tier": 2,
+    "popular": 0.47,
+    "performance": 73.86,
+    "name": "Dual Wield",
+    "rarity": 8
+  },
+  {
+    "id": 1073,
+    "tier": 2,
+    "popular": 0.45,
+    "performance": 81.93,
+    "name": "Shadow Runner",
+    "rarity": 1
+  },
+  {
+    "id": 1047,
+    "tier": 2,
+    "popular": 0.45,
+    "performance": 74.85,
+    "name": "It's Critical",
+    "rarity": 4
+  },
+  {
+    "id": 1097,
+    "tier": 2,
+    "popular": 0.44,
+    "performance": 77.79,
+    "name": "Witchful Thinking",
+    "rarity": 1
+  },
+  {
+    "id": 1087,
+    "tier": 2,
+    "popular": 0.44,
+    "performance": 76.31,
+    "name": "Typhoon",
+    "rarity": 1
+  },
+  {
+    "id": 2132,
+    "tier": 2,
+    "popular": 0.42,
+    "performance": 77.28,
+    "name": "Warlock Juicebox",
+    "rarity": 4
+  },
+  {
+    "id": 1046,
+    "tier": 2,
+    "popular": 0.42,
+    "performance": 80.09,
+    "name": "Infernal Soul",
+    "rarity": 1
+  },
+  {
+    "id": 1336,
+    "tier": 2,
+    "popular": 0.41,
+    "performance": 73.69,
+    "name": "Upgrade Infinity Edge",
+    "rarity": 4
+  },
+  {
+    "id": 1071,
+    "tier": 2,
+    "popular": 0.41,
+    "performance": 75.78,
+    "name": "Scopier Weapons",
+    "rarity": 4
+  },
+  {
+    "id": 1028,
+    "tier": 2,
+    "popular": 0.41,
+    "performance": 77.37,
+    "name": "Erosion",
+    "rarity": 1
+  },
+  {
+    "id": 1079,
+    "tier": 2,
+    "popular": 0.41,
+    "performance": 76.28,
+    "name": "Symphony of War",
+    "rarity": 8
+  },
+  {
+    "id": 1038,
+    "tier": 2,
+    "popular": 0.4,
+    "performance": 82.35,
+    "name": "From Beginning To End",
+    "rarity": 4
+  },
+  {
+    "id": 1211,
+    "tier": 2,
+    "popular": 0.38,
+    "performance": 77.43,
+    "name": "It's Killing Time",
+    "rarity": 4
+  },
+  {
+    "id": 1019,
+    "tier": 2,
+    "popular": 0.37,
+    "performance": 74.89,
+    "name": "Dashing",
+    "rarity": 8
+  },
+  {
+    "id": 1036,
+    "tier": 2,
+    "popular": 0.36,
+    "performance": 76.59,
+    "name": "Firebrand",
+    "rarity": 4
+  },
+  {
+    "id": 1154,
+    "tier": 2,
+    "popular": 0.35,
+    "performance": 84.7,
+    "name": "Urf's Champion",
+    "rarity": 8
+  },
+  {
+    "id": 12317,
+    "tier": 2,
+    "popular": 0.33,
+    "performance": 72.69,
+    "name": "Pandora's Box",
+    "rarity": 8
+  },
+  {
+    "id": 3052,
+    "tier": 2,
+    "popular": 0.33,
+    "performance": 73.66,
+    "name": "Hands off the Talent",
+    "rarity": 1
+  },
+  {
+    "id": 3059,
+    "tier": 2,
+    "popular": 0.33,
+    "performance": 79.87,
+    "name": "No Mana, No Problem",
+    "rarity": 1
+  },
+  {
+    "id": 1384,
+    "tier": 2,
+    "popular": 0.32,
+    "performance": 79.48,
+    "name": "Donation",
+    "rarity": 4
+  },
+  {
+    "id": 1115,
+    "tier": 2,
+    "popular": 0.32,
+    "performance": 73.19,
+    "name": "Scopiest Weapons",
+    "rarity": 8
+  },
+  {
+    "id": 3132,
+    "tier": 2,
+    "popular": 0.31,
+    "performance": 81.28,
+    "name": "Heavy Is The Crown",
+    "rarity": 4
+  },
+  {
+    "id": 1170,
+    "tier": 2,
+    "popular": 0.29,
+    "performance": 75.64,
+    "name": "Scoped Weapons",
+    "rarity": 1
+  },
+  {
+    "id": 1081,
+    "tier": 2,
+    "popular": 0.25,
+    "performance": 77.36,
+    "name": "Tap Dancer",
+    "rarity": 8
+  },
+  {
+    "id": 1403,
+    "tier": 2,
+    "popular": 0.25,
+    "performance": 79.86,
+    "name": "Stats on Stats!",
+    "rarity": 4
+  },
+  {
+    "id": 3063,
+    "tier": 2,
+    "popular": 0.23,
+    "performance": 82.37,
+    "name": "Gift of the Drowned",
+    "rarity": 1
+  },
+  {
+    "id": 2123,
+    "tier": 3,
+    "popular": 0.47,
+    "performance": 69.44,
+    "name": "Overloaded",
+    "rarity": 8
+  },
+  {
+    "id": 1328,
+    "tier": 3,
+    "popular": 0.33,
+    "performance": 70.04,
+    "name": "Critical Rhythm",
+    "rarity": 4
+  },
+  {
+    "id": 2010,
+    "tier": 3,
+    "popular": 0.3,
+    "performance": 70.04,
+    "name": "Double Tap",
+    "rarity": 8
+  },
+  {
+    "id": 1325,
+    "tier": 3,
+    "popular": 0.28,
+    "performance": 71.27,
+    "name": "Glass Cannon",
+    "rarity": 8
+  },
+  {
+    "id": 1074,
+    "tier": 3,
+    "popular": 0.28,
+    "performance": 72.12,
+    "name": "Shrink Ray",
+    "rarity": 4
+  },
+  {
+    "id": 1051,
+    "tier": 3,
+    "popular": 0.23,
+    "performance": 74.87,
+    "name": "Light 'Em Up!",
+    "rarity": 1
+  },
+  {
+    "id": 1150,
+    "tier": 3,
+    "popular": 0.22,
+    "performance": 72.87,
+    "name": "Bread And Jam",
+    "rarity": 4
+  },
+  {
+    "id": 1080,
+    "tier": 3,
+    "popular": 0.22,
+    "performance": 75.36,
+    "name": "Tank It Or Leave It",
+    "rarity": 1
+  },
+  {
+    "id": 1315,
+    "tier": 3,
+    "popular": 0.21,
+    "performance": 80.06,
+    "name": "Swift and Safe",
+    "rarity": 1
+  },
+  {
+    "id": 1062,
+    "tier": 3,
+    "popular": 0.21,
+    "performance": 85.81,
+    "name": "Omni Soul",
+    "rarity": 8
+  },
+  {
+    "id": 1060,
+    "tier": 3,
+    "popular": 0.2,
+    "performance": 80.64,
+    "name": "Ocean Soul",
+    "rarity": 1
+  },
+  {
+    "id": 1156,
+    "tier": 3,
+    "popular": 0.2,
+    "performance": 80.01,
+    "name": "Wooglet's Witchcap",
+    "rarity": 8
+  },
+  {
+    "id": 1335,
+    "tier": 3,
+    "popular": 0.19,
+    "performance": 82.65,
+    "name": "Goldrend",
+    "rarity": 8
+  },
+  {
+    "id": 1322,
+    "tier": 4,
+    "popular": 0.16,
+    "performance": 73.96,
+    "name": "Get Excited!",
+    "rarity": 4
+  },
+  {
+    "id": 1329,
+    "tier": 4,
+    "popular": 0.14,
+    "performance": 74.9,
+    "name": "Biggest Snowball Ever",
+    "rarity": 8
+  },
+  {
+    "id": 1404,
+    "tier": 4,
+    "popular": 0.14,
+    "performance": 80.48,
+    "name": "Stats!",
+    "rarity": 1
+  },
+  {
+    "id": 3094,
+    "tier": 4,
+    "popular": 0.13,
+    "performance": 77.03,
+    "name": "Lich Brain",
+    "rarity": 1
+  },
+  {
+    "id": 2098,
+    "tier": 4,
+    "popular": 0.13,
+    "performance": 77.39,
+    "name": "En Passant",
+    "rarity": 8
+  },
+  {
+    "id": 3172,
+    "tier": 4,
+    "popular": 0.13,
+    "performance": 84.28,
+    "name": "THRASH",
+    "rarity": 4
+  },
+  {
+    "id": 1402,
+    "tier": 4,
+    "popular": 0.12,
+    "performance": 81.95,
+    "name": "Stats on Stats on Stats!",
+    "rarity": 8
+  },
+  {
+    "id": 3016,
+    "tier": 4,
+    "popular": 0.11,
+    "performance": 72.12,
+    "name": "Third Times the Harm",
+    "rarity": 8
+  },
+  {
+    "id": 1326,
+    "tier": 4,
+    "popular": 0.11,
+    "performance": 75.44,
+    "name": "Nightstalking",
+    "rarity": 4
+  },
+  {
+    "id": 1002,
+    "tier": 4,
+    "popular": 0.11,
+    "performance": 75.29,
+    "name": "Apex Inventor",
+    "rarity": 4
+  },
+  {
+    "id": 3171,
+    "tier": 4,
+    "popular": 0.11,
+    "performance": 77.94,
+    "name": "POWER",
+    "rarity": 4
+  },
+  {
+    "id": 2005,
+    "tier": 4,
+    "popular": 0.1,
+    "performance": 77.58,
+    "name": "Triggered Inferno",
+    "rarity": 8
+  },
+  {
+    "id": 1332,
+    "tier": 4,
+    "popular": 0.09,
+    "performance": 75.2,
+    "name": "Ominous Pact",
+    "rarity": 8
+  },
+  {
+    "id": 3071,
+    "tier": 4,
+    "popular": 0.09,
+    "performance": 73.38,
+    "name": "Brass Blast",
+    "rarity": 4
+  },
+  {
+    "id": 1308,
+    "tier": 4,
+    "popular": 0.09,
+    "performance": 78.66,
+    "name": "FireFox",
+    "rarity": 1
+  },
+  {
+    "id": 1344,
+    "tier": 4,
+    "popular": 0.09,
+    "performance": 74.83,
+    "name": "Final Form",
+    "rarity": 8
+  },
+  {
+    "id": 1389,
+    "tier": 4,
+    "popular": 0.09,
+    "performance": 91.12,
+    "name": "Hand of Baron",
+    "rarity": 8
+  },
+  {
+    "id": 1318,
+    "tier": 4,
+    "popular": 0.08,
+    "performance": 72.69,
+    "name": "Upgrade Zhonya's",
+    "rarity": 1
+  },
+  {
+    "id": 1061,
+    "tier": 4,
+    "popular": 0.08,
+    "performance": 81.33,
+    "name": "Ok Boomerang",
+    "rarity": 4
+  },
+  {
+    "id": 3004,
+    "tier": 4,
+    "popular": 0.08,
+    "performance": 73.24,
+    "name": "Get Jinxed",
+    "rarity": 4
+  },
+  {
+    "id": 1337,
+    "tier": 4,
+    "popular": 0.08,
+    "performance": 53.76,
+    "name": "King Me",
+    "rarity": 8
+  },
+  {
+    "id": 1063,
+    "tier": 4,
+    "popular": 0.07,
+    "performance": 78.2,
+    "name": "Outlaw's Grit",
+    "rarity": 4
+  },
+  {
+    "id": 2099,
+    "tier": 4,
+    "popular": 0.07,
+    "performance": 75.95,
+    "name": "Rite of Ascension",
+    "rarity": 8
+  },
+  {
+    "id": 2107,
+    "tier": 4,
+    "popular": 0.07,
+    "performance": 78.61,
+    "name": "Hellbent",
+    "rarity": 8
+  },
+  {
+    "id": 1180,
+    "tier": 5,
+    "popular": 0.06,
+    "performance": 71.16,
+    "name": "Big Brain",
+    "rarity": 4
+  },
+  {
+    "id": 1057,
+    "tier": 5,
+    "popular": 0.05,
+    "performance": 74.04,
+    "name": "Mountain Soul",
+    "rarity": 1
+  },
+  {
+    "id": 1044,
+    "tier": 5,
+    "popular": 0.05,
+    "performance": 70.53,
+    "name": "Ice Cold",
+    "rarity": 1
+  },
+  {
+    "id": 1011,
+    "tier": 5,
+    "popular": 0.04,
+    "performance": 74.35,
+    "name": "Can't Touch This",
+    "rarity": 8
+  },
+  {
+    "id": 1027,
+    "tier": 5,
+    "popular": 0.04,
+    "performance": 77.97,
+    "name": "Earthwake",
+    "rarity": 8
+  },
+  {
+    "id": 3079,
+    "tier": 5,
+    "popular": 0.04,
+    "performance": 79.85,
+    "name": "Totentanz",
+    "rarity": 8
+  },
+  {
+    "id": 1112,
+    "tier": 5,
+    "popular": 0.04,
+    "performance": 74.79,
+    "name": "Ultimate Unstoppable",
+    "rarity": 1
+  },
+  {
+    "id": 2091,
+    "tier": 5,
+    "popular": 0.04,
+    "performance": 69.38,
+    "name": "Endless Decimation",
+    "rarity": 4
+  },
+  {
+    "id": 1358,
+    "tier": 5,
+    "popular": 0.03,
+    "performance": 67.88,
+    "name": "Pinball",
+    "rarity": 4
+  },
+  {
+    "id": 1386,
+    "tier": 5,
+    "popular": 0.03,
+    "performance": 74.24,
+    "name": "Spin Me Right Round",
+    "rarity": 1
+  },
+  {
+    "id": 2134,
+    "tier": 5,
+    "popular": 0.03,
+    "performance": 65.59,
+    "name": "Surge Field",
+    "rarity": 8
+  },
+  {
+    "id": 1392,
+    "tier": 5,
+    "popular": 0.03,
+    "performance": 74.6,
+    "name": "Holy Snowball",
+    "rarity": 8
+  },
+  {
+    "id": 2088,
+    "tier": 5,
+    "popular": 0.02,
+    "performance": 81.65,
+    "name": "Snowday",
+    "rarity": 1
+  },
+  {
+    "id": 3173,
+    "tier": 5,
+    "popular": 0.02,
+    "performance": 83.58,
+    "name": "DOOM",
+    "rarity": 4
+  },
+  {
+    "id": 2119,
+    "tier": 5,
+    "popular": 0.01,
+    "performance": 81.55,
+    "name": "Overextender",
+    "rarity": 4
+  },
+  {
+    "id": 1356,
+    "tier": 5,
+    "popular": 0.01,
+    "performance": 68.33,
+    "name": "Critical Missile",
+    "rarity": 4
+  },
+  {
+    "id": 1250,
+    "tier": 5,
+    "popular": 0,
+    "performance": 74.38
+  },
+  {
+    "id": 1220,
+    "tier": 5,
+    "popular": 0,
+    "performance": 76.62,
+    "name": "Fan The Hammer",
+    "rarity": 8
+  },
+  {
+    "id": 1022,
+    "tier": 5,
+    "popular": 0,
+    "performance": 83.65,
+    "name": "Deft",
+    "rarity": 1
+  },
+  {
+    "id": 1346,
+    "tier": 5,
+    "popular": 0,
+    "performance": 99.43
+  },
+  {
+    "id": 1052,
+    "tier": 5,
+    "popular": 0,
+    "performance": 70.49
+  },
+  {
+    "id": 1082,
+    "tier": 5,
+    "popular": 0,
+    "performance": 75.56
+  },
+  {
+    "id": 1107,
+    "tier": 5,
+    "popular": 0,
+    "performance": 66.97
+  },
+  {
+    "id": 1086,
+    "tier": 5,
+    "popular": 0,
+    "performance": 73.67
+  },
+  {
+    "id": 1345,
+    "tier": 5,
+    "popular": 0,
+    "performance": 70.34,
+    "name": "Spiritual Purification",
+    "rarity": 4
+  },
+  {
+    "id": 1067,
+    "tier": 5,
+    "popular": 0,
+    "performance": 88.4,
+    "name": "Rejuvenation",
+    "rarity": 4
+  },
+  {
+    "id": 1330,
+    "tier": 5,
+    "popular": 0,
+    "performance": 74.8
+  },
+  {
+    "id": 1032,
+    "tier": 5,
+    "popular": 0,
+    "performance": 51
+  },
+  {
+    "id": 1009,
+    "tier": 5,
+    "popular": 0,
+    "performance": 70
+  },
+  {
+    "id": 1072,
+    "tier": 5,
+    "popular": 0,
+    "performance": 90,
+    "name": "Searing Dawn",
+    "rarity": 4
+  },
+  {
+    "id": 1305,
+    "tier": 5,
+    "popular": 0,
+    "performance": 70,
+    "name": "Leg Day",
+    "rarity": 1
+  },
+  {
+    "id": 1313,
+    "tier": 5,
+    "popular": 0,
+    "performance": 80
+  },
+  {
+    "id": 1333,
+    "tier": 5,
+    "popular": 0,
+    "performance": 70,
+    "name": "Escape Plan",
+    "rarity": 1
+  },
+  {
+    "id": 2024,
+    "tier": 5,
+    "popular": 0,
+    "performance": 74.38
+  },
+  {
+    "id": 1045,
+    "tier": 5,
+    "popular": 0,
+    "performance": 45.33,
+    "name": "Infernal Conduit",
+    "rarity": 8
+  },
+  {
+    "id": 1409,
+    "tier": 5,
+    "popular": 0,
+    "performance": 121.43,
+    "name": "Poro Blaster",
+    "rarity": 4
+  },
+  {
+    "id": 1301,
+    "tier": 5,
+    "popular": 0,
+    "performance": 78.46,
+    "name": "Divine Intervention",
+    "rarity": 4
+  },
+  {
+    "id": 2140,
+    "tier": 5,
+    "popular": 0,
+    "performance": 91.54,
+    "name": "Upgrade Ravenous Hydra",
+    "rarity": 4
+  },
+  {
+    "id": 1034,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85,
+    "name": "Veil of Warding",
+    "rarity": 1
+  },
+  {
+    "id": 1116,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Flashy",
+    "rarity": 4
+  },
+  {
+    "id": 1181,
+    "tier": 5,
+    "popular": 0,
+    "performance": 46.36,
+    "name": "Heavy Hitter",
+    "rarity": 1
+  },
+  {
+    "id": 2095,
+    "tier": 5,
+    "popular": 0,
+    "performance": 92.73
+  },
+  {
+    "id": 1391,
+    "tier": 5,
+    "popular": 0,
+    "performance": 119
+  },
+  {
+    "id": 1070,
+    "tier": 5,
+    "popular": 0,
+    "performance": 56.67
+  },
+  {
+    "id": 1353,
+    "tier": 5,
+    "popular": 0,
+    "performance": 75.56,
+    "name": "Tank Engine",
+    "rarity": 4
+  },
+  {
+    "id": 1026,
+    "tier": 5,
+    "popular": 0,
+    "performance": 148.75,
+    "name": "Don't Blink",
+    "rarity": 1
+  },
+  {
+    "id": 1316,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85
+  },
+  {
+    "id": 2118,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85
+  },
+  {
+    "id": 1334,
+    "tier": 5,
+    "popular": 0,
+    "performance": 48.57
+  },
+  {
+    "id": 1338,
+    "tier": 5,
+    "popular": 0,
+    "performance": 72.86
+  },
+  {
+    "id": 1041,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85,
+    "name": "Goliath",
+    "rarity": 8
+  },
+  {
+    "id": 1194,
+    "tier": 5,
+    "popular": 0,
+    "performance": 113.33,
+    "name": "Fey Magic",
+    "rarity": 8
+  },
+  {
+    "id": 1020,
+    "tier": 5,
+    "popular": 0,
+    "performance": 34,
+    "name": "Dawnbringer's Resolve",
+    "rarity": 4
+  },
+  {
+    "id": 1066,
+    "tier": 5,
+    "popular": 0,
+    "performance": 34
+  },
+  {
+    "id": 1069,
+    "tier": 5,
+    "popular": 0,
+    "performance": 68
+  },
+  {
+    "id": 1118,
+    "tier": 5,
+    "popular": 0,
+    "performance": 68,
+    "name": "Critical Healing",
+    "rarity": 4
+  },
+  {
+    "id": 1348,
+    "tier": 5,
+    "popular": 0,
+    "performance": 34,
+    "name": "Flash 2",
+    "rarity": 1
+  },
+  {
+    "id": 1397,
+    "tier": 5,
+    "popular": 0,
+    "performance": 102
+  },
+  {
+    "id": 1401,
+    "tier": 5,
+    "popular": 0,
+    "performance": 68,
+    "name": "Growth Spurt",
+    "rarity": 4
+  },
+  {
+    "id": 2006,
+    "tier": 5,
+    "popular": 0,
+    "performance": 68,
+    "name": "Dropkick",
+    "rarity": 8
+  },
+  {
+    "id": 1347,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Poltergeist",
+    "rarity": 1
+  },
+  {
+    "id": 2001,
+    "tier": 5,
+    "popular": 0,
+    "performance": 127.5
+  },
+  {
+    "id": 2008,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85
+  },
+  {
+    "id": 1035,
+    "tier": 5,
+    "popular": 0,
+    "performance": 56.67
+  },
+  {
+    "id": 1039,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 1152,
+    "tier": 5,
+    "popular": 0,
+    "performance": 56.67,
+    "name": "Steel Your Heart",
+    "rarity": 4
+  },
+  {
+    "id": 1310,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Clown College",
+    "rarity": 8
+  },
+  {
+    "id": 1341,
+    "tier": 5,
+    "popular": 0,
+    "performance": 113.33
+  },
+  {
+    "id": 1342,
+    "tier": 5,
+    "popular": 0,
+    "performance": 170,
+    "name": "Snowball Roulette",
+    "rarity": 4
+  },
+  {
+    "id": 1405,
+    "tier": 5,
+    "popular": 0,
+    "performance": 56.67
+  },
+  {
+    "id": 1006,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85,
+    "name": "Blade Waltz",
+    "rarity": 8
+  },
+  {
+    "id": 1013,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85,
+    "name": "Celestial Body",
+    "rarity": 4
+  },
+  {
+    "id": 1050,
+    "tier": 5,
+    "popular": 0,
+    "performance": 170
+  },
+  {
+    "id": 1343,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85,
+    "name": "Sneakerhead",
+    "rarity": 8
+  },
+  {
+    "id": 2034,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 2089,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 2097,
+    "tier": 5,
+    "popular": 0,
+    "performance": 85
+  },
+  {
+    "id": 2139,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Porcupine",
+    "rarity": 4
+  },
+  {
+    "id": 1025,
+    "tier": 5,
+    "popular": 0,
+    "performance": 170,
+    "name": "Dive Bomber",
+    "rarity": 1
+  },
+  {
+    "id": 1064,
+    "tier": 5,
+    "popular": 0,
+    "performance": 170
+  },
+  {
+    "id": 1075,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 1108,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 1187,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Flashbang",
+    "rarity": 1
+  },
+  {
+    "id": 1208,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 1379,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Upgrade Sword of Blossoming Dawn",
+    "rarity": 8
+  },
+  {
+    "id": 1400,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Final City Transit",
+    "rarity": 4
+  },
+  {
+    "id": 1420,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Sonata",
+    "rarity": 4
+  },
+  {
+    "id": 2002,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 2003,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Bounce of the Poro King",
+    "rarity": 8
+  },
+  {
+    "id": 2046,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0
+  },
+  {
+    "id": 2082,
+    "tier": 5,
+    "popular": 0,
+    "performance": 0,
+    "name": "Our Healing",
+    "rarity": 4
+  }
+]

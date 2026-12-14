@@ -1,4 +1,6 @@
 import type { AgentRequest } from "../agent/contract";
+import type { AugmentResponse } from "../augments/contract";
+import { recommendAugments, type GetAugments } from "../augments/recommend";
 import { agentResponseSchema } from "../agent/contract";
 import type { Player } from "../analysis/contract";
 import type { BlindPickResponse } from "../blind-picks/contract";
@@ -7,7 +9,12 @@ import { findByName, type Catalog, type Champion } from "../champions/catalog";
 import type { CounterResponse } from "../counters/contract";
 import { iconResolver, type IconSet } from "../ddragon/icons";
 import type { Locale } from "../i18n/locales";
-import { findPlayerInMessages, resolveIntent, type Intent } from "../intent/parse";
+import {
+  findPlayerInMessages,
+  resolveIntent,
+  routeAugmentConversation,
+  type Intent,
+} from "../intent/parse";
 import type { BuildData, LaneEntry, Matchup, Matchups, PoolEntry, Position } from "../opgg/api";
 import { mainPosition, selectBuild } from "./build";
 import {
@@ -26,6 +33,7 @@ import {
 import { pickText } from "./text";
 
 export type RecommendDeps = {
+  getAugments: GetAugments;
   getRankedPool: (player: Player, signal?: AbortSignal) => Promise<PoolEntry[]>;
   getMatchups: (championKey: string, position: Position, signal?: AbortSignal) => Promise<Matchups>;
   getLaneMatchups: (
@@ -47,7 +55,7 @@ export type RecommendDeps = {
   parseIntent: (request: AgentRequest, signal?: AbortSignal) => Promise<Intent>;
 };
 
-export type AgentResult = CounterResponse | BlindPickResponse | BuildResponse;
+export type AgentResult = CounterResponse | BlindPickResponse | BuildResponse | AugmentResponse;
 export type Timings = { intent: number; data: number; llm: boolean };
 
 type Settled<T> = { ok: true; value: T } | { ok: false };
@@ -69,13 +77,20 @@ export async function recommend(
   const started = Date.now();
   const locale: Locale = request.locale ?? "zh-CN";
   const player = request.player ?? findPlayerInMessages(request.messages);
-  const pool = player ? settle(deps.getRankedPool(player, signal)) : null;
-
   const resolved = resolveIntent(request.messages, catalog);
+  const pool =
+    resolved.intent.mode !== "augments" && player
+      ? settle(deps.getRankedPool(player, signal))
+      : null;
   const needsLlm = resolved.needsLlm;
   let intent = resolved.intent;
   if (needsLlm) {
-    const parsed = await settle(deps.parseIntent(request, signal));
+    const parsed = await settle(
+      deps.parseIntent(
+        { ...request, messages: routeAugmentConversation(request.messages, catalog).otherMessages },
+        signal,
+      ),
+    );
     intent = parsed.ok
       ? parsed.value
       : { mode: "other", championId: null, opponentId: null, position: null };
@@ -83,7 +98,10 @@ export async function recommend(
   const intentDone = Date.now();
 
   const context = new ReplyContext(locale, catalog);
-  const response = await answer(intent, context, deps, pool, signal);
+  const response =
+    intent.mode === "augments"
+      ? await recommendAugments(intent, locale, catalog, deps.getAugments, signal)
+      : await answer(intent, context, deps, pool, signal);
   return {
     response: agentResponseSchema.parse(response),
     timings: { intent: intentDone - started, data: Date.now() - intentDone, llm: needsLlm },

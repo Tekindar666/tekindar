@@ -1,4 +1,5 @@
 import { REGIONS, isRegion, type Player } from "../analysis/contract";
+import { AUGMENT_CONTEXT_PREFIX } from "../augments/text";
 
 const segmenter = new Intl.Segmenter();
 const graphemeCount = (text: string) => [...segmenter.segment(text)].length;
@@ -6,11 +7,11 @@ import type { ChatMessage } from "../agent/contract";
 import type { Catalog } from "../champions/catalog";
 import type { Position } from "../opgg/api";
 
-export type Mode = "counter" | "blind_pick" | "build" | "other";
+export type Mode = "counter" | "blind_pick" | "build" | "augments" | "other";
 
 export type Intent = {
   mode: Mode | null;
-  /** The champion the user plays; only set for builds. */
+  /** The champion the user plays, for builds or Mayhem augments. */
   championId: number | null;
   opponentId: number | null;
   position: Position | null;
@@ -28,6 +29,7 @@ const POSITION_WORDS: [Position, string[]][] = [
 ];
 const BLIND_WORDS = ["盲选", "先手", "一楼", "blind pick", "blind", "first pick", "first-pick"];
 const COUNTER_WORDS = ["克制", "怎么打", "怎么对线", "打不过", "counter", "beat", "against"];
+const AUGMENT_WORDS = ["海克斯", "强化符文", "增幅", "augment", "augments"];
 const BUILD_WORDS = [
   "出装",
   "装备",
@@ -86,6 +88,7 @@ export type ParsedMessage = {
   blind: boolean;
   counter: boolean;
   build: boolean;
+  augments: boolean;
   otherTopic: boolean;
 };
 
@@ -125,7 +128,8 @@ export function parseMessage(text: string, catalog: Catalog): ParsedMessage {
     }
   }
 
-  const build = takeMatches(remaining, BUILD_WORDS);
+  const augments = takeMatches(remaining, AUGMENT_WORDS);
+  const build = takeMatches(augments.remaining, BUILD_WORDS);
   return {
     championIds: [...championIds],
     ambiguous,
@@ -133,11 +137,51 @@ export function parseMessage(text: string, catalog: Catalog): ParsedMessage {
     blind: takeMatches(remaining, BLIND_WORDS).found,
     counter: takeMatches(remaining, COUNTER_WORDS).found,
     build: build.found,
+    augments: augments.found,
     otherTopic: takeMatches(build.remaining, OTHER_TOPIC_WORDS).found,
   };
 }
 
 export type ResolvedIntent = { intent: Intent; needsLlm: boolean };
+
+export function routeAugmentConversation(messages: ChatMessage[], catalog: Catalog) {
+  let active = false;
+  let intent: Intent | null = null;
+  const otherMessages: ChatMessage[] = [];
+  for (const [index, message] of messages.entries()) {
+    if (message.role === "assistant") {
+      // A capped conversation may begin with the previous structured reply, not its user prompt.
+      if (index === 0 && message.content.startsWith(AUGMENT_CONTEXT_PREFIX)) active = true;
+      if (!active) otherMessages.push(message);
+      continue;
+    }
+    const parsed = parseMessage(message.content, catalog);
+    const switchesMode = parsed.build || parsed.counter || parsed.blind;
+    const bareChampion = catalog.aliasIndex.has(
+      message.content
+        .trim()
+        .toLowerCase()
+        .replace(/[?？!！。]+$/, ""),
+    );
+    const followUp: boolean =
+      active &&
+      !parsed.otherTopic &&
+      (bareChampion ||
+        /(?:呢[?？。!！]*$|^(?:what about|how about|and)\b)/i.test(message.content.trim()));
+    active = !switchesMode && (parsed.augments || followUp);
+    intent = active
+      ? {
+          mode: "augments",
+          championId:
+            !parsed.ambiguous && parsed.championIds.length === 1 ? parsed.championIds[0] : null,
+          opponentId: null,
+          position: null,
+        }
+      : null;
+    if (!active) otherMessages.push(message);
+  }
+  return { intent, otherMessages };
+}
 
 /**
  * Reads the latest user message; earlier user messages fill slots it leaves out,
@@ -145,7 +189,9 @@ export type ResolvedIntent = { intent: Intent; needsLlm: boolean };
  * user's champion apart from the opponent using the whole conversation.
  */
 export function resolveIntent(messages: ChatMessage[], catalog: Catalog): ResolvedIntent {
-  const parsed = messages
+  const augment = routeAugmentConversation(messages, catalog);
+  if (augment.intent) return { intent: augment.intent, needsLlm: false };
+  const parsed = augment.otherMessages
     .filter((message) => message.role === "user")
     .map((message) => parseMessage(message.content, catalog))
     .toReversed();

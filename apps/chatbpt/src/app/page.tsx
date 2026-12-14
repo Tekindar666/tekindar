@@ -7,6 +7,7 @@ import {
   MAX_CHAT_MESSAGES,
   MAX_USER_MESSAGE_LENGTH,
   agentResponseSchema,
+  canSummarize,
   type AgentResponse,
   type ChatMessage,
 } from "@/lib/agent/contract";
@@ -15,6 +16,7 @@ import { formatRiotId, useSavedProfile } from "@/lib/analysis/storage";
 import { useSelectedModel } from "@/lib/model-preference";
 import { MODEL_LABELS, type ModelId } from "@/lib/models";
 import { useI18n } from "@/lib/i18n/provider";
+import { AugmentCard } from "./augment-card";
 import { BuildCard } from "./build-card";
 import { Markdown } from "./markdown";
 import styles from "./page.module.css";
@@ -98,7 +100,7 @@ export default function Home() {
       const result = agentResponseSchema.safeParse(await response.json());
       if (!result.success) throw new Error(t.chat.errors.invalidReply);
       const id = nextId.current++;
-      const summarize = result.data.status === "ok" && result.data.type !== "build_recommendation";
+      const summarize = canSummarize(result.data);
       setMessages((current) => [
         ...current,
         {
@@ -223,6 +225,8 @@ export default function Home() {
               )}
               {message.role === "user" ? (
                 <p>{message.content}</p>
+              ) : message.response?.type === "augment_rankings" ? (
+                <AugmentCard response={message.response} locale={locale} />
               ) : message.response?.type === "build_recommendation" && message.response.build ? (
                 <BuildCard response={message.response} />
               ) : (

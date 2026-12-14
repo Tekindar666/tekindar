@@ -1,6 +1,8 @@
 # chatbpt
 
-League of Legends counter picks, blind picks, and builds from OP.GG data, with a stateless Next.js chat UI, a saved player profile, English and Simplified Chinese.
+League of Legends counter picks, blind picks, builds, and champion-specific ARAM Mayhem augment rankings from OP.GG data, with a stateless Next.js chat UI, a saved player profile, English and Simplified Chinese.
+
+For Mayhem rankings, try `EZ 海克斯推荐` or `Ezreal mayhem augments`. [Source, ranking rules, limitations, and verification](src/lib/augments/README.md).
 
 ## Run
 
@@ -43,7 +45,7 @@ Typical latency: 1–4 s, or milliseconds when cached, plus one LLM call when th
 
 | Route | Body | Returns |
 |---|---|---|
-| `POST /api/agent` | `{ messages, player?, model?, locale? }` | Counter, blind-pick, or build response |
+| `POST /api/agent` | `{ messages, player?, model?, locale? }` | Counter, blind-pick, build, or augment-ranking response |
 | `POST /api/summary` | `{ response, locale, model? }` | `{ summary }` |
 | `POST /api/analysis` | `{ player, model?, locale? }` | `{ analysis }` (Markdown, written by one LLM call from the OP.GG profile fetched in code) |
 | `POST /api/warm` | `{ player }` | 204 |
@@ -52,7 +54,7 @@ Typical latency: 1–4 s, or milliseconds when cached, plus one LLM call when th
 
 ## Frontend
 
-- `/` is the chat. The conversation lives only in React state and is lost on reload. Each assistant message keeps its text (sent back as context) and its response object; builds render as a card with icons (`src/app/build-card.tsx`), everything else as Markdown.
+- `/` is the chat. The conversation lives only in React state and is lost on reload. Each assistant message keeps its text (sent back as context) and its response object; builds render as a card with icons (`src/app/build-card.tsx`), Mayhem rankings as full grouped lists (`src/app/augment-card.tsx`), and other responses as Markdown. Augment conversation context stays concise and these replies skip LLM summaries.
 - `/profile` saves a Riot ID and generated analysis in localStorage.
 - The navbar holds the model and language selectors. The model is saved in localStorage, the language in a cookie so the server renders the right language.
 

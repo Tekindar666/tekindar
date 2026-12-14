@@ -83,6 +83,9 @@ function deps(overrides: Partial<RecommendDeps> = {}): RecommendDeps {
     ],
   };
   return {
+    getAugments: vi.fn(async () => {
+      throw new Error("No augment fixture.");
+    }),
     getRankedPool: vi.fn(async () => [
       { id: AATROX, games: 5, wins: 3 },
       { id: JAYCE, games: 6, wins: 1 },
