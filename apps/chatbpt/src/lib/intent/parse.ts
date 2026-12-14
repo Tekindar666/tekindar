@@ -104,7 +104,7 @@ function matchableAliases(catalog: Catalog) {
   return aliasCache.aliases;
 }
 
-export function parseMessage(text: string, catalog: Catalog): ParsedMessage {
+export function matchChampionMentions(text: string, catalog: Catalog) {
   let remaining = text.toLowerCase();
   const championIds = new Set<number>();
   let ambiguous = false;
@@ -118,6 +118,13 @@ export function parseMessage(text: string, catalog: Catalog): ParsedMessage {
     remaining = remaining.replace(pattern, (match) => " ".repeat(match.length));
   }
 
+  return { remaining, championIds: [...championIds], ambiguous };
+}
+
+export function parseMessage(text: string, catalog: Catalog): ParsedMessage {
+  const matched = matchChampionMentions(text, catalog);
+  let { remaining, ambiguous } = matched;
+  const { championIds } = matched;
   let position: Position | null = null;
   for (const [candidate, words] of POSITION_WORDS) {
     const result = takeMatches(remaining, words);
@@ -131,7 +138,7 @@ export function parseMessage(text: string, catalog: Catalog): ParsedMessage {
   const augments = takeMatches(remaining, AUGMENT_WORDS);
   const build = takeMatches(augments.remaining, BUILD_WORDS);
   return {
-    championIds: [...championIds],
+    championIds,
     ambiguous,
     position,
     blind: takeMatches(remaining, BLIND_WORDS).found,

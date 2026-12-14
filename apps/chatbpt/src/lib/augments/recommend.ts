@@ -22,6 +22,7 @@ export async function recommendAugments(
   const champion = intent.championId === null ? null : catalog.byId.get(intent.championId);
   const base: AugmentResponse = {
     type: "augment_rankings",
+    mode: "mayhem",
     status: "needs_clarification",
     champion: champion
       ? {

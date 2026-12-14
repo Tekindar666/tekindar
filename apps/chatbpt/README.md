@@ -1,8 +1,10 @@
 # chatbpt
 
-League of Legends counter picks, blind picks, builds, and champion-specific ARAM Mayhem augment rankings from OP.GG data, with a stateless Next.js chat UI, a saved player profile, English and Simplified Chinese.
+League of Legends ranked picks/builds and champion-specific ARAM Mayhem builds/augment rankings from OP.GG data, with separate chat pages, a saved player profile, English and Simplified Chinese.
 
-For Mayhem rankings, try `EZ 海克斯推荐` or `Ezreal mayhem augments`. [Source, ranking rules, limitations, and verification](src/lib/augments/README.md).
+Use `/` for ranked picks/builds and `/mayhem` for ARAM Mayhem. On Mayhem, try `whats best build for aatrox in aram mayhem`, `剑魔怎么出`, or `EZ 海克斯推荐`. [Mayhem builds, mode boundary, and verification](src/lib/mayhem/README.md) · [Augment source and ranking rules](src/lib/augments/README.md).
+
+The validated API request carries `mode: "ranked" | "mayhem"`; omitted mode defaults to ranked for older clients. The server enforces this before any player, ranked, icon or LLM work. A Mayhem question on ranked returns a link to `/mayhem`, not ranked data. Ranked questions on Mayhem get guidance to `/`. Normal ARAM is not Mayhem and is not supported; on the Mayhem page, bare `大乱斗` / `ARAM` means Mayhem. Arbitrary message text or LLM output cannot switch the page mode.
 
 ## Run
 
@@ -30,14 +32,15 @@ flowchart LR
   UI -.->|background| S[LLM summary]
 ```
 
-1. **Intent** (`src/lib/intent/`): rules resolve mode (counter or blind pick), opponent, and lane from the alias table in `.agents/skills/chinese-champion-aliases/SKILL.md`. Follow-ups fill missing details from earlier user messages. Unclear messages, and every build question (出装, 符文, 加点, build, runes…), go to `gpt-5.6-luna`, falling back to `gpt-6-luna`. For builds the LLM tells the user's champion apart from the opponent using the conversation, so "我选剑魔，出装呢？" after a counter list means Aatrox against that opponent.
+1. **Ranked intent** (`src/lib/intent/`): rules resolve mode (counter or blind pick), opponent, and lane from the alias table in `.agents/skills/chinese-champion-aliases/SKILL.md`. Follow-ups fill missing details from earlier user messages. On the ranked page, unclear messages and every build question (出装, 符文, 加点, build, runes…), go to `gpt-5.6-luna`, falling back to `gpt-6-luna`. For builds the LLM tells the user's champion apart from the opponent using the conversation, so "我选剑魔，出装呢？" after a counter list means Aatrox against that opponent.
 2. **Data** (`src/lib/opgg/`): one shared OP.GG MCP connection, a parser for OP.GG's text format, zod-checked responses, and an in-memory cache: lane lists and matchup lists for 6 h, difficulty for 24 h, profiles for 5 min. The chat page preloads the saved profile through `/api/warm`. Icons come from Riot's Data Dragon (`src/lib/ddragon/`): the latest patch plus its item, spell, rune, and champion lists, cached for 6 h.
 3. **Ranking** (`src/lib/picks/`): plain functions, unit-tested with fake data.
    - Counter: uses the opponent's full lane matchup list (~60 champions) from the undocumented `data.counters` field of `lol_get_lane_matchup_guide`. If that fails, it falls back to the 3-per-list counters from `lol_get_champion_analysis` and says so. Only champions on OP.GG's lane list that win the matchup (> 50%) count. Pool picks come first: up to 2 of the player's ranked champions, most personal games first. Then up to 4 statistical counters by win rate. With no winning pool champion, the reply suggests asking for a blind pick instead. If the lane list fails to load, the lane check is skipped and the reply says so.
    - Blind pick: the pool pick is the highest personal win rate among pool champions on OP.GG's lane list. The accessible pick is the highest lane win rate with OP.GG difficulty ≤ 5. Each pick suggests banning its worst returned counter below 50%.
    - Ties break by larger sample, then lower champion ID. If one champion wins both categories, it appears once.
    - Build (`src/lib/picks/build.ts`): with an opponent, the matchup build from `lol_get_lane_matchup_guide`; otherwise the general build from `lol_get_champion_analysis`. Each piece (runes, spells, starter, boots, 3-item core, skill priority) is the most played option, not the highest win rate. Matchup core builds can have small samples, so the reply shows the core's games and win rate. A missing lane defaults to the champion's most played lane (`role_rate`), and the reply says so. OP.GG's matchup tip is English-only, so Chinese replies omit it. Builds skip the background summary. The server resolves OP.GG IDs to Data Dragon icon URLs; the contract only accepts URLs on that CDN, and an unknown ID or a Data Dragon outage just means no icon.
-4. **Reply**: templated text in the request's locale (`src/lib/picks/text.ts`), validated against `src/lib/agent/contract.ts`. The client then requests a 1–2 sentence summary from `/api/summary` using the selected model.
+4. **Mayhem** (`src/lib/mayhem/`): deterministic catalog aliases plus loose topic/context rules select general builds or augment rankings. No LLM generates advice or ranks. Unknown names, ambiguous aliases (e.g. 电耗子), multiple champions and unclear topics ask for clarification. `剑魔海克斯` → `那装备呢`, `剑魔怎么出` → `海克斯呢`, and `换光辉` retain the clear champion/topic as appropriate. Extra words are ignored once champion and topic are clear; messages without a topic keyword clarify. Public localized OP.GG pages are bounded, validated and cached; no ranked/MCP fallback. Build options retain source rows/order, not an invented popularity or win-rate ranking. Actual augments may change choices; these are not guaranteed optimal builds. No normal runes or build statistics are available from this source.
+5. **Reply**: templated text in the request's locale (`src/lib/picks/text.ts`), validated against `src/lib/agent/contract.ts`. The client then requests a 1–2 sentence summary from `/api/summary` using the selected model.
 
 Typical latency: 1–4 s, or milliseconds when cached, plus one LLM call when the LLM parses intent. The summary arrives a few seconds later. (Latencies were measured through Codex and should drop with direct API calls; not yet re-measured.)
 
@@ -45,7 +48,7 @@ Typical latency: 1–4 s, or milliseconds when cached, plus one LLM call when th
 
 | Route | Body | Returns |
 |---|---|---|
-| `POST /api/agent` | `{ messages, player?, model?, locale? }` | Counter, blind-pick, build, or augment-ranking response |
+| `POST /api/agent` | `{ messages, mode?, player?, model?, locale? }` | Counter, blind-pick, ranked build, Mayhem build, augment ranking, or mode clarification |
 | `POST /api/summary` | `{ response, locale, model? }` | `{ summary }` |
 | `POST /api/analysis` | `{ player, model?, locale? }` | `{ analysis }` (Markdown, written by one LLM call from the OP.GG profile fetched in code) |
 | `POST /api/warm` | `{ player }` | 204 |
@@ -54,7 +57,7 @@ Typical latency: 1–4 s, or milliseconds when cached, plus one LLM call when th
 
 ## Frontend
 
-- `/` is the chat. The conversation lives only in React state and is lost on reload. Each assistant message keeps its text (sent back as context) and its response object; builds render as a card with icons (`src/app/build-card.tsx`), Mayhem rankings as full grouped lists (`src/app/augment-card.tsx`), and other responses as Markdown. Augment conversation context stays concise and these replies skip LLM summaries.
+- `/` is ranked chat; `/mayhem` is Mayhem chat. Both use `src/app/chat.tsx` with separate keyed page scopes. Conversations live only in React state and reset on new chat, reload or page switch; context is never transferred across pages. Each assistant message keeps its text (sent back as context) and its response object; builds render as a card with icons (`src/app/build-card.tsx`), Mayhem builds as separate source-option lists (`src/app/mayhem-build-card.tsx`), Mayhem rankings as full grouped lists (`src/app/augment-card.tsx`), and other responses as Markdown. Mayhem conversation context stays concise, retaining champion/topic even when the 10-message history cap drops the first user prompt. These replies skip LLM summaries; Mayhem also skips ranked-profile warming.
 - `/profile` saves a Riot ID and generated analysis in localStorage.
 - The navbar holds the model and language selectors. The model is saved in localStorage, the language in a cookie so the server renders the right language.
 
@@ -64,9 +67,12 @@ Typical latency: 1–4 s, or milliseconds when cached, plus one LLM call when th
 pnpm test           # unit tests
 pnpm lint
 pnpm exec tsc --noEmit
-pnpm test:e2e       # build + Playwright, with mocked API responses
-pnpm test:e2e:live  # one real request; uses OP.GG and model quota
+pnpm build
+pnpm test:mayhem:live  # opt-in live build + augment adapters, both locales
+pnpm test:mayhem:http  # after build; authenticated production HTTP + live OP.GG, no API keys
 ```
+
+Use `pnpm exec next typegen` before standalone `tsc` on a fresh checkout. The HTTP smoke requires a clean app directory without `.env*` files, generates a temporary test password and signed auth cookie, chooses an unused localhost port, and stops only its own server. Tests do not require an LLM key. Offline tests exercise the actual deterministic language path with mocked data dependencies and assert which dependencies were not called; existing ranked LLM tests remain mocked. No real-LLM behavior or browser visuals were validated. Do not use Playwright for this change; manually review desktop/mobile layout, navigation, new chat, language changes and complete lists.
 
 ## TODO
 
