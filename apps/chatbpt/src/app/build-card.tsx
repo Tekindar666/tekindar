@@ -6,16 +6,16 @@ import { championName, formatCount, formatPercent } from "@/lib/chat/format-resp
 import { useI18n } from "@/lib/i18n/provider";
 import styles from "./build-card.module.css";
 
-type Entry = { name: string; icon: string | null };
+export type Entry = { name: string; icon: string | null };
 
 // Names are always shown next to icons, so the images are decorative.
-function Icon({ icon, size }: { icon: string | null; size: number }) {
+export function Icon({ icon, size }: { icon: string | null; size: number }) {
   return icon ? (
     <Image className={styles.icon} src={icon} alt="" width={size} height={size} unoptimized />
   ) : null;
 }
 
-function Chips({
+export function Chips({
   entries,
   between,
   size = 28,

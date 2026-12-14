@@ -1,6 +1,10 @@
 import type { AgentRequest, AgentResponse } from "../agent/contract";
-import { routePageMode, mayhemPageGuidance, type GetMayhemBuild } from "../mayhem/recommend";
-import type { GetAugments } from "../augments/recommend";
+import {
+  mayhemPageGuidance,
+  routePageMode,
+  type GetAugments,
+  type GetMayhemBuild,
+} from "../mayhem/recommend";
 import { agentResponseSchema } from "../agent/contract";
 import type { Player } from "../analysis/contract";
 import type { BlindPickResponse } from "../blind-picks/contract";
@@ -33,7 +37,7 @@ import {
 import { pickText } from "./text";
 
 export type RecommendDeps = {
-  getMayhemBuild?: GetMayhemBuild;
+  getMayhemBuild: GetMayhemBuild;
   getAugments: GetAugments;
   getRankedPool: (player: Player, signal?: AbortSignal) => Promise<PoolEntry[]>;
   getMatchups: (championKey: string, position: Position, signal?: AbortSignal) => Promise<Matchups>;

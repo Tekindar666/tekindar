@@ -1,7 +1,14 @@
 import "server-only";
 import { z } from "zod";
 import { TtlCache } from "../opgg/cache";
-import { DDRAGON_CDN, parseImages, parseItems, parseRunes, type IconSet } from "./icons";
+import {
+  DDRAGON_CDN,
+  parseImages,
+  parseImagesById,
+  parseItems,
+  parseRunes,
+  type IconSet,
+} from "./icons";
 
 const HOUR = 60 * 60_000;
 const cache = new TtlCache(4);
@@ -30,6 +37,7 @@ export function getIconSet(): Promise<IconSet> {
       version,
       items: parseItems(items),
       spells: parseImages(spells),
+      spellNames: parseImagesById(spells),
       runes: parseRunes(runes),
       champions: parseImages(champions),
     };

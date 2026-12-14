@@ -1,6 +1,6 @@
 # ARAM Mayhem augment rankings
 
-On `/mayhem`, ask `EZ 海克斯推荐`, `推荐拉克丝的海克斯`, or `Ezreal mayhem augments`. In a Mayhem conversation, `拉克丝呢` / `what about Lux?` switches champions. Unknown or ambiguous names ask for clarification. `那装备呢` switches to a [Mayhem build](../mayhem/README.md) while retaining the champion; `海克斯呢` switches back. Ranked requests get page guidance, not ranked data. The ranked page links here rather than serving augment data. No synergy, viability or three-choice feature is supported.
+On `/mayhem`, any message naming one champion (e.g. `EZ 海克斯推荐`, `ez符文怎么选`, `Ezreal`) returns one card with the champion's [Mayhem build](../mayhem/README.md) followed by these augment rankings. The ranked page links to `/mayhem` rather than serving augment data. No synergy, viability or three-choice feature is supported.
 
 ## Source and rank rule
 
@@ -14,9 +14,9 @@ On `/mayhem`, ask `EZ 海克斯推荐`, `推荐拉克丝的海克斯`, or `Ezrea
 
 Only the fixed HTTPS OP.GG origin is fetched, without credentials or redirects. Fetch and body reading have a 15-second timeout and cancellation, a 4 MiB decoded-body limit, and at most 2,000 source rows. A process-local `TtlCache` retains validated results for 6 hours, keyed by champion ID and locale; failures are evicted. Concurrent identical requests share work. Cancelling the initiating request also cancels that shared fetch; other waiters can cancel their own wait independently. Source layout changes may require updating this adapter; no access restrictions are bypassed.
 
-Clear augment requests use deterministic alias resolution and ranking. They do not call the LLM, player/ranked data, main-position lookups, or icons. Both the client and summary API reject background summarization for augment responses.
+Mayhem requests use deterministic alias resolution and ranking. They do not call the LLM, player/ranked data or main-position lookups (Data Dragon icons are fetched for the build only). The summary API rejects background summarization for Mayhem responses.
 
-`AugmentCard` renders every available entry in three labeled, initially expanded semantic lists. Names are React text, never upstream HTML or Markdown. The full structured response is kept separately from the concise conversation message, so the existing 8,000-character conversation cap cannot truncate the displayed ranking. A short validated champion/topic context marker preserves the conversation when the 10-message history window drops the original user prompt. It cannot change the authoritative request mode.
+The full ranking is fetched and validated, then the reply keeps the top 10 per rarity in rank order, plus each rarity's total (`mayhemAugmentsSchema` checks the slice matches the total). `MayhemCard` (`src/app/mayhem-card.tsx`) renders the three rarities as collapsed `<details>` with summaries like `Silver · top 10 of 49` / `白银 · 前 10 / 共 49`. Names are React text, never upstream HTML or Markdown. A short validated champion context marker preserves the conversation when the 10-message history window drops the original user prompt. It cannot change the authoritative request mode.
 
 ## Verification
 
@@ -33,6 +33,6 @@ pnpm test:mayhem:live
 
 On a fresh checkout, `pnpm exec next typegen` generates the existing app's `LayoutProps` type before standalone `tsc`. A build also generates it. Do not run Playwright for this change.
 
-Offline tests cover the captured Ezreal dataset, chunk splitting and JSON escapes, all tiers and rarity mapping, ordering, metadata exclusions, malformed/wrong pages, size limits, source failures/timeouts/cancellation, cache expiry and locale separation, intent transitions, contract invariants, summary exclusion, and React server rendering of long lists and untrusted names. `fixtures/ezreal.json` projects the 223 source rows captured on 2026-12-13 from the English source above (ranking fields plus the first tooltip for escaping); the test helper wraps them in the observed SSR shape. Live tests are excluded from normal `pnpm test`; they fetch Aatrox, Ezreal and Lux augments, plus Aatrox and Lux builds, in both locales through the same adapters and print counts, tiers, localized first entries, URLs, and retrieval times.
+Offline tests cover the captured Ezreal dataset, chunk splitting and JSON escapes, all tiers and rarity mapping, ordering, metadata exclusions, malformed/wrong pages, size limits, source failures/timeouts/cancellation, cache expiry and locale separation, ranked-page routing, top-10 slicing and contract invariants (`src/lib/mayhem/recommend.test.ts`), and React server rendering of collapsed groups and untrusted names (`src/lib/mayhem/render.test.ts`). `fixtures/ezreal.json` projects the 223 source rows captured on 2026-12-13 from the English source above (ranking fields plus the first tooltip for escaping); the test helper wraps them in the observed SSR shape. Live tests are excluded from normal `pnpm test`; they fetch Aatrox, Ezreal and Lux augments, plus Aatrox and Lux builds, in both locales through the same adapters and print counts, tiers, localized first entries, URLs, and retrieval times.
 
 Verification snapshot: Ezreal 49 silver / 79 gold / 58 prismatic, 37 incomplete; Lux 50 / 81 / 55, 34 incomplete; both include tiers 0–5. Counts are observations, not permanent live-test expectations. Browser layout and interaction still require manual review; server-rendering checks are not a visual browser test.

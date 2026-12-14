@@ -3,7 +3,6 @@ import type { Catalog } from "../champions/catalog";
 import { matchChampionMentions, parseMessage } from "../intent/parse";
 
 export type PageMode = "ranked" | "mayhem";
-export type MayhemTopic = "build" | "augments";
 export const MAYHEM_CONTEXT = "[Mayhem context] ";
 
 const NORMAL_ARAM = /普通大乱斗|匹配大乱斗|\bnormal\s+aram\b|\bclassic\s+aram\b/g;
@@ -30,74 +29,80 @@ export function modeSignals(text: string) {
   };
 }
 
-const BUILD_PHRASES = /怎么出|出什么|出啥|买啥|买什么|什么装备|\b(?:buy|gear)\b/i;
-const UNSUPPORTED = /符文|天赋|runes?\b|synerg|协同|三选一|viab|能玩|对线|对面|\bvs\.?\b/i;
-const FOLLOWUP = /^(?:那?(?:他|她|它|这个)呢|(?:what|how) about (?:him|her|it|this|that))[?？!！。]*$/i;
+const MATCHUP =
+  /对线|对面|对位|克制|打不过|怎么打|连招|\bvs\.?(?![a-z])|\bcounters?\b|\bagainst\b|\bcombos?\b|\bmatch-?ups?\b|\blan(?:e|ing)\b/i;
 const SWITCH = /换|\bswitch\b/i;
 // Only checked when no champion is named, so an unknown name is not answered with the previous one.
 const FILLER = new Set(
   `what whats what's about how and the for his her him it its this that please pls plz me give
   show some best good should i buy get then now ok okay is are a an in on of to do does with my
-  recommend recommended which also instead again so build builds item items gear augment augments`.split(
+  recommend recommended which also instead again so build builds item items gear augment augments
+  rune runes play playing combo combos counter vs lane laning matchup against tips guide skill
+  skills order spell spells boots starter core first more retry try help choose pick tell`.split(
     /\s+/,
   ),
 );
+const matchupNote = (text: string, catalog: Catalog) => {
+  const parsed = parseMessage(text, catalog);
+  return Boolean(parsed.position || parsed.counter || MATCHUP.test(text));
+};
 const hasUnknownWord = (text: string) =>
   (text.match(/[a-z][a-z'’]*/g) ?? []).some((word) => !FILLER.has(word));
 
-export function resolveMayhemIntent(messages: ChatMessage[], catalog: Catalog) {
+export type MayhemIntent =
+  | { kind: "champion"; championId: number; matchupNote: boolean }
+  | { kind: "no_champion" | "unknown" }
+  | { kind: "ambiguous" | "multiple"; ids: number[] };
+
+/**
+ * Only the champion matters on the Mayhem page. The latest message's single unambiguous
+ * champion wins; a message without one reuses the conversation's champion unless it looks like
+ * an unrecognized new name.
+ */
+export function resolveMayhemIntent(messages: ChatMessage[], catalog: Catalog): MayhemIntent {
   let championId: number | null = null;
-  let topic: MayhemTopic | null = null;
-  let valid = false;
+  let latest: MayhemIntent = { kind: "no_champion" };
   for (const [index, message] of messages.slice(-10).entries()) {
     if (message.role === "assistant") {
       if (index === 0 && message.content.startsWith(MAYHEM_CONTEXT)) {
         try {
-          const context = JSON.parse(message.content.slice(MAYHEM_CONTEXT.length).split("\n")[0]);
+          const context: unknown = JSON.parse(
+            message.content.slice(MAYHEM_CONTEXT.length).split("\n")[0],
+          );
           if (
-            catalog.byId.has(context.championId) &&
-            ["build", "augments"].includes(context.topic)
-          ) {
+            context &&
+            typeof context === "object" &&
+            "championId" in context &&
+            typeof context.championId === "number" &&
+            catalog.byId.has(context.championId)
+          )
             championId = context.championId;
-            topic = context.topic;
-          }
         } catch {}
       }
       continue;
     }
-    const text = positiveModes(message.content);
-    const mode = modeSignals(text);
-    const stripped = text.replace(NORMAL_ARAM, " ").replace(MODE_WORDS, " ");
-    const parsed = parseMessage(stripped, catalog);
-    const build = parsed.build || BUILD_PHRASES.test(stripped);
-    const explicitTopic = build ? "build" : parsed.augments ? "augments" : null;
-    const named =
-      parsed.championIds.length === 1 && !parsed.ambiguous ? parsed.championIds[0] : null;
-    const unknownName =
-      named === null &&
-      (SWITCH.test(stripped) || hasUnknownWord(matchChampionMentions(stripped, catalog).remaining));
-    if (
-      mode.ranked ||
-      mode.normalAram ||
-      parsed.position ||
-      parsed.counter ||
-      parsed.blind ||
-      (parsed.otherTopic && !explicitTopic) ||
-      UNSUPPORTED.test(stripped.replace(/强化符文/g, "")) ||
-      parsed.ambiguous ||
-      parsed.championIds.length > 1 ||
-      (build && parsed.augments) ||
-      unknownName
-    ) {
+    const stripped = positiveModes(message.content)
+      .replace(NORMAL_ARAM, " ")
+      .replace(MODE_WORDS, " ");
+    const mentions = matchChampionMentions(stripped, catalog);
+    const named = mentions.championIds;
+    if (named.length + (mentions.ambiguous ? 1 : 0) > 1) {
       championId = null;
-      topic = null;
-      valid = false;
-      continue;
+      latest = { kind: "multiple", ids: [...named, ...mentions.candidates] };
+    } else if (mentions.ambiguous) {
+      championId = null;
+      latest = { kind: "ambiguous", ids: mentions.candidates };
+    } else if (named.length === 1) {
+      championId = named[0];
+      latest = { kind: "champion", championId, matchupNote: matchupNote(stripped, catalog) };
+    } else if (SWITCH.test(stripped) || hasUnknownWord(mentions.remaining)) {
+      championId = null;
+      latest = { kind: "unknown" };
+    } else if (championId === null) {
+      latest = { kind: "no_champion" };
+    } else {
+      latest = { kind: "champion", championId, matchupNote: matchupNote(stripped, catalog) };
     }
-    if (named !== null) championId = named;
-    const followup = named !== null || FOLLOWUP.test(text.trim());
-    topic = explicitTopic ?? (followup ? topic : null);
-    valid = championId !== null && topic !== null;
   }
-  return { championId, topic, valid };
+  return latest;
 }
