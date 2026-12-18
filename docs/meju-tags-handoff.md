@@ -70,6 +70,6 @@ Add every new UI string to `packages/meju-i18n/src/index.ts` in **both** locales
 ## Constraints
 
 - The Convex dev deployment is shared (see `docs/environments.md`). Run `pnpm dev:meju-convex` in one place only.
-- Do not deploy Convex to production, and do not push without asking.
+- Pushing to `main` deploys web and Convex to production (see `docs/deploy.md`). Work on a feature branch and do not push to `main` or deploy without asking.
 - Keep comments rare. Only explain non-obvious constraints.
 - Out of scope: editing or deleting tags, tag rename, case-insensitive tags, deduplicating tags, tag hierarchies.
