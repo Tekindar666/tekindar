@@ -5,7 +5,7 @@ import { matchingRecipes } from "@meju/i18n";
 import { useLocale } from "../LocaleProvider";
 import { useEffect, useState } from "react";
 import { searchRecipes } from "./search";
-import { usePaginatedQuery } from "convex/react";
+import { usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Button, ChronologicalList, ReadingPage } from "@meju/ui";
 import { RecipeAccess } from "./RecipeAccess";
@@ -15,11 +15,16 @@ function RecipeList() {
   const { locale, m } = useLocale();
   const [search, setSearch] = useState("");
   const searching = search.trim() !== "";
-  const { results, status, loadMore } = usePaginatedQuery(
-    api.recipes.listMine,
-    {},
-    { initialNumItems: 30 },
-  );
+  const tags = useQuery(api.tags.listMine);
+  const [selectedTag, setSelectedTag] = useState("");
+  const tag = selectedTag && tags?.includes(selectedTag) ? selectedTag : "";
+  const allRecipes = usePaginatedQuery(api.recipes.listMine, tag ? "skip" : {}, {
+    initialNumItems: 30,
+  });
+  const taggedRecipes = usePaginatedQuery(api.recipes.listByTag, tag ? { tag } : "skip", {
+    initialNumItems: 30,
+  });
+  const { results, status, loadMore } = tag ? taggedRecipes : allRecipes;
 
   useEffect(() => {
     if (searching && status === "CanLoadMore") loadMore(30);
@@ -57,6 +62,26 @@ function RecipeList() {
           className="ml-0 pl-0 min-h-11 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-xl text-[#dce1dc]"
         />
       </div>
+      {tags && tags.length > 0 && (
+        <div className="mb-6">
+          <label htmlFor="recipe-tag" className="sr-only">
+            {m.filterByTag}
+          </label>
+          <select
+            id="recipe-tag"
+            value={tag}
+            onChange={(event) => setSelectedTag(event.target.value)}
+            className="min-h-11 max-w-full rounded-md border border-current bg-transparent px-2 font-[inherit] text-base text-[#dce1dc] [color-scheme:dark]"
+          >
+            <option value="">{m.allTags}</option>
+            {tags.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <output aria-live="polite">
         {loading
           ? searching
@@ -67,7 +92,8 @@ function RecipeList() {
             : null}
       </output>
       {searching && !loading && matches.length === 0 && <p>{m.noMatches}</p>}
-      {!searching && !loading && results.length === 0 && (
+      {!searching && !loading && results.length === 0 && tag && <p>{m.noTaggedRecipes}</p>}
+      {!searching && !loading && results.length === 0 && !tag && (
         <p>
           {m.noRecipes} <Link href="/recipe/create">{m.createFirst}</Link>
         </p>
