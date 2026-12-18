@@ -15,6 +15,7 @@ function RecipeContent({ id }: { id: string }) {
   const recipe = useQuery(api.recipes.getMine, {
     recipeId: id,
   });
+  const tags = useQuery(api.tags.listForRecipe, { recipeId: id });
 
   if (recipe === undefined) return <output>{m.loadingRecipe}</output>;
   if (recipe === null) {
@@ -38,6 +39,13 @@ function RecipeContent({ id }: { id: string }) {
       <header className={styles.header}>
         <h1>{recipe.name}</h1>
         <RecipeDate timestamp={createdAt} />
+        {tags && tags.length > 0 && (
+          <ul className={styles.tags} aria-label={m.tags}>
+            {tags.map((tag, index) => (
+              <li key={`${tag}-${index}`}>{tag}</li>
+            ))}
+          </ul>
+        )}
         <Link href={`/recipe/${id}/edit`}>{m.editRecipe}</Link>
       </header>
       <div className={styles.content}>

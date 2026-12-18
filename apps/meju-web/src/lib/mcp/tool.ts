@@ -90,7 +90,7 @@ export function registerRecipeTools(server: McpServer) {
     "create_recipe",
     {
       description:
-        "Create a recipe in the signed-in user's account. Ingredients are free-text lines including quantities. Nutrition is optional and must use the same basis as the recipe.",
+        "Create a recipe in the signed-in user's account. Ingredients are free-text lines including quantities. Nutrition is optional and must use the same basis as the recipe. Tags are optional, case-sensitive labels used to filter recipes; they can only be set when creating a recipe.",
       inputSchema: z
         .object({
           name,
@@ -99,6 +99,7 @@ export function registerRecipeTools(server: McpServer) {
           proteinGrams: nutrition.optional(),
           fatGrams: nutrition.optional(),
           caloriesKcal: nutrition.optional(),
+          tags: z.array(z.string()).optional(),
         })
         .strict(),
       annotations: {
