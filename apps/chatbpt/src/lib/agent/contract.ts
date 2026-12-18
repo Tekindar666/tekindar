@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mayhemResponseSchema, modeClarificationSchema } from "../mayhem/contract";
 import { counterResponseSchema } from "../counters/contract";
 import { playerSchema } from "../analysis/contract";
 import { blindPickResponseSchema } from "../blind-picks/contract";
@@ -29,6 +30,7 @@ export const agentRequestSchema = z.strictObject({
     .refine((messages) => messages.at(-1)?.role === "user", {
       message: "The last message must come from the user.",
     }),
+  mode: z.enum(["ranked", "mayhem"]).optional(),
   player: playerSchema.optional(),
   model: modelSchema.optional(),
   locale: localeSchema.optional(),
@@ -41,6 +43,12 @@ export const agentResponseSchema = z.discriminatedUnion("type", [
   counterResponseSchema,
   blindPickResponseSchema,
   buildResponseSchema,
+  mayhemResponseSchema,
+  modeClarificationSchema,
 ]);
 
 export type AgentResponse = z.infer<typeof agentResponseSchema>;
+
+export const canSummarize = (response: AgentResponse) =>
+  response.status === "ok" &&
+  (response.type === "counter_recommendations" || response.type === "blind_pick_recommendations");

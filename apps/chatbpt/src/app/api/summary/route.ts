@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { agentResponseSchema } from "@/lib/agent/contract";
+import { agentResponseSchema, canSummarize } from "@/lib/agent/contract";
 import { localeSchema } from "@/lib/i18n/locales";
 import { runQuickJson } from "@/lib/llm/openai";
 import { DEFAULT_MODEL, modelSchema } from "@/lib/models";
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
   const parsed = summaryRequestSchema.safeParse(body);
-  if (!parsed.success || parsed.data.response.status !== "ok") {
+  if (!parsed.success || !canSummarize(parsed.data.response)) {
     return Response.json({ error: "Expected an ok recommendation response." }, { status: 400 });
   }
 

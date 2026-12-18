@@ -1,4 +1,10 @@
-import type { AgentRequest } from "../agent/contract";
+import type { AgentRequest, AgentResponse } from "../agent/contract";
+import {
+  mayhemPageGuidance,
+  routePageMode,
+  type GetAugments,
+  type GetMayhemBuild,
+} from "../mayhem/recommend";
 import { agentResponseSchema } from "../agent/contract";
 import type { Player } from "../analysis/contract";
 import type { BlindPickResponse } from "../blind-picks/contract";
@@ -7,7 +13,12 @@ import { findByName, type Catalog, type Champion } from "../champions/catalog";
 import type { CounterResponse } from "../counters/contract";
 import { iconResolver, type IconSet } from "../ddragon/icons";
 import type { Locale } from "../i18n/locales";
-import { findPlayerInMessages, resolveIntent, type Intent } from "../intent/parse";
+import {
+  findPlayerInMessages,
+  resolveIntent,
+  routeAugmentConversation,
+  type Intent,
+} from "../intent/parse";
 import type { BuildData, LaneEntry, Matchup, Matchups, PoolEntry, Position } from "../opgg/api";
 import { mainPosition, selectBuild } from "./build";
 import {
@@ -26,6 +37,8 @@ import {
 import { pickText } from "./text";
 
 export type RecommendDeps = {
+  getMayhemBuild: GetMayhemBuild;
+  getAugments: GetAugments;
   getRankedPool: (player: Player, signal?: AbortSignal) => Promise<PoolEntry[]>;
   getMatchups: (championKey: string, position: Position, signal?: AbortSignal) => Promise<Matchups>;
   getLaneMatchups: (
@@ -47,7 +60,7 @@ export type RecommendDeps = {
   parseIntent: (request: AgentRequest, signal?: AbortSignal) => Promise<Intent>;
 };
 
-export type AgentResult = CounterResponse | BlindPickResponse | BuildResponse;
+export type AgentResult = AgentResponse;
 export type Timings = { intent: number; data: number; llm: boolean };
 
 type Settled<T> = { ok: true; value: T } | { ok: false };
@@ -67,18 +80,38 @@ export async function recommend(
   signal?: AbortSignal,
 ): Promise<{ response: AgentResult; timings: Timings }> {
   const started = Date.now();
+  const scoped = await routePageMode(request, catalog, deps, signal);
+  if (scoped)
+    return {
+      response: agentResponseSchema.parse(scoped),
+      timings: { intent: 0, data: Date.now() - started, llm: false },
+    };
   const locale: Locale = request.locale ?? "zh-CN";
   const player = request.player ?? findPlayerInMessages(request.messages);
-  const pool = player ? settle(deps.getRankedPool(player, signal)) : null;
-
   const resolved = resolveIntent(request.messages, catalog);
+  const pool =
+    resolved.intent.mode !== "augments" && player
+      ? settle(deps.getRankedPool(player, signal))
+      : null;
   const needsLlm = resolved.needsLlm;
   let intent = resolved.intent;
   if (needsLlm) {
-    const parsed = await settle(deps.parseIntent(request, signal));
+    const parsed = await settle(
+      deps.parseIntent(
+        { ...request, messages: routeAugmentConversation(request.messages, catalog).otherMessages },
+        signal,
+      ),
+    );
     intent = parsed.ok
       ? parsed.value
       : { mode: "other", championId: null, opponentId: null, position: null };
+  }
+  if (intent.mode === "augments") {
+    const guidance = mayhemPageGuidance(locale);
+    return {
+      response: agentResponseSchema.parse(guidance),
+      timings: { intent: Date.now() - started, data: 0, llm: needsLlm },
+    };
   }
   const intentDone = Date.now();
 

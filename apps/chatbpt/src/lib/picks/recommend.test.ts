@@ -83,6 +83,12 @@ function deps(overrides: Partial<RecommendDeps> = {}): RecommendDeps {
     ],
   };
   return {
+    getAugments: vi.fn(async () => {
+      throw new Error("No augment fixture.");
+    }),
+    getMayhemBuild: vi.fn(async () => {
+      throw new Error("No Mayhem build fixture.");
+    }),
     getRankedPool: vi.fn(async () => [
       { id: AATROX, games: 5, wins: 3 },
       { id: JAYCE, games: 6, wins: 1 },
@@ -121,6 +127,7 @@ function deps(overrides: Partial<RecommendDeps> = {}): RecommendDeps {
       version: "16.23.1",
       items: new Set([6692]),
       spells: new Map(),
+      spellNames: new Map(),
       runes: new Map(),
       champions: new Map([
         [AATROX, "Aatrox.png"],

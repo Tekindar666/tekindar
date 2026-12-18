@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then cd ../../packages/meju-backend && pnpm exec convex deploy --cmd 'cd ../../apps/meju-web && pnpm run build' --cmd-url-env-var-name NEXT_PUBLIC_CONVEX_URL; else pnpm run build; fi"
+}
