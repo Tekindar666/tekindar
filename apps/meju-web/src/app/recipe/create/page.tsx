@@ -16,8 +16,9 @@ export default function CreateRecipePage() {
     <RecipeAccess>
       <RecipeForm
         submitLabel={m.saveRecipe}
-        onSave={async (values) => {
-          const recipeId = await createRecipe(values);
+        showTags
+        onSave={async (values, tags) => {
+          const recipeId = await createRecipe({ ...values, tags });
           router.push(`/recipe/${recipeId}`);
         }}
       />

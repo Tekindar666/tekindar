@@ -8,19 +8,26 @@ import { NumberField } from "@meju/ui";
 import styles from "./create/page.module.css";
 import { navigateFields } from "./create/keyboard";
 
-type Ingredient = {
+type Entry = {
   id: string;
   text: string;
 };
 
 type Props = {
   initialRecipe?: RecipeValues;
-  onSave: (values: RecipeValues) => Promise<void>;
+  onSave: (values: RecipeValues, tags: string[]) => Promise<void>;
   submitLabel: string;
   cancelHref?: string;
+  showTags?: boolean;
 };
 
-export function RecipeForm({ initialRecipe, onSave, submitLabel, cancelHref }: Props) {
+export function RecipeForm({
+  initialRecipe,
+  onSave,
+  submitLabel,
+  cancelHref,
+  showTags = false,
+}: Props) {
   const { m } = useLocale();
   const nutritionFields = [
     { key: "caloriesKcal", label: m.calories, unit: m.kcal },
@@ -29,10 +36,12 @@ export function RecipeForm({ initialRecipe, onSave, submitLabel, cancelHref }: P
   ] as const;
   const [name, setName] = useState(initialRecipe?.name ?? "");
   const [instructions, setInstructions] = useState(initialRecipe?.instructions ?? "");
-  const [currIngredients, setCurrIngredients] = useState<Ingredient[]>(
+  const [currIngredients, setCurrIngredients] = useState<Entry[]>(
     () => initialRecipe?.ingredients.map((text, index) => ({ id: String(index), text })) ?? [],
   );
   const [draftIngredient, setDraftIngredient] = useState("");
+  const [tags, setTags] = useState<Entry[]>([]);
+  const [draftTag, setDraftTag] = useState("");
   const [nutrition, setNutrition] = useState({
     caloriesKcal: initialRecipe?.caloriesKcal?.toString() ?? "",
     proteinGrams: initialRecipe?.proteinGrams?.toString() ?? "",
@@ -56,8 +65,13 @@ export function RecipeForm({ initialRecipe, onSave, submitLabel, cancelHref }: P
         },
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
       );
+      const tagValues = showTags
+        ? [...tags.map(({ text }) => text), draftTag]
+            .map((tag) => tag.trim())
+            .filter((tag) => tag.length > 0)
+        : [];
       setSaving(true);
-      await onSave(values);
+      await onSave(values, tagValues);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : m.saveError);
       setSaving(false);
@@ -171,6 +185,59 @@ export function RecipeForm({ initialRecipe, onSave, submitLabel, cancelHref }: P
                 </div>
               </fieldset>
             </div>
+
+            {showTags && (
+              <fieldset className="m-0 grid min-w-0 gap-0 border-0 p-0">
+                <legend className="sr-only">{m.tags}</legend>
+                {tags.map(({ id, text }) => (
+                  <div key={id} className="grid gap-2">
+                    <label htmlFor={`tag-${id}`} className="sr-only">
+                      {m.tagName}
+                    </label>
+                    <input
+                      disabled={saving}
+                      id={`tag-${id}`}
+                      onKeyDown={navigateFields}
+                      name="tag"
+                      placeholder={m.tagName}
+                      className="ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base text-inherit"
+                      value={text}
+                      onChange={(event) => {
+                        const updatedText = event.target.value;
+                        setTags((previous) =>
+                          previous.map((tag) =>
+                            tag.id === id ? { ...tag, text: updatedText } : tag,
+                          ),
+                        );
+                      }}
+                    />
+                  </div>
+                ))}
+                <div className="grid gap-2">
+                  <label htmlFor="tag-draft" className="sr-only">
+                    {m.tagName}
+                  </label>
+                  <input
+                    disabled={saving}
+                    id="tag-draft"
+                    name="tag"
+                    placeholder={m.tagPlaceholder}
+                    className="ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base text-inherit"
+                    value={draftTag}
+                    onChange={(event) => setDraftTag(event.target.value)}
+                    onKeyDown={(event) => {
+                      navigateFields(event);
+                      if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+                      event.preventDefault();
+                      const text = draftTag.trim();
+                      if (!text) return;
+                      setTags((previous) => [...previous, { id: crypto.randomUUID(), text }]);
+                      setDraftTag("");
+                    }}
+                  />
+                </div>
+              </fieldset>
+            )}
           </div>
 
           <aside className={styles.nutrition} aria-label={m.nutrition} data-field-group>
