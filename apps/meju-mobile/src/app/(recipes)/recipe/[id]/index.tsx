@@ -3,7 +3,7 @@ import { router, Stack } from "expo-router";
 import { View } from "react-native";
 import { RecipeHeader } from "../../../../components/recipe-header";
 import { AppScreen, AppText } from "../../../../components/app-ui";
-import { SavedRecipe } from "../../../../components/saved-recipe";
+import { RecipeTags, SavedRecipe } from "../../../../components/saved-recipe";
 import { nutritionFields, useRecipeLocale } from "../../../../recipe-context";
 export { RecipeError as ErrorBoundary } from "../../../../components/saved-recipe";
 
@@ -34,6 +34,7 @@ export default function RecipeDetail() {
             </AppText>
             <AppText variant="muted">{formatRecipeDate(locale, createdAt)}</AppText>
           </View>
+          <RecipeTags recipeId={recipe._id} />
           {recipe.ingredients.length > 0 && (
             <View accessibilityLabel={m.ingredients}>
               {recipe.ingredients.map((text, i) => (

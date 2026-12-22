@@ -23,6 +23,9 @@ function CreateRecipeForm() {
   const [ingredients, setIngredients] = useState<{ id: number; text: string }[]>([]);
   const [currIngredient, setCurrIngredient] = useState<string>("");
   const nextIngredientId = useRef(0);
+  const [tags, setTags] = useState<{ id: number; text: string }[]>([]);
+  const [draftTag, setDraftTag] = useState("");
+  const nextTagId = useRef(0);
   const [proteinGrams, setProteinGrams] = useState<string>("");
   const [caloriesKcal, setCaloriesKcal] = useState<string>("");
   const [fatGrams, setFatGrams] = useState<string>("");
@@ -50,6 +53,15 @@ function CreateRecipeForm() {
     );
   }
 
+  function addTag() {
+    const text = draftTag.trim();
+    if (!text || saveInProgress.current) return;
+
+    const entry = { id: nextTagId.current++, text };
+    setTags((previous) => [...previous, entry]);
+    setDraftTag("");
+  }
+
   async function saveRecipe() {
     if (saveInProgress.current) return;
     saveInProgress.current = true;
@@ -65,7 +77,12 @@ function CreateRecipeForm() {
         },
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
       );
-      await createRecipe(values);
+      await createRecipe({
+        ...values,
+        tags: [...tags.map(({ text }) => text), draftTag]
+          .map((tag) => tag.trim())
+          .filter((tag) => tag.length > 0),
+      });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : m.saveError);
     } finally {
@@ -132,6 +149,43 @@ function CreateRecipeForm() {
           onSubmitEditing={addIngredient}
           style={[layoutStyles.input, styles.input, styles.ingredient]}
         />
+        <View style={layoutStyles.field}>
+          <AppText variant="label">{m.tags}</AppText>
+          {tags.map(({ id, text }) => (
+            <TextInput
+              {...inputProps}
+              key={id}
+              accessibilityLabel={m.tagName}
+              value={text}
+              onChangeText={(value) =>
+                setTags((previous) =>
+                  previous.map((tag) => (tag.id === id ? { ...tag, text: value } : tag)),
+                )
+              }
+              placeholder={m.tagName}
+              placeholderTextColor={tokens.color.muted}
+              selectionColor={tokens.color.muted}
+              keyboardAppearance="dark"
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
+          ))}
+          <TextInput
+            {...inputProps}
+            accessibilityLabel={m.tagName}
+            value={draftTag}
+            onChangeText={setDraftTag}
+            placeholder={m.tagPlaceholder}
+            placeholderTextColor={tokens.color.muted}
+            selectionColor={tokens.color.muted}
+            keyboardAppearance="dark"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={addTag}
+          />
+        </View>
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: showNutrition, disabled: saving }}
