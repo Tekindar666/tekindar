@@ -106,18 +106,15 @@
   margin-top: 48px;
 }
 
-@media (min-width: 900px) {
-  main.page {
-    max-width: 896px;
-  }
-
-  .layout {
-    grid-template-columns: minmax(0, 560px);
-  }
-
+@media (min-width: 720px) {
   .withSidebar {
-    grid-template-columns: 240px minmax(0, 560px);
-    gap: 32px;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  /* Name and amount share the narrow column so a long name can't squeeze the amount to 0 width. */
+  .withSidebar .ingredients {
+    grid-template-columns: 1em auto auto;
   }
 
   .sidebar {
