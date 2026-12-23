@@ -27,6 +27,7 @@ const nutritionInputClass =
 
 type Props = {
   initialRecipe?: RecipeValues;
+  initialTags?: string[];
   onSave: (values: RecipeValues, tags: string[]) => Promise<void>;
   submitLabel: string;
   cancelHref?: string;
@@ -35,6 +36,7 @@ type Props = {
 
 export function RecipeForm({
   initialRecipe,
+  initialTags,
   onSave,
   submitLabel,
   cancelHref,
@@ -58,7 +60,9 @@ export function RecipeForm({
   );
   const [draftIngredient, setDraftIngredient] = useState(emptyIngredient);
   const draftNameRef = useRef<HTMLInputElement>(null);
-  const [tags, setTags] = useState<Entry[]>([]);
+  const [tags, setTags] = useState<Entry[]>(
+    () => initialTags?.map((text, index) => ({ id: String(index), text })) ?? [],
+  );
   const [draftTag, setDraftTag] = useState("");
   const [nutrition, setNutrition] = useState({
     caloriesKcal: initialRecipe?.caloriesKcal?.toString() ?? "",

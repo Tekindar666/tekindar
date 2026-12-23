@@ -5,14 +5,15 @@ Finish the recipe tagging feature for meju. Backend stage one is done. The remai
 ## Feature
 
 - A user can add tags to a recipe when creating it.
+- A user can change a recipe's tags on the web edit page.
 - A user can filter their recipes by tag.
 
 ## Decisions already made (do not revisit)
 
 - **Join table, not an array on the recipe.** Convex indexes cannot look inside arrays, so tags live in `recipeTags` (`ownerId`, `recipeId`, `tag`), one row per recipe–tag pair.
 - **Anki-style tags.** A tag has no record of its own. It exists while at least one `recipeTags` row uses it. Matching is plain string equality.
-- **Tags are set only on create.** No tag editing, no tag deletion, no adding tags to an existing recipe. `recipes.update` and `recipes.edit` must not accept tags.
-- **`tags` is optional** on `recipes.create`, so existing clients keep working.
+- **Tags are set on create and replaced on update.** `recipes.update` takes an optional full tag list and replaces the recipe's tags with it. `recipes.edit` (MCP) does not accept tags yet.
+- **`tags` is optional** on `recipes.create` and `recipes.update`, so existing clients keep working. When `tags` is absent on update, tags are untouched.
 - **Normalization is trim + drop empty only.** Duplicates within one recipe are allowed for now. No lowercasing: `Dinner` and `dinner` are different tags.
 - **Deleting a recipe deletes its tag rows** inside `recipes.remove` (no triggers library).
 - **No try/catch around writes in mutations.** A mutation is a transaction, and a throw rolls everything back.
@@ -23,6 +24,7 @@ Finish the recipe tagging feature for meju. Backend stage one is done. The remai
 
 - `schema.ts`: `recipeTags` with indexes `by_owner_tag` (`ownerId`, `tag`) and `by_recipe` (`recipeId`).
 - `recipes.create`: args are `...recipeFields` plus `tags?: string[]`. It inserts the recipe, then one `recipeTags` row per trimmed, non-empty tag.
+- `recipes.update`: args are `recipeId`, `...recipeFields`, plus `tags?: string[]`. When `tags` is present, it deletes the recipe's `recipeTags` rows and inserts one row per trimmed, non-empty tag, in the same mutation.
 - `recipes.listByTag({ tag, paginationOpts })`: trims `tag`, paginates `recipeTags` through `by_owner_tag` for the current user, and hydrates the rows into recipe docs.
 - `recipes.remove`: deletes the recipe's `recipeTags` rows, then the recipe.
 - `tags.listTagsByOwner`: returns raw `recipeTags` rows, so it repeats a tag once per recipe. Not usable for a tag picker as-is.
@@ -41,7 +43,7 @@ Finish the recipe tagging feature for meju. Backend stage one is done. The remai
 Read `apps/meju-web/AGENTS.md` first. This Next.js version differs from your training data.
 
 - **Create form** (`src/app/recipe/RecipeForm.tsx`, `src/app/recipe/create/page.tsx`): add a tag input. Follow the existing ingredient list pattern (draft input, Enter to add, list of entries). Send `tags` to `recipes.create`.
-  - Pitfall: `RecipeForm` is shared with the edit page, and its values go to `recipes.update`, which rejects unknown fields. Do not add `tags` to `RecipeValues` in `packages/meju-recipes`. Keep tags in a separate prop or callback that only the create page uses. Hide the tag input on the edit page.
+  - Pitfall: `RecipeForm` is shared with the edit page, and its values go to `recipes.update`, which rejects unknown fields. Do not add `tags` to `RecipeValues` in `packages/meju-recipes`. Keep tags in a separate prop and callback argument. The edit page loads `tags.listForRecipe`, passes it as `initialTags`, shows the tag input, and sends the full tag list to `recipes.update`.
 - **Recipe page** (`src/app/recipe/[id]/page.tsx`): show the recipe's tags from `tags.listForRecipe`. Read-only.
 - **Recipe list** (`src/app/recipe/page.tsx`): add a tag filter using `tags.listMine`. With a tag selected, the list source becomes `usePaginatedQuery(api.recipes.listByTag, { tag })` instead of `listMine`. The existing client-side text search (`search.ts`) still runs on whichever results are loaded. With no tag selected, behavior is unchanged.
 - **MCP tool** (`src/lib/mcp/tool.ts`, `create_recipe`): add `tags: z.array(z.string()).optional()` to the strict input schema and mention tags in the description. Do not add tags to `edit_recipe`.
@@ -72,4 +74,4 @@ Add every new UI string to `packages/meju-i18n/src/index.ts` in **both** locales
 - The Convex dev deployment is shared (see `docs/environments.md`). Run `pnpm dev:meju-convex` in one place only.
 - Pushing to `main` deploys web and Convex to production (see `docs/deploy.md`). Work on a feature branch and do not push to `main` or deploy without asking.
 - Keep comments rare. Only explain non-obvious constraints.
-- Out of scope: editing or deleting tags, tag rename, case-insensitive tags, deduplicating tags, tag hierarchies.
+- Out of scope: tag editing on mobile and MCP, tag rename, case-insensitive tags, deduplicating tags, tag hierarchies.

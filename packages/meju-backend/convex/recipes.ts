@@ -3,7 +3,8 @@ import { paginationResultValidator, paginationOptsValidator } from "convex/serve
 import { v } from "convex/values";
 import schema from "./schema";
 import { cleanIngredients, ingredient } from "./ingredients";
-import { mutation, query } from "./_generated/server";
+import { mutation, query, type MutationCtx } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 
 const recipeDoc = schema.doc("recipes");
 
@@ -15,6 +16,27 @@ const recipeFields = {
   fatGrams: v.optional(v.number()),
   caloriesKcal: v.optional(v.number()),
 };
+
+async function insertTags(
+  ctx: MutationCtx,
+  recipeId: Id<"recipes">,
+  ownerId: Id<"users">,
+  tags: string[],
+) {
+  for (const rawTag of tags) {
+    const tag = rawTag.trim();
+    if (tag.length === 0) continue;
+    await ctx.db.insert("recipeTags", { recipeId, ownerId, tag });
+  }
+}
+
+async function deleteTags(ctx: MutationCtx, recipeId: Id<"recipes">) {
+  for await (const recipeTag of ctx.db
+    .query("recipeTags")
+    .withIndex("by_recipe", (q) => q.eq("recipeId", recipeId))) {
+    await ctx.db.delete(recipeTag._id);
+  }
+}
 
 export const listMine = query({
   args: { paginationOpts: paginationOptsValidator },
@@ -91,19 +113,7 @@ export const create = mutation({
       updatedAt: now,
     });
 
-    if (tags) {
-      for (const rawTag of tags) {
-        const tag = rawTag.trim();
-        if (tag.length === 0) {
-          continue;
-        }
-        await ctx.db.insert("recipeTags", {
-          recipeId,
-          ownerId,
-          tag,
-        });
-      }
-    }
+    if (tags) await insertTags(ctx, recipeId, ownerId, tags);
 
     return recipeId;
   },
@@ -113,6 +123,7 @@ export const update = mutation({
   args: {
     recipeId: v.id("recipes"),
     ...recipeFields,
+    tags: v.optional(v.array(v.string())),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
@@ -125,7 +136,7 @@ export const update = mutation({
       throw new Error("Recipe name cannot be empty");
     }
 
-    const { recipeId, ...fields } = args;
+    const { recipeId, tags, ...fields } = args;
     await ctx.db.patch("recipes", recipeId, {
       ...fields,
       ingredients: cleanIngredients(fields.ingredients),
@@ -134,6 +145,10 @@ export const update = mutation({
       fatGrams: fields.fatGrams,
       updatedAt: Date.now(),
     });
+    if (tags) {
+      await deleteTags(ctx, recipeId);
+      await insertTags(ctx, recipeId, ownerId, tags);
+    }
     return null;
   },
 });
@@ -193,11 +208,7 @@ export const remove = mutation({
       throw new Error("Recipe not found");
     }
 
-    for await (const recipeTag of ctx.db
-      .query("recipeTags")
-      .withIndex("by_recipe", (q) => q.eq("recipeId", args.recipeId))) {
-      await ctx.db.delete(recipeTag._id);
-    }
+    await deleteTags(ctx, args.recipeId);
     await ctx.db.delete(args.recipeId);
     return null;
   },
