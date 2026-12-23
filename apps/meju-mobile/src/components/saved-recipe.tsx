@@ -1,12 +1,15 @@
 import { api } from "@convex/_generated/api";
-import type { Doc, Id } from "@convex/_generated/dataModel";
+import type { Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { router, useLocalSearchParams, type ErrorBoundaryProps } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { AppButton, AppScreen, AppText } from "./app-ui";
 import { useRecipeLocale } from "../recipe-context";
 import { layoutStyles, tokens } from "../theme";
+
+export type Recipe = NonNullable<FunctionReturnType<typeof api.recipes.getMine>>;
 
 export function RecipeError({ retry }: ErrorBoundaryProps) {
   const { m } = useRecipeLocale();
@@ -44,7 +47,7 @@ export function RecipeTags({ recipeId }: { recipeId: Id<"recipes"> }) {
   );
 }
 
-export function SavedRecipe({ children }: { children: (recipe: Doc<"recipes">) => ReactNode }) {
+export function SavedRecipe({ children }: { children: (recipe: Recipe) => ReactNode }) {
   const { id } = useLocalSearchParams<{ id: Id<"recipes"> }>();
   const { m } = useRecipeLocale();
   const recipe = useQuery(api.recipes.getMine, { recipeId: id });

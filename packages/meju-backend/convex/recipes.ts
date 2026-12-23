@@ -2,14 +2,23 @@ import { getCurrentUser, getOrCreateUserId, requireUserId } from "./auth";
 import { paginationResultValidator, paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import schema from "./schema";
+import { cleanIngredients, ingredient, toIngredients } from "./ingredients";
+import type { Doc } from "./_generated/dataModel";
 import { mutation, query } from "./_generated/server";
 
-const recipeDoc = schema.doc("recipes");
+const recipeDoc = schema
+  .doc("recipes")
+  .omit("ingredients")
+  .extend({ ingredients: v.array(ingredient) });
+
+function toRecipe(recipe: Doc<"recipes">) {
+  return { ...recipe, ingredients: toIngredients(recipe.ingredients) };
+}
 
 const recipeFields = {
   name: v.string(),
   instructions: v.string(),
-  ingredients: v.array(v.string()),
+  ingredients: v.array(ingredient),
   proteinGrams: v.optional(v.number()),
   fatGrams: v.optional(v.number()),
   caloriesKcal: v.optional(v.number()),
@@ -23,11 +32,12 @@ export const listMine = query({
     const user = await getCurrentUser(ctx);
     if (!user) return { page: [], isDone: true, continueCursor: "" };
 
-    return await ctx.db
+    const result = await ctx.db
       .query("recipes")
       .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
       .order("desc")
       .paginate(args.paginationOpts);
+    return { ...result, page: result.page.map(toRecipe) };
   },
 });
 
@@ -50,7 +60,7 @@ export const listByTag = query({
 
     return {
       ...result,
-      page: docs.filter((doc) => doc !== null),
+      page: docs.filter((doc) => doc !== null).map(toRecipe),
     };
   },
 });
@@ -68,7 +78,7 @@ export const getMine = query({
     const recipe = await ctx.db.get(recipeId);
     if (!recipe || recipe.ownerId !== user._id) return null;
 
-    return recipe;
+    return toRecipe(recipe);
   },
 });
 
@@ -84,6 +94,7 @@ export const create = mutation({
     const now = Date.now();
     const recipeId = await ctx.db.insert("recipes", {
       ...recipe,
+      ingredients: cleanIngredients(recipe.ingredients),
       ownerId,
       updatedAt: now,
     });
@@ -125,6 +136,7 @@ export const update = mutation({
     const { recipeId, ...fields } = args;
     await ctx.db.patch("recipes", recipeId, {
       ...fields,
+      ingredients: cleanIngredients(fields.ingredients),
       caloriesKcal: fields.caloriesKcal,
       proteinGrams: fields.proteinGrams,
       fatGrams: fields.fatGrams,
@@ -139,7 +151,7 @@ export const edit = mutation({
     recipeId: v.string(),
     name: v.optional(v.string()),
     instructions: v.optional(v.string()),
-    ingredients: v.optional(v.array(v.string())),
+    ingredients: v.optional(v.array(ingredient)),
     proteinGrams: v.optional(v.union(v.number(), v.null())),
     fatGrams: v.optional(v.union(v.number(), v.null())),
     caloriesKcal: v.optional(v.union(v.number(), v.null())),
@@ -163,7 +175,9 @@ export const edit = mutation({
     await ctx.db.patch("recipes", recipeId, {
       ...(changes.name !== undefined ? { name: changes.name } : {}),
       ...(changes.instructions !== undefined ? { instructions: changes.instructions } : {}),
-      ...(changes.ingredients !== undefined ? { ingredients: changes.ingredients } : {}),
+      ...(changes.ingredients !== undefined
+        ? { ingredients: cleanIngredients(changes.ingredients) }
+        : {}),
       ...(changes.proteinGrams !== undefined
         ? { proteinGrams: changes.proteinGrams ?? undefined }
         : {}),

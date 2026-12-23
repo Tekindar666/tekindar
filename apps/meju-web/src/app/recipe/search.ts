@@ -1,4 +1,4 @@
-type SearchableRecipe = { name: string; ingredients: string[] };
+type SearchableRecipe = { name: string; ingredients: { name: string }[] };
 
 function normalize(value: string) {
   return value.normalize("NFKC").toLocaleLowerCase().trim();
@@ -42,7 +42,7 @@ export function searchRecipes<T extends SearchableRecipe>(recipes: T[], query: s
         const allMatch = tokens.every(
           (token) =>
             matches(recipe.name, token) ||
-            recipe.ingredients.some((ingredient) => matches(ingredient, token)),
+            recipe.ingredients.some((ingredient) => matches(ingredient.name, token)),
         );
         const score = normalize(recipe.name) === normalized ? tokens.length + 1 : nameMatches;
         return { recipe, score, allMatch };

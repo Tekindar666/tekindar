@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useLocale } from "../LocaleProvider";
 import { recipeValues, type RecipeValues } from "@meju/recipes";
-import type { SubmitEvent } from "react";
-import { useState } from "react";
+import type { KeyboardEvent, SubmitEvent } from "react";
+import { useRef, useState } from "react";
 import { NumberField } from "@meju/ui";
 import styles from "./create/page.module.css";
 import { navigateFields } from "./create/keyboard";
@@ -12,6 +12,17 @@ type Entry = {
   id: string;
   text: string;
 };
+
+type IngredientEntry = {
+  id: string;
+  name: string;
+  amount: string;
+};
+
+const emptyIngredient = { name: "", amount: "" };
+const ingredientRowClass = "m-0 grid min-w-0 grid-cols-2 gap-4 border-0 p-0";
+const ingredientInputClass =
+  "ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base italic text-inherit";
 
 type Props = {
   initialRecipe?: RecipeValues;
@@ -36,10 +47,16 @@ export function RecipeForm({
   ] as const;
   const [name, setName] = useState(initialRecipe?.name ?? "");
   const [instructions, setInstructions] = useState(initialRecipe?.instructions ?? "");
-  const [currIngredients, setCurrIngredients] = useState<Entry[]>(
-    () => initialRecipe?.ingredients.map((text, index) => ({ id: String(index), text })) ?? [],
+  const [currIngredients, setCurrIngredients] = useState<IngredientEntry[]>(
+    () =>
+      initialRecipe?.ingredients.map((ingredient, index) => ({
+        id: String(index),
+        name: ingredient.name,
+        amount: ingredient.amount ?? "",
+      })) ?? [],
   );
-  const [draftIngredient, setDraftIngredient] = useState("");
+  const [draftIngredient, setDraftIngredient] = useState(emptyIngredient);
+  const draftNameRef = useRef<HTMLInputElement>(null);
   const [tags, setTags] = useState<Entry[]>([]);
   const [draftTag, setDraftTag] = useState("");
   const [nutrition, setNutrition] = useState({
@@ -51,6 +68,29 @@ export function RecipeForm({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
+  function updateIngredient(id: string, change: Partial<typeof emptyIngredient>) {
+    setCurrIngredients((previous) =>
+      previous.map((ingredient) =>
+        ingredient.id === id ? { ...ingredient, ...change } : ingredient,
+      ),
+    );
+  }
+
+  function addDraftIngredient(event: KeyboardEvent<HTMLInputElement>) {
+    navigateFields(event);
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    const ingredient = {
+      id: crypto.randomUUID(),
+      name: draftIngredient.name.trim(),
+      amount: draftIngredient.amount.trim(),
+    };
+    if (!ingredient.name) return;
+    setCurrIngredients((previous) => [...previous, ingredient]);
+    setDraftIngredient(emptyIngredient);
+    draftNameRef.current?.focus();
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
@@ -60,7 +100,7 @@ export function RecipeForm({
         {
           name,
           instructions,
-          ingredients: [...currIngredients.map(({ text }) => text), draftIngredient],
+          ingredients: [...currIngredients, draftIngredient],
           nutrition,
         },
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
@@ -119,70 +159,69 @@ export function RecipeForm({
             </div>
 
             <div className="grid gap-0">
-              {currIngredients.map(({ id, text }) => {
-                return (
-                  <fieldset key={id} className="m-0 min-w-0 rounded-[10px] border-0 p-0">
-                    <div className="grid gap-0">
-                      <div className="grid gap-2">
-                        <label htmlFor={`ingredient-${id}`} className="sr-only">
-                          {m.ingredientName}
-                        </label>
-                        <input
-                          disabled={saving}
-                          id={`ingredient-${id}`}
-                          onKeyDown={navigateFields}
-                          name="ingredientName"
-                          placeholder={m.ingredientName}
-                          className="ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base italic text-inherit"
-                          value={text}
-                          onChange={(e) => {
-                            const updatedText = e.target.value;
+              {currIngredients.map(({ id, ...ingredient }) => (
+                <fieldset key={id} className={ingredientRowClass}>
+                  <label htmlFor={`ingredient-${id}`} className="sr-only">
+                    {m.ingredientName}
+                  </label>
+                  <input
+                    disabled={saving}
+                    id={`ingredient-${id}`}
+                    onKeyDown={navigateFields}
+                    name="ingredientName"
+                    placeholder={m.ingredientName}
+                    className={ingredientInputClass}
+                    value={ingredient.name}
+                    onChange={(event) => updateIngredient(id, { name: event.target.value })}
+                  />
+                  <label htmlFor={`ingredient-${id}-amount`} className="sr-only">
+                    {m.ingredientAmount}
+                  </label>
+                  <input
+                    disabled={saving}
+                    id={`ingredient-${id}-amount`}
+                    onKeyDown={navigateFields}
+                    name="ingredientAmount"
+                    placeholder={m.ingredientAmount}
+                    className={ingredientInputClass}
+                    value={ingredient.amount}
+                    onChange={(event) => updateIngredient(id, { amount: event.target.value })}
+                  />
+                </fieldset>
+              ))}
 
-                            setCurrIngredients((previous) =>
-                              previous.map((ingredient) =>
-                                ingredient.id === id
-                                  ? { ...ingredient, text: updatedText }
-                                  : ingredient,
-                              ),
-                            );
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </fieldset>
-                );
-              })}
-
-              <fieldset className="m-0 min-w-0 rounded-[10px] border-0 p-0">
-                <div className="grid gap-0">
-                  <div className="grid gap-2">
-                    <label htmlFor="ingredient-draft" className="sr-only">
-                      {m.ingredientName}
-                    </label>
-                    <input
-                      disabled={saving}
-                      id="ingredient-draft"
-                      name="ingredientName"
-                      placeholder={m.ingredientPlaceholder}
-                      className="ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base italic text-inherit"
-                      value={draftIngredient}
-                      onChange={(event) => setDraftIngredient(event.target.value)}
-                      onKeyDown={(event) => {
-                        navigateFields(event);
-                        if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                        event.preventDefault();
-                        const text = draftIngredient.trim();
-                        if (!text) return;
-                        const ingredient = {
-                          id: crypto.randomUUID(),
-                          text,
-                        };
-                        setCurrIngredients((previous) => [...previous, ingredient]);
-                        setDraftIngredient("");
-                      }}
-                    />
-                  </div>
-                </div>
+              <fieldset className={ingredientRowClass}>
+                <label htmlFor="ingredient-draft" className="sr-only">
+                  {m.ingredientName}
+                </label>
+                <input
+                  ref={draftNameRef}
+                  disabled={saving}
+                  id="ingredient-draft"
+                  name="ingredientName"
+                  placeholder={m.ingredientPlaceholder}
+                  className={ingredientInputClass}
+                  value={draftIngredient.name}
+                  onChange={(event) =>
+                    setDraftIngredient((previous) => ({ ...previous, name: event.target.value }))
+                  }
+                  onKeyDown={addDraftIngredient}
+                />
+                <label htmlFor="ingredient-draft-amount" className="sr-only">
+                  {m.ingredientAmount}
+                </label>
+                <input
+                  disabled={saving}
+                  id="ingredient-draft-amount"
+                  name="ingredientAmount"
+                  placeholder={m.ingredientAmountPlaceholder}
+                  className={ingredientInputClass}
+                  value={draftIngredient.amount}
+                  onChange={(event) =>
+                    setDraftIngredient((previous) => ({ ...previous, amount: event.target.value }))
+                  }
+                  onKeyDown={addDraftIngredient}
+                />
               </fieldset>
             </div>
 

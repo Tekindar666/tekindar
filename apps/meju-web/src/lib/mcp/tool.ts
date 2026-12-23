@@ -5,6 +5,14 @@ import { api } from "@convex/_generated/api";
 
 const nutrition = z.number().finite().nonnegative();
 const name = z.string().refine((value) => value.trim().length > 0, "Recipe name cannot be empty");
+const ingredients = z.array(
+  z
+    .object({
+      name: z.string().describe("What you have at home, e.g. eggs"),
+      amount: z.string().optional().describe("Quantity and preparation, e.g. 2 large, beaten"),
+    })
+    .strict(),
+);
 
 function clientFor(ctx: ServerContext) {
   const token = ctx.http?.authInfo?.token;
@@ -90,12 +98,12 @@ export function registerRecipeTools(server: McpServer) {
     "create_recipe",
     {
       description:
-        "Create a recipe in the signed-in user's account. Ingredients are free-text lines including quantities. Nutrition is optional and must use the same basis as the recipe. Tags are optional, case-sensitive labels used to filter recipes; they can only be set when creating a recipe.",
+        "Create a recipe in the signed-in user's account. Each ingredient is an object: name is the plain ingredient you would have at home (e.g. eggs), used for search; amount is optional free text for quantity and preparation (e.g. 2 large, beaten). Nutrition is optional and must use the same basis as the recipe. Tags are optional, case-sensitive labels used to filter recipes; they can only be set when creating a recipe.",
       inputSchema: z
         .object({
           name,
           instructions: z.string(),
-          ingredients: z.array(z.string()),
+          ingredients,
           proteinGrams: nutrition.optional(),
           fatGrams: nutrition.optional(),
           caloriesKcal: nutrition.optional(),
@@ -120,13 +128,13 @@ export function registerRecipeTools(server: McpServer) {
     "edit_recipe",
     {
       description:
-        "Edit a recipe owned by the signed-in user using its recipeId. Only supplied fields change. Ingredients replace the entire list; instructions replace the entire text. Set a nutrition field to null to clear it. Omitted fields are preserved.",
+        "Edit a recipe owned by the signed-in user using its recipeId. Only supplied fields change. Ingredients use the same { name, amount? } objects as create_recipe and replace the entire list; instructions replace the entire text. Set a nutrition field to null to clear it. Omitted fields are preserved.",
       inputSchema: z
         .object({
           recipeId: z.string().min(1),
           name: name.optional(),
           instructions: z.string().optional(),
-          ingredients: z.array(z.string()).optional(),
+          ingredients: ingredients.optional(),
           proteinGrams: nutrition.nullable().optional(),
           fatGrams: nutrition.nullable().optional(),
           caloriesKcal: nutrition.nullable().optional(),

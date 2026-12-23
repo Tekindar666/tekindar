@@ -1,12 +1,11 @@
 import { api } from "@convex/_generated/api";
-import type { Doc } from "@convex/_generated/dataModel";
 import { recipeValues } from "@meju/recipes";
 import { useMutation } from "convex/react";
 import { router } from "expo-router";
-import { useState } from "react";
-import { TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import { StyleSheet, TextInput, View, type TextInputInstance } from "react-native";
 import { AppButton, AppScreen, AppText } from "../../../../components/app-ui";
-import { SavedRecipe } from "../../../../components/saved-recipe";
+import { SavedRecipe, type Recipe } from "../../../../components/saved-recipe";
 import { nutritionFields, useRecipeLocale } from "../../../../recipe-context";
 import { layoutStyles, tokens } from "../../../../theme";
 export { RecipeError as ErrorBoundary } from "../../../../components/saved-recipe";
@@ -22,14 +21,17 @@ export default function EditPage() {
   );
 }
 
-function EditForm({ recipe }: { recipe: Doc<"recipes"> }) {
+function EditForm({ recipe }: { recipe: Recipe }) {
   const { m } = useRecipeLocale();
   const { _id: recipeId } = recipe;
   const update = useMutation(api.recipes.update);
   const [name, setName] = useState(recipe.name);
   const [instructions, setInstructions] = useState(recipe.instructions);
-  const [ingredients, setIngredients] = useState(recipe.ingredients);
-  const [draft, setDraft] = useState("");
+  const [ingredients, setIngredients] = useState(() =>
+    recipe.ingredients.map((ingredient) => ({ ...ingredient, amount: ingredient.amount ?? "" })),
+  );
+  const [draft, setDraft] = useState({ name: "", amount: "" });
+  const draftNameInput = useRef<TextInputInstance>(null);
   const [nutrition, setNutrition] = useState({
     caloriesKcal: recipe.caloriesKcal?.toString() ?? "",
     proteinGrams: recipe.proteinGrams?.toString() ?? "",
@@ -42,6 +44,20 @@ function EditForm({ recipe }: { recipe: Doc<"recipes"> }) {
     editable: !saving,
     placeholderTextColor: tokens.color.muted,
   };
+
+  function updateIngredient(index: number, change: { name?: string; amount?: string }) {
+    setIngredients((previous) =>
+      previous.map((ingredient, i) => (i === index ? { ...ingredient, ...change } : ingredient)),
+    );
+  }
+
+  function addDraft() {
+    const ingredient = { name: draft.name.trim(), amount: draft.amount.trim() };
+    if (!ingredient.name) return;
+    setIngredients((previous) => [...previous, ingredient]);
+    setDraft({ name: "", amount: "" });
+    draftNameInput.current?.focus();
+  }
 
   function showDetail() {
     router.dismissTo({ pathname: "/recipe/[id]", params: { id: recipeId } });
@@ -82,32 +98,51 @@ function EditForm({ recipe }: { recipe: Doc<"recipes"> }) {
         onChangeText={setInstructions}
       />
       <View style={layoutStyles.field}>
-        {ingredients.map((text, index) => (
+        {ingredients.map((ingredient, index) => (
+          <View key={index} style={styles.ingredientRow}>
+            <TextInput
+              {...field}
+              style={[layoutStyles.input, styles.ingredient]}
+              accessibilityLabel={m.ingredientName}
+              placeholder={m.ingredientName}
+              value={ingredient.name}
+              onChangeText={(next) => updateIngredient(index, { name: next })}
+            />
+            <TextInput
+              {...field}
+              style={[layoutStyles.input, styles.ingredient]}
+              accessibilityLabel={m.ingredientAmount}
+              placeholder={m.ingredientAmount}
+              value={ingredient.amount}
+              onChangeText={(next) => updateIngredient(index, { amount: next })}
+            />
+          </View>
+        ))}
+        <View style={styles.ingredientRow}>
           <TextInput
             {...field}
-            key={index}
+            ref={draftNameInput}
+            style={[layoutStyles.input, styles.ingredient]}
             accessibilityLabel={m.ingredientName}
-            placeholder={m.ingredientName}
-            value={text}
-            onChangeText={(next) =>
-              setIngredients((previous) => previous.map((v, i) => (i === index ? next : v)))
-            }
+            placeholder={m.ingredientPlaceholder}
+            value={draft.name}
+            onChangeText={(text) => setDraft((previous) => ({ ...previous, name: text }))}
+            submitBehavior="submit"
+            returnKeyType="next"
+            onSubmitEditing={addDraft}
           />
-        ))}
-        <TextInput
-          {...field}
-          accessibilityLabel={m.ingredientName}
-          placeholder={m.ingredientPlaceholder}
-          value={draft}
-          onChangeText={setDraft}
-          submitBehavior="submit"
-          returnKeyType="next"
-          onSubmitEditing={() => {
-            if (!draft.trim()) return;
-            setIngredients((previous) => [...previous, draft.trim()]);
-            setDraft("");
-          }}
-        />
+          <TextInput
+            {...field}
+            style={[layoutStyles.input, styles.ingredient]}
+            accessibilityLabel={m.ingredientAmount}
+            placeholder={m.ingredientAmountPlaceholder}
+            value={draft.amount}
+            onChangeText={(amount) => setDraft((previous) => ({ ...previous, amount }))}
+            submitBehavior="submit"
+            returnKeyType="next"
+            onSubmitEditing={addDraft}
+          />
+        </View>
       </View>
       {nutritionFields.map(([key, label, unit]) => (
         <View style={layoutStyles.field} key={key}>
@@ -135,3 +170,8 @@ function EditForm({ recipe }: { recipe: Doc<"recipes"> }) {
     </AppScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  ingredientRow: { flexDirection: "row", gap: tokens.spacing[3] },
+  ingredient: { flex: 1 },
+});
