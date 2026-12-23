@@ -22,7 +22,7 @@ export default defineSchema({
     ownerId: v.id("users"),
     name: v.string(),
     instructions: v.string(),
-    ingredients: v.array(v.union(v.string(), ingredient)),
+    ingredients: v.array(ingredient),
     proteinGrams: v.optional(v.number()),
     fatGrams: v.optional(v.number()),
     caloriesKcal: v.optional(v.number()),

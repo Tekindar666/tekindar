@@ -4,14 +4,6 @@ export const ingredient = v.object({ name: v.string(), amount: v.optional(v.stri
 
 export type Ingredient = Infer<typeof ingredient>;
 
-export function toIngredients(ingredients: (string | Ingredient)[]): Ingredient[] {
-  return ingredients.map((value) => (typeof value === "string" ? { name: value } : value));
-}
-
-export function hasLegacyIngredients(ingredients: (string | Ingredient)[]) {
-  return ingredients.some((value) => typeof value === "string");
-}
-
 export function cleanIngredients(ingredients: Ingredient[]): Ingredient[] {
   return ingredients.flatMap(({ name, amount }) => {
     const trimmedName = name.trim();

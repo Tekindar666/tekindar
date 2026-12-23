@@ -2,18 +2,10 @@ import { getCurrentUser, getOrCreateUserId, requireUserId } from "./auth";
 import { paginationResultValidator, paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
 import schema from "./schema";
-import { cleanIngredients, ingredient, toIngredients } from "./ingredients";
-import type { Doc } from "./_generated/dataModel";
+import { cleanIngredients, ingredient } from "./ingredients";
 import { mutation, query } from "./_generated/server";
 
-const recipeDoc = schema
-  .doc("recipes")
-  .omit("ingredients")
-  .extend({ ingredients: v.array(ingredient) });
-
-function toRecipe(recipe: Doc<"recipes">) {
-  return { ...recipe, ingredients: toIngredients(recipe.ingredients) };
-}
+const recipeDoc = schema.doc("recipes");
 
 const recipeFields = {
   name: v.string(),
@@ -37,7 +29,7 @@ export const listMine = query({
       .withIndex("by_owner", (q) => q.eq("ownerId", user._id))
       .order("desc")
       .paginate(args.paginationOpts);
-    return { ...result, page: result.page.map(toRecipe) };
+    return result;
   },
 });
 
@@ -60,7 +52,7 @@ export const listByTag = query({
 
     return {
       ...result,
-      page: docs.filter((doc) => doc !== null).map(toRecipe),
+      page: docs.filter((doc) => doc !== null),
     };
   },
 });
@@ -78,7 +70,7 @@ export const getMine = query({
     const recipe = await ctx.db.get(recipeId);
     if (!recipe || recipe.ownerId !== user._id) return null;
 
-    return toRecipe(recipe);
+    return recipe;
   },
 });
 
