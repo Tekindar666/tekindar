@@ -120,7 +120,7 @@ function RecipeContent({ id }: { id: string }) {
 export default function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
-    <ReadingPage className={styles.page}>
+    <ReadingPage>
       <RecipeAccess>
         <RecipeContent id={id} />
       </RecipeAccess>
