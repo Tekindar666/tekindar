@@ -83,14 +83,16 @@ function RecipeList() {
           />
         </div>
         <div className="flex items-center gap-6">
-          <label className="flex min-h-11 cursor-pointer items-center gap-3">
+          <label className="group relative flex min-h-11 cursor-pointer items-center">
             <input
               type="checkbox"
               checked={canMake}
               onChange={(event) => setCanMake(event.target.checked)}
-              className="size-5 shrink-0 cursor-pointer accent-[#dce1dc]"
+              className="peer sr-only"
             />
-            {m.canMake}
+            <span className="rounded-sm text-[#9aa89d] group-hover:underline peer-checked:text-[#dce1dc] peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#dce1dc]">
+              {m.canMake}
+            </span>
           </label>
           {tags && tags.length > 0 && (
             <div className={canMake ? "invisible" : undefined}>
