@@ -99,6 +99,8 @@ const en = {
   canMakeEmptyPantry: "Your pantry is empty.",
   addPantryItems: "Add what you have at home",
   noCanMake: "No recipes use anything in your pantry.",
+  inPantry: "in pantry",
+  notInPantry: "not in pantry",
   saveRecipe: "Save recipe",
   editRecipe: "Edit recipe",
   saveChanges: "Save changes",
@@ -203,6 +205,8 @@ const zh: Messages = {
   canMakeEmptyPantry: "食材库还是空的。",
   addPantryItems: "添加家里现有的食材",
   noCanMake: "没有食谱用到食材库里的食材。",
+  inPantry: "食材库里有",
+  notInPantry: "食材库里没有",
   saveRecipe: "保存食谱",
   editRecipe: "编辑食谱",
   saveChanges: "保存修改",
@@ -231,6 +235,14 @@ export function matchingRecipes(locale: Locale, count: number): string {
   return locale === "zh-CN"
     ? `找到 ${formatted} 份食谱`
     : `${formatted} matching ${count === 1 ? "recipe" : "recipes"}`;
+}
+
+export function ingredientsAtHome(locale: Locale, have: number, total: number): string {
+  const formatter = new Intl.NumberFormat(locale);
+  const format = (value: number) => formatter.format(value);
+  return locale === "zh-CN"
+    ? `家里有 ${format(have)}/${format(total)} 样`
+    : `${format(have)} of ${format(total)} at home`;
 }
 
 export function nonNegativeNumber(locale: Locale, label: string): string {

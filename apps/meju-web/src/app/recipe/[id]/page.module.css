@@ -23,25 +23,60 @@
   font-size: 0.875rem;
 }
 
-.content {
+.layout {
   display: grid;
   gap: 40px;
   margin-top: 40px;
 }
 
-.ingredients {
-  margin: 0;
-  padding-left: 24px;
-  font-style: italic;
-  list-style-type: disc;
+.main {
+  display: grid;
+  gap: 40px;
+  align-content: start;
+  min-width: 0;
 }
 
-.ingredients li + li {
-  margin-top: 8px;
+.sidebar .sidebarHeading {
+  margin: 0 0 16px;
+  color: var(--reading-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ingredients {
+  display: grid;
+  grid-template-columns: 1em auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredients li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+}
+
+.mark {
+  color: var(--reading-text);
+}
+
+.missing {
+  color: var(--reading-muted);
 }
 
 .amount {
   opacity: 0.72;
+}
+
+.pantrySummary {
+  margin: 16px 0 0;
+  color: var(--reading-muted);
+  font-size: 0.875rem;
 }
 
 .instructions {
@@ -69,4 +104,23 @@
 .backLink {
   display: inline-block;
   margin-top: 48px;
+}
+
+@media (min-width: 900px) {
+  main.page {
+    max-width: 960px;
+  }
+
+  .withSidebar {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 56px;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 24px;
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+  }
 }
