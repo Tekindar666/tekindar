@@ -12,6 +12,13 @@
 .button:active:not(:disabled) {
   opacity: 0.72;
 }
+.numberField {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: baseline;
+  column-gap: 8px;
+  min-width: 0;
+}
 .numberInput {
   outline: none;
   appearance: textfield;
