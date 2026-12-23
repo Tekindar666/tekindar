@@ -8,31 +8,36 @@ export function TagFilter({
   tags,
   value,
   onChange,
+  disabled = false,
 }: {
   tags: string[];
   value: string;
   onChange: (tag: string) => void;
+  disabled?: boolean;
 }) {
   const { m } = useRecipeLocale();
   const [open, setOpen] = useState(false);
+  const expanded = open && !disabled;
 
   return (
     <View style={layoutStyles.field}>
-      <AppText variant="label">{m.filterByTag}</AppText>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={m.filterByTag}
         accessibilityValue={{ text: value || m.allTags }}
-        accessibilityState={{ expanded: open }}
+        accessibilityState={{ expanded, disabled }}
+        disabled={disabled}
         onPress={() => setOpen((previous) => !previous)}
         style={({ pressed }) => [styles.trigger, pressed && styles.pressed]}
       >
-        <AppText style={styles.name}>{value || m.allTags}</AppText>
+        <AppText style={styles.triggerName} numberOfLines={1}>
+          {value || m.allTags}
+        </AppText>
         <AppText accessible={false} variant="muted">
-          {open ? "▴" : "▾"}
+          {expanded ? "▴" : "▾"}
         </AppText>
       </Pressable>
-      {open && (
+      {expanded && (
         <ScrollView style={styles.menu} keyboardShouldPersistTaps="handled" nestedScrollEnabled>
           <View accessibilityRole="radiogroup" accessibilityLabel={m.filterByTag}>
             {["", ...tags].map((tag) => (
@@ -64,14 +69,12 @@ export function TagFilter({
 
 const styles = StyleSheet.create({
   trigger: {
-    ...layoutStyles.input,
-    borderWidth: 1,
-    borderColor: tokens.color.border,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: tokens.spacing[4],
+    gap: tokens.spacing[2],
   },
+  triggerName: { flexShrink: 1 },
   menu: {
     maxHeight: 240,
     borderWidth: 1,
