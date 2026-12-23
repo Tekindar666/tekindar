@@ -66,6 +66,7 @@ function AppLayout() {
               headerTitle: "",
             }}
           />
+          <Tabs.Screen name="pantry" options={{ title: m.pantry }} />
           <Tabs.Screen name="settings" options={{ title: m.settings }} />
         </Tabs>
       </ConvexProviderWithClerk>

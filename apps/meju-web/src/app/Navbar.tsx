@@ -102,6 +102,7 @@ export function Navbar() {
   const items = [
     { href: "/recipe", label: m.recipes },
     { href: "/recipe/create", label: m.create },
+    { href: "/pantry", label: m.pantry },
     { href: "/about", label: m.about },
   ];
   const pathname = usePathname();
@@ -146,8 +147,8 @@ export function Navbar() {
       ? "/recipe/create"
       : pathname === "/recipe" || pathname.startsWith("/recipe/")
         ? "/recipe"
-        : pathname === "/about"
-          ? "/about"
+        : pathname === "/pantry" || pathname === "/about"
+          ? pathname
           : null;
 
   return (

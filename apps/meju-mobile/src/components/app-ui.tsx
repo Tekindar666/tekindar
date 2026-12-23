@@ -25,11 +25,13 @@ export function AppScreen({ children }: { children: ReactNode }) {
 
 export function AppButton({
   title,
+  accessibilityLabel,
   onPress,
   disabled = false,
   variant = "text",
 }: {
   title: string;
+  accessibilityLabel?: string;
   onPress: () => void;
   disabled?: boolean;
   variant?: "text" | "primary";
@@ -37,6 +39,7 @@ export function AppButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
