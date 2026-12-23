@@ -4,7 +4,6 @@ import { useLocale } from "../LocaleProvider";
 import { recipeValues, type RecipeValues } from "@meju/recipes";
 import type { KeyboardEvent, SubmitEvent } from "react";
 import { useRef, useState } from "react";
-import { NumberField } from "@meju/ui";
 import styles from "./create/page.module.css";
 import { navigateFields } from "./create/keyboard";
 
@@ -23,6 +22,8 @@ const emptyIngredient = { name: "", amount: "" };
 const ingredientRowClass = "m-0 grid min-w-0 grid-cols-2 gap-4 border-0 p-0";
 const ingredientInputClass =
   "ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base italic text-inherit";
+const nutritionInputClass =
+  "ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base text-inherit [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 type Props = {
   initialRecipe?: RecipeValues;
@@ -41,9 +42,9 @@ export function RecipeForm({
 }: Props) {
   const { m } = useLocale();
   const nutritionFields = [
-    { key: "caloriesKcal", label: m.calories, unit: m.kcal },
-    { key: "proteinGrams", label: m.protein, unit: m.grams },
-    { key: "fatGrams", label: m.fat, unit: m.grams },
+    { key: "caloriesKcal", label: m.caloriesPlaceholder },
+    { key: "proteinGrams", label: m.proteinPlaceholder },
+    { key: "fatGrams", label: m.fatPlaceholder },
   ] as const;
   const [name, setName] = useState(initialRecipe?.name ?? "");
   const [instructions, setInstructions] = useState(initialRecipe?.instructions ?? "");
@@ -277,35 +278,39 @@ export function RecipeForm({
                 </div>
               </fieldset>
             )}
-          </div>
 
-          <aside className={styles.nutrition} aria-label={m.nutrition} data-field-group>
-            <div className={styles.fields}>
-              {nutritionFields.map(({ key, label, unit }) => (
-                <NumberField
-                  disabled={saving}
-                  key={key}
-                  onKeyDown={navigateFields}
-                  name={key}
-                  label={label}
-                  unit={unit}
-                  style={{ fontSize: 18 }}
-                  min={0}
-                  step="any"
-                  inputMode="decimal"
-                  value={nutrition[key]}
-                  onChange={(event) => {
-                    const value = event.target.value;
-                    setNutrition((previous) => ({ ...previous, [key]: value }));
-                  }}
-                />
+            <fieldset className="m-0 grid min-w-0 gap-0 border-0 p-0">
+              <legend className="sr-only">{m.nutrition}</legend>
+              {nutritionFields.map(({ key, label }) => (
+                <div key={key} className="grid gap-2">
+                  <label htmlFor={`recipe-${key}`} className="sr-only">
+                    {label}
+                  </label>
+                  <input
+                    disabled={saving}
+                    id={`recipe-${key}`}
+                    onKeyDown={navigateFields}
+                    type="number"
+                    name={key}
+                    placeholder={label}
+                    min={0}
+                    step="any"
+                    inputMode="decimal"
+                    className={nutritionInputClass}
+                    value={nutrition[key]}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setNutrition((previous) => ({ ...previous, [key]: value }));
+                    }}
+                  />
+                </div>
               ))}
-            </div>
-          </aside>
+            </fieldset>
+          </div>
           <button
             disabled={saving}
             type="submit"
-            className={`${styles.save} min-h-11 cursor-pointer justify-self-start rounded-md border-0 bg-transparent py-2 font-[inherit] text-xl font-semibold text-inherit hover:underline active:opacity-[0.72]`}
+            className="min-h-11 cursor-pointer justify-self-start rounded-md border-0 bg-transparent py-2 font-[inherit] text-xl font-semibold text-inherit hover:underline active:opacity-[0.72]"
           >
             {saving ? m.saving : submitLabel}
           </button>

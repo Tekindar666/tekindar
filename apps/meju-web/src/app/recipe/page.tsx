@@ -52,46 +52,48 @@ function RecipeList() {
 
   return (
     <>
-      <label className="mb-6 flex min-h-11 cursor-pointer items-center gap-3">
-        <input
-          type="checkbox"
-          checked={canMake}
-          onChange={(event) => setCanMake(event.target.checked)}
-          className="size-5 shrink-0 cursor-pointer accent-[#dce1dc]"
-        />
-        {m.canMake}
-      </label>
-      {!canMake && (
-        <>
+      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div
+          className={`flex min-w-0 flex-[1_1_16rem] items-center gap-3 ${canMake ? "invisible" : ""}`}
+        >
           <label htmlFor="recipe-search" className="sr-only">
             {m.searchRecipes}
           </label>
-          <div className="mb-6 flex items-center gap-3">
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              className="shrink-0 opacity-50"
-            >
-              <circle cx="10.5" cy="10.5" r="6.5" />
-              <path d="m16 16 4 4" />
-            </svg>
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            className="shrink-0 opacity-50"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input
+            id="recipe-search"
+            type="text"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={m.searchPlaceholder}
+            className="ml-0 pl-0 min-h-11 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-xl text-[#dce1dc]"
+          />
+        </div>
+        <div className="flex items-center gap-6">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3">
             <input
-              id="recipe-search"
-              type="text"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={m.searchPlaceholder}
-              className="ml-0 pl-0 min-h-11 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-xl text-[#dce1dc]"
+              type="checkbox"
+              checked={canMake}
+              onChange={(event) => setCanMake(event.target.checked)}
+              className="size-5 shrink-0 cursor-pointer accent-[#dce1dc]"
             />
-          </div>
+            {m.canMake}
+          </label>
           {tags && tags.length > 0 && (
-            <div className="mb-6">
+            <div className={canMake ? "invisible" : undefined}>
               <label htmlFor="recipe-tag" className="sr-only">
                 {m.filterByTag}
               </label>
@@ -99,7 +101,7 @@ function RecipeList() {
                 id="recipe-tag"
                 value={tag}
                 onChange={(event) => setSelectedTag(event.target.value)}
-                className="min-h-11 max-w-full rounded-md border border-current bg-transparent px-2 font-[inherit] text-base text-[#dce1dc] [color-scheme:dark]"
+                className="min-h-11 max-w-full cursor-pointer rounded-md border-0 bg-transparent font-[inherit] text-base text-[#dce1dc] [color-scheme:dark]"
               >
                 <option value="">{m.allTags}</option>
                 {tags.map((name) => (
@@ -110,8 +112,8 @@ function RecipeList() {
               </select>
             </div>
           )}
-        </>
-      )}
+        </div>
+      </div>
       <output aria-live="polite">
         {loading
           ? canMake
