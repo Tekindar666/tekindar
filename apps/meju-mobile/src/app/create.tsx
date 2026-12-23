@@ -4,6 +4,7 @@ import { layoutStyles, tokens } from "../theme";
 import { useRef, useState } from "react";
 import { RequireAccount } from "../components/require-account";
 import { useAppLocale } from "../locale-context";
+import { nutritionFields } from "../recipe-context";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
 import { recipeValues } from "@meju/recipes";
@@ -29,10 +30,7 @@ function CreateRecipeForm() {
   const [tags, setTags] = useState<{ id: number; text: string }[]>([]);
   const [draftTag, setDraftTag] = useState("");
   const nextTagId = useRef(0);
-  const [proteinGrams, setProteinGrams] = useState<string>("");
-  const [caloriesKcal, setCaloriesKcal] = useState<string>("");
-  const [fatGrams, setFatGrams] = useState<string>("");
-  const [showNutrition, setShowNutrition] = useState(false);
+  const [nutrition, setNutrition] = useState({ caloriesKcal: "", proteinGrams: "", fatGrams: "" });
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -79,7 +77,7 @@ function CreateRecipeForm() {
           name: recipeName,
           instructions,
           ingredients: [...ingredients, currIngredient],
-          nutrition: { caloriesKcal, proteinGrams, fatGrams },
+          nutrition,
         },
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
       );
@@ -221,67 +219,22 @@ function CreateRecipeForm() {
             onSubmitEditing={addTag}
           />
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: showNutrition, disabled: saving }}
-          disabled={saving}
-          onPress={() => setShowNutrition((visible) => !visible)}
-          style={({ pressed }) => [
-            styles.save,
-            pressed && styles.savePressed,
-            saving && styles.saveDisabled,
-          ]}
-        >
-          <AppText style={[styles.saveText, styles.nutritionToggleText]}>
-            {showNutrition ? m.hideNutrition : m.showNutrition}
-          </AppText>
-        </Pressable>
-        {showNutrition ? (
-          <View style={layoutStyles.group}>
-            <View style={layoutStyles.field}>
-              <AppText variant="label">
-                {m.calories} ({m.kcal})
-              </AppText>
-              <TextInput
-                {...inputProps}
-                accessibilityLabel={`${m.calories} (${m.kcal})`}
-                value={caloriesKcal}
-                onChangeText={setCaloriesKcal}
-                keyboardType="decimal-pad"
-                keyboardAppearance="dark"
-                selectionColor={tokens.color.muted}
-              />
-            </View>
-            <View style={layoutStyles.field}>
-              <AppText variant="label">
-                {m.protein} ({m.grams})
-              </AppText>
-              <TextInput
-                {...inputProps}
-                accessibilityLabel={`${m.protein} (${m.grams})`}
-                value={proteinGrams}
-                onChangeText={setProteinGrams}
-                keyboardType="decimal-pad"
-                keyboardAppearance="dark"
-                selectionColor={tokens.color.muted}
-              />
-            </View>
-            <View style={layoutStyles.field}>
-              <AppText variant="label">
-                {m.fat} ({m.grams})
-              </AppText>
-              <TextInput
-                {...inputProps}
-                accessibilityLabel={`${m.fat} (${m.grams})`}
-                value={fatGrams}
-                onChangeText={setFatGrams}
-                keyboardType="decimal-pad"
-                keyboardAppearance="dark"
-                selectionColor={tokens.color.muted}
-              />
-            </View>
-          </View>
-        ) : null}
+        <View style={layoutStyles.field}>
+          {nutritionFields.map(([key, , , placeholder]) => (
+            <TextInput
+              {...inputProps}
+              key={key}
+              accessibilityLabel={m[placeholder]}
+              value={nutrition[key]}
+              onChangeText={(value) => setNutrition((previous) => ({ ...previous, [key]: value }))}
+              placeholder={m[placeholder]}
+              placeholderTextColor={tokens.color.muted}
+              selectionColor={tokens.color.muted}
+              keyboardAppearance="dark"
+              keyboardType="decimal-pad"
+            />
+          ))}
+        </View>
 
         {error ? (
           <View style={styles.message}>
@@ -329,7 +282,6 @@ const styles = StyleSheet.create({
     paddingVertical: tokens.spacing[2],
   },
   saveText: { fontSize: 20, lineHeight: 28, textDecorationLine: "underline" },
-  nutritionToggleText: { fontSize: 14, lineHeight: 20 },
   savePressed: { opacity: 0.72 },
   saveDisabled: { opacity: 0.5 },
   message: {

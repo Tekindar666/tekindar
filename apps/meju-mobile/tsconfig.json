@@ -4,7 +4,8 @@
     "strict": true,
     "paths": {
       "@convex/*": ["../../packages/meju-backend/convex/*"],
-      "@recipe/search": ["../meju-web/src/app/recipe/search.ts"]
+      "@recipe/search": ["../meju-web/src/app/recipe/search.ts"],
+      "@recipe/can-make": ["../meju-web/src/app/recipe/can-make.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]

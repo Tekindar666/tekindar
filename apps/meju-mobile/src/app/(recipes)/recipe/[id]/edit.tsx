@@ -1,6 +1,6 @@
 import { api } from "@convex/_generated/api";
 import { recipeValues } from "@meju/recipes";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { router } from "expo-router";
 import { useRef, useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputInstance } from "react-native";
@@ -15,13 +15,25 @@ export default function EditPage() {
     <SavedRecipe>
       {(recipe) => {
         const { _id: id } = recipe;
-        return <EditForm key={id} recipe={recipe} />;
+        return <EditTags key={id} recipe={recipe} />;
       }}
     </SavedRecipe>
   );
 }
 
-function EditForm({ recipe }: { recipe: Recipe }) {
+function EditTags({ recipe }: { recipe: Recipe }) {
+  const { m } = useRecipeLocale();
+  const tags = useQuery(api.tags.listForRecipe, { recipeId: recipe._id });
+  if (tags === undefined)
+    return (
+      <AppScreen>
+        <AppText>{m.loadingRecipe}</AppText>
+      </AppScreen>
+    );
+  return <EditForm recipe={recipe} initialTags={tags} />;
+}
+
+function EditForm({ recipe, initialTags }: { recipe: Recipe; initialTags: string[] }) {
   const { m } = useRecipeLocale();
   const { _id: recipeId } = recipe;
   const update = useMutation(api.recipes.update);
@@ -32,6 +44,9 @@ function EditForm({ recipe }: { recipe: Recipe }) {
   );
   const [draft, setDraft] = useState({ name: "", amount: "" });
   const draftNameInput = useRef<TextInputInstance>(null);
+  const [tags, setTags] = useState(() => initialTags.map((text, id) => ({ id, text })));
+  const [draftTag, setDraftTag] = useState("");
+  const nextTagId = useRef(initialTags.length);
   const [nutrition, setNutrition] = useState({
     caloriesKcal: recipe.caloriesKcal?.toString() ?? "",
     proteinGrams: recipe.proteinGrams?.toString() ?? "",
@@ -59,6 +74,14 @@ function EditForm({ recipe }: { recipe: Recipe }) {
     draftNameInput.current?.focus();
   }
 
+  function addTag() {
+    const text = draftTag.trim();
+    if (!text || saving) return;
+    const entry = { id: nextTagId.current++, text };
+    setTags((previous) => [...previous, entry]);
+    setDraftTag("");
+  }
+
   function showDetail() {
     router.dismissTo({ pathname: "/recipe/[id]", params: { id: recipeId } });
   }
@@ -72,7 +95,13 @@ function EditForm({ recipe }: { recipe: Recipe }) {
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
       );
       setSaving(true);
-      await update({ recipeId, ...values });
+      await update({
+        recipeId,
+        ...values,
+        tags: [...tags.map(({ text }) => text), draftTag]
+          .map((tag) => tag.trim())
+          .filter((tag) => tag.length > 0),
+      });
       showDetail();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : m.saveError);
@@ -144,20 +173,50 @@ function EditForm({ recipe }: { recipe: Recipe }) {
           />
         </View>
       </View>
-      {nutritionFields.map(([key, label, unit]) => (
-        <View style={layoutStyles.field} key={key}>
-          <AppText variant="label">
-            {m[label]} ({m[unit]})
-          </AppText>
+      <View style={layoutStyles.field}>
+        <AppText variant="label">{m.tags}</AppText>
+        {tags.map(({ id, text }) => (
           <TextInput
             {...field}
-            accessibilityLabel={m[label]}
+            key={id}
+            accessibilityLabel={m.tagName}
+            placeholder={m.tagName}
+            value={text}
+            onChangeText={(value) =>
+              setTags((previous) =>
+                previous.map((tag) => (tag.id === id ? { ...tag, text: value } : tag)),
+              )
+            }
+            autoCapitalize="none"
+            autoCorrect={false}
+          />
+        ))}
+        <TextInput
+          {...field}
+          accessibilityLabel={m.tagName}
+          placeholder={m.tagPlaceholder}
+          value={draftTag}
+          onChangeText={setDraftTag}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={addTag}
+        />
+      </View>
+      <View style={layoutStyles.field}>
+        {nutritionFields.map(([key, , , placeholder]) => (
+          <TextInput
+            {...field}
+            key={key}
+            accessibilityLabel={m[placeholder]}
+            placeholder={m[placeholder]}
             keyboardType="decimal-pad"
             value={nutrition[key]}
             onChangeText={(value) => setNutrition((previous) => ({ ...previous, [key]: value }))}
           />
-        </View>
-      ))}
+        ))}
+      </View>
       {error ? <AppText accessibilityRole="alert">{error}</AppText> : null}
       <AppButton
         title={saving ? m.saving : m.saveChanges}
