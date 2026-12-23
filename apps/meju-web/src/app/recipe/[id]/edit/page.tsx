@@ -12,10 +12,11 @@ import { RecipeForm } from "../../RecipeForm";
 function EditRecipe({ id }: { id: string }) {
   const { m } = useLocale();
   const recipe = useQuery(api.recipes.getMine, { recipeId: id });
+  const tags = useQuery(api.tags.listForRecipe, { recipeId: id });
   const updateRecipe = useMutation(api.recipes.update);
   const router = useRouter();
 
-  if (recipe === undefined) return <output>{m.loadingRecipe}</output>;
+  if (recipe === undefined || tags === undefined) return <output>{m.loadingRecipe}</output>;
   if (recipe === null)
     return (
       <main>
@@ -28,10 +29,12 @@ function EditRecipe({ id }: { id: string }) {
     <RecipeForm
       key={id}
       initialRecipe={recipe}
+      initialTags={tags}
+      showTags
       submitLabel={m.saveChanges}
       cancelHref={`/recipe/${id}`}
-      onSave={async (values) => {
-        await updateRecipe({ recipeId: recipe._id, ...values });
+      onSave={async (values, nextTags) => {
+        await updateRecipe({ recipeId: recipe._id, ...values, tags: nextTags });
         router.push(`/recipe/${id}`);
       }}
     />
