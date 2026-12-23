@@ -1,13 +1,24 @@
+export type Ingredient = { name: string; amount?: string };
+
 export type RecipeValues = {
   name: string;
   instructions: string;
-  ingredients: string[];
+  ingredients: Ingredient[];
   caloriesKcal?: number;
   proteinGrams?: number;
   fatGrams?: number;
 };
 
 type Nutrition = { caloriesKcal: string; proteinGrams: string; fatGrams: string };
+
+export function cleanIngredients(ingredients: Ingredient[]): Ingredient[] {
+  return ingredients.flatMap(({ name, amount }) => {
+    const trimmedName = name.trim();
+    if (!trimmedName) return [];
+    const trimmedAmount = amount?.trim();
+    return [trimmedAmount ? { name: trimmedName, amount: trimmedAmount } : { name: trimmedName }];
+  });
+}
 
 export function recipeValues(
   {
@@ -16,7 +27,7 @@ export function recipeValues(
   }: {
     name: string;
     instructions: string;
-    ingredients: string[];
+    ingredients: Ingredient[];
     nutrition: Nutrition;
   },
   errors = {
@@ -29,7 +40,7 @@ export function recipeValues(
   const values: RecipeValues = {
     ...fields,
     name,
-    ingredients: fields.ingredients.map((text) => text.trim()).filter(Boolean),
+    ingredients: cleanIngredients(fields.ingredients),
   };
   for (const key of ["caloriesKcal", "proteinGrams", "fatGrams"] as const) {
     const text = nutrition[key].trim();

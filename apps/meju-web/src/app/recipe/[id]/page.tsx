@@ -52,8 +52,11 @@ function RecipeContent({ id }: { id: string }) {
         {recipe.ingredients.length > 0 && (
           <section aria-label={m.ingredients}>
             <ul className={styles.ingredients}>
-              {recipe.ingredients.map((ingredient, index) => (
-                <li key={`${ingredient}-${index}`}>{ingredient}</li>
+              {recipe.ingredients.map(({ name, amount }, index) => (
+                <li key={`${name}-${index}`}>
+                  {name}
+                  {amount && <span className={styles.amount}> · {amount}</span>}
+                </li>
               ))}
             </ul>
           </section>
