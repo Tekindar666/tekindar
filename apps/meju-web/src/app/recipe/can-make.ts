@@ -1,6 +1,6 @@
 type RankableRecipe = { _creationTime: number; ingredients: { name: string }[] };
 
-function normalize(value: string) {
+export function normalize(value: string) {
   return value.trim().toLowerCase();
 }
 

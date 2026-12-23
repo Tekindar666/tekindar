@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import { ingredientsAtHome } from "@meju/i18n";
 import { useLocale } from "../../LocaleProvider";
 import Link from "next/link";
 import { useQuery } from "convex/react";
@@ -8,6 +9,7 @@ import { api } from "@convex/_generated/api";
 import { ReadingPage } from "@meju/ui";
 import { RecipeAccess } from "../RecipeAccess";
 import { RecipeDate } from "../RecipeDate";
+import { normalize } from "../can-make";
 import styles from "./page.module.css";
 
 function RecipeContent({ id }: { id: string }) {
@@ -16,6 +18,7 @@ function RecipeContent({ id }: { id: string }) {
     recipeId: id,
   });
   const tags = useQuery(api.tags.listForRecipe, { recipeId: id });
+  const pantry = useQuery(api.pantry.listMine);
 
   if (recipe === undefined) return <output>{m.loadingRecipe}</output>;
   if (recipe === null) {
@@ -33,6 +36,12 @@ function RecipeContent({ id }: { id: string }) {
     { label: m.protein, value: recipe.proteinGrams, unit: m.grams },
     { label: m.fat, value: recipe.fatGrams, unit: m.grams },
   ].filter(({ value }) => value !== undefined);
+  const have = pantry?.length ? new Set(pantry.map(({ name }) => normalize(name))) : undefined;
+  const ingredients = recipe.ingredients.map((ingredient) => ({
+    ...ingredient,
+    inPantry: have?.has(normalize(ingredient.name)),
+  }));
+  const atHome = ingredients.filter(({ inPantry }) => inPantry).length;
 
   return (
     <article>
@@ -48,36 +57,58 @@ function RecipeContent({ id }: { id: string }) {
         )}
         <Link href={`/recipe/${id}/edit`}>{m.editRecipe}</Link>
       </header>
-      <div className={styles.content}>
-        {recipe.ingredients.length > 0 && (
-          <section aria-label={m.ingredients}>
+      <div
+        className={
+          ingredients.length > 0 ? `${styles.layout} ${styles.withSidebar}` : styles.layout
+        }
+      >
+        {ingredients.length > 0 && (
+          <section className={styles.sidebar} aria-labelledby="ingredients-heading">
+            <h2 id="ingredients-heading" className={styles.sidebarHeading}>
+              {m.ingredients}
+            </h2>
             <ul className={styles.ingredients}>
-              {recipe.ingredients.map(({ name, amount }, index) => (
+              {ingredients.map(({ name, amount, inPantry }, index) => (
                 <li key={`${name}-${index}`}>
-                  {name}
-                  {amount && <span className={styles.amount}> · {amount}</span>}
+                  <span className={styles.mark} aria-hidden="true">
+                    {inPantry && "✓"}
+                  </span>
+                  <span className={have && !inPantry ? styles.missing : undefined}>
+                    {name}
+                    {have && (
+                      <span className="sr-only"> {inPantry ? m.inPantry : m.notInPantry}</span>
+                    )}
+                  </span>
+                  {amount && <span className={styles.amount}>{amount}</span>}
                 </li>
               ))}
             </ul>
+            {have && (
+              <p className={styles.pantrySummary}>
+                {ingredientsAtHome(locale, atHome, ingredients.length)}
+              </p>
+            )}
           </section>
         )}
-        {recipe.instructions && (
-          <section aria-label={m.instructions}>
-            <p className={styles.instructions}>{recipe.instructions}</p>
-          </section>
-        )}
-        {nutrition.length > 0 && (
-          <dl className={styles.nutrition} aria-label={m.nutrition}>
-            {nutrition.map(({ label, value, unit }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>
-                  {new Intl.NumberFormat(locale).format(value!)} {unit}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <div className={styles.main}>
+          {recipe.instructions && (
+            <section aria-label={m.instructions}>
+              <p className={styles.instructions}>{recipe.instructions}</p>
+            </section>
+          )}
+          {nutrition.length > 0 && (
+            <dl className={styles.nutrition} aria-label={m.nutrition}>
+              {nutrition.map(({ label, value, unit }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>
+                    {new Intl.NumberFormat(locale).format(value!)} {unit}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
       </div>
       <Link className={styles.backLink} href="/recipe">
         {m.allRecipes}
@@ -89,7 +120,7 @@ function RecipeContent({ id }: { id: string }) {
 export default function RecipePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   return (
-    <ReadingPage>
+    <ReadingPage className={styles.page}>
       <RecipeAccess>
         <RecipeContent id={id} />
       </RecipeAccess>
