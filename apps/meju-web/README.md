@@ -21,6 +21,11 @@ English and Simplified Chinese (`zh-CN`) interface text lives in `packages/meju-
 - Recipe text is never automatically translated. Dates and displayed nutrition numbers use the chosen locale; recipe dates retain their existing UTC day.
 - The developer-only `/ui-preview` page keeps its English specimen copy.
 
+## Pantry and "can make"
+
+- `/pantry` on web and the Pantry tab on mobile list the ingredients you have at home. Enter adds an item; each item has a remove button. There are no quantities: an item is in the pantry or not. Names are stored lowercased and trimmed, empty names are rejected, and adding an existing name does nothing. Data lives in the Convex `pantryItems` table (`convex/pantry.ts`), scoped to the signed-in user.
+- On web, the "can make" toggle on `/recipe` hides the search and tag filter, loads all your recipes plus the pantry, and ranks them in the browser (`src/app/recipe/can-make.ts`). An ingredient matches a pantry item only when the names are equal after lowercasing and trimming (`egg` does not match `eggs`). Recipes with every ingredient in the pantry come first, then fewer missing ingredients; ties stay newest first. Recipes with no matching ingredients are hidden. Mobile has no "can make" view.
+
 ## MCP recipe tools
 
 The authenticated MCP endpoint is `https://www.meju.app/mcp`. It exposes:

@@ -36,4 +36,9 @@ export default defineSchema({
   })
     .index("by_owner_tag", ["ownerId", "tag"])
     .index("by_recipe", ["recipeId"]),
+
+  pantryItems: defineTable({
+    ownerId: v.id("users"),
+    name: v.string(),
+  }).index("by_owner_name", ["ownerId", "name"]),
 });
