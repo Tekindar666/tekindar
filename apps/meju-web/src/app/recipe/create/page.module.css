@@ -1,7 +1,6 @@
 .form {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 208px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -9,36 +8,4 @@
   display: grid;
   gap: 24px;
   min-width: 0;
-}
-
-.nutrition {
-  min-width: 0;
-  padding-top: 68px;
-}
-
-.fields {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr) max-content;
-  gap: 8px;
-}
-
-/* Subgrid lines up the label, input, and unit columns across rows. */
-.fields > div {
-  grid-column: 1 / -1;
-  grid-template-columns: subgrid;
-}
-
-.save {
-  grid-column: 1 / -1;
-}
-
-@media (max-width: 599px) {
-  .form {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .nutrition {
-    max-width: 208px;
-    padding-top: 0;
-  }
 }
