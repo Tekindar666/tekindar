@@ -1,8 +1,6 @@
 .header {
   display: grid;
-  justify-items: center;
   gap: 16px;
-  text-align: center;
 }
 
 .header h1 {
@@ -12,7 +10,6 @@
 .tags {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -111,17 +108,16 @@
 
 @media (min-width: 900px) {
   main.page {
-    max-width: 920px;
+    max-width: 896px;
   }
 
   .layout {
     grid-template-columns: minmax(0, 560px);
-    justify-content: center;
   }
 
   .withSidebar {
     grid-template-columns: 240px minmax(0, 560px);
-    gap: 56px;
+    gap: 32px;
   }
 
   .sidebar {
