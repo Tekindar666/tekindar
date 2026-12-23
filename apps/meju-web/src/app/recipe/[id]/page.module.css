@@ -40,6 +40,10 @@
   margin-top: 8px;
 }
 
+.amount {
+  opacity: 0.72;
+}
+
 .instructions {
   margin: 0;
   font-size: 18px;

@@ -25,8 +25,8 @@ English and Simplified Chinese (`zh-CN`) interface text lives in `packages/meju-
 
 The authenticated MCP endpoint is `https://www.meju.app/mcp`. It exposes:
 
-- `create_recipe`: requires `name`, `instructions`, and an array of free-text `ingredients`. Optional nutrition fields are `proteinGrams`, `fatGrams`, and `caloriesKcal` (non-negative numbers). Returns `recipeId`.
-- `edit_recipe`: requires `recipeId` and at least one field to change. Omitted fields stay unchanged. Supplied ingredients replace the whole list; supplied instructions replace the whole text. Use `null` to clear an optional nutrition field. Returns `recipeId`.
+- `create_recipe`: requires `name`, `instructions`, and `ingredients`, an array of `{ name, amount? }` objects. `name` is the plain ingredient (for example `eggs`) and is used for search; `amount` is optional free text for quantity and preparation (for example `2 large, beaten`). Plain strings are not accepted. Optional nutrition fields are `proteinGrams`, `fatGrams`, and `caloriesKcal` (non-negative numbers). Returns `recipeId`.
+- `edit_recipe`: requires `recipeId` and at least one field to change. Omitted fields stay unchanged. Supplied ingredients use the same `{ name, amount? }` objects and replace the whole list; supplied instructions replace the whole text. Use `null` to clear an optional nutrition field. Returns `recipeId`.
 - `ping`: connectivity check.
 
 Edits require a recipe ID returned by creation or obtained from the app; recipe search/listing is not exposed by this endpoint yet. Both recipe tools operate only on the authenticated user's account, enforced by Convex. Editing another user's recipe is refused. Repeating a create call creates another recipe; do not automatically retry it after an uncertain result.

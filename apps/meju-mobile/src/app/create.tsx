@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from "react-native";
 import { AppScreen, AppText } from "../components/app-ui";
 import { layoutStyles, tokens } from "../theme";
 import { useRef, useState } from "react";
@@ -20,9 +20,12 @@ function CreateRecipeForm() {
   const { m } = useAppLocale();
   const [recipeName, setRecipeName] = useState<string>("");
   const [instructions, setInstructions] = useState<string>("");
-  const [ingredients, setIngredients] = useState<{ id: number; text: string }[]>([]);
-  const [currIngredient, setCurrIngredient] = useState<string>("");
+  const [ingredients, setIngredients] = useState<{ id: number; name: string; amount: string }[]>(
+    [],
+  );
+  const [currIngredient, setCurrIngredient] = useState({ name: "", amount: "" });
   const nextIngredientId = useRef(0);
+  const draftNameInput = useRef<TextInputInstance>(null);
   const [tags, setTags] = useState<{ id: number; text: string }[]>([]);
   const [draftTag, setDraftTag] = useState("");
   const nextTagId = useRef(0);
@@ -39,17 +42,20 @@ function CreateRecipeForm() {
   const createRecipe = useMutation(api.recipes.create);
 
   function addIngredient() {
-    const ingredient = currIngredient.trim();
-    if (!ingredient) return;
+    const name = currIngredient.name.trim();
+    if (!name) return;
 
-    const entry = { id: nextIngredientId.current++, text: ingredient };
+    const entry = { id: nextIngredientId.current++, name, amount: currIngredient.amount.trim() };
     setIngredients((previous) => [...previous, entry]);
-    setCurrIngredient("");
+    setCurrIngredient({ name: "", amount: "" });
+    draftNameInput.current?.focus();
   }
 
-  function updateIngredient(id: number, text: string) {
+  function updateIngredient(id: number, change: { name?: string; amount?: string }) {
     setIngredients((previous) =>
-      previous.map((ingredient) => (ingredient.id === id ? { ...ingredient, text } : ingredient)),
+      previous.map((ingredient) =>
+        ingredient.id === id ? { ...ingredient, ...change } : ingredient,
+      ),
     );
   }
 
@@ -72,7 +78,7 @@ function CreateRecipeForm() {
         {
           name: recipeName,
           instructions,
-          ingredients: [...ingredients.map((val) => val.text), currIngredient],
+          ingredients: [...ingredients, currIngredient],
           nutrition: { caloriesKcal, proteinGrams, fatGrams },
         },
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
@@ -122,33 +128,62 @@ function CreateRecipeForm() {
       </View>
       <View style={layoutStyles.group}>
         {ingredients.map((ingredient) => (
+          <View key={ingredient.id} style={styles.ingredientRow}>
+            <TextInput
+              {...inputProps}
+              accessibilityLabel={m.ingredientName}
+              value={ingredient.name}
+              onChangeText={(name) => updateIngredient(ingredient.id, { name })}
+              placeholder={m.ingredientName}
+              placeholderTextColor={tokens.color.muted}
+              selectionColor={tokens.color.muted}
+              keyboardAppearance="dark"
+              style={[layoutStyles.input, styles.input, styles.ingredient]}
+            />
+            <TextInput
+              {...inputProps}
+              accessibilityLabel={m.ingredientAmount}
+              value={ingredient.amount}
+              onChangeText={(amount) => updateIngredient(ingredient.id, { amount })}
+              placeholder={m.ingredientAmount}
+              placeholderTextColor={tokens.color.muted}
+              selectionColor={tokens.color.muted}
+              keyboardAppearance="dark"
+              style={[layoutStyles.input, styles.input, styles.ingredient]}
+            />
+          </View>
+        ))}
+        <View style={styles.ingredientRow}>
           <TextInput
             {...inputProps}
-            key={ingredient.id}
-            accessibilityLabel={m.ingredientName}
-            value={ingredient.text}
-            onChangeText={(text) => updateIngredient(ingredient.id, text)}
-            placeholder={m.ingredientName}
+            ref={draftNameInput}
+            accessibilityLabel={m.addIngredient}
+            value={currIngredient.name}
+            onChangeText={(name) => setCurrIngredient((previous) => ({ ...previous, name }))}
+            placeholder={m.addIngredient}
             placeholderTextColor={tokens.color.muted}
             selectionColor={tokens.color.muted}
             keyboardAppearance="dark"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={addIngredient}
             style={[layoutStyles.input, styles.input, styles.ingredient]}
           />
-        ))}
-        <TextInput
-          {...inputProps}
-          accessibilityLabel={m.addIngredient}
-          value={currIngredient}
-          onChangeText={setCurrIngredient}
-          placeholder={m.addIngredient}
-          placeholderTextColor={tokens.color.muted}
-          selectionColor={tokens.color.muted}
-          keyboardAppearance="dark"
-          returnKeyType="next"
-          submitBehavior="submit"
-          onSubmitEditing={addIngredient}
-          style={[layoutStyles.input, styles.input, styles.ingredient]}
-        />
+          <TextInput
+            {...inputProps}
+            accessibilityLabel={m.ingredientAmount}
+            value={currIngredient.amount}
+            onChangeText={(amount) => setCurrIngredient((previous) => ({ ...previous, amount }))}
+            placeholder={m.ingredientAmountPlaceholder}
+            placeholderTextColor={tokens.color.muted}
+            selectionColor={tokens.color.muted}
+            keyboardAppearance="dark"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={addIngredient}
+            style={[layoutStyles.input, styles.input, styles.ingredient]}
+          />
+        </View>
         <View style={layoutStyles.field}>
           <AppText variant="label">{m.tags}</AppText>
           {tags.map(({ id, text }) => (
@@ -285,7 +320,8 @@ const styles = StyleSheet.create({
     minHeight: 280,
     textAlignVertical: "top",
   },
-  ingredient: { fontStyle: "italic" },
+  ingredient: { flex: 1, fontStyle: "italic" },
+  ingredientRow: { flexDirection: "row", gap: tokens.spacing[3] },
   save: {
     alignSelf: "flex-start",
     justifyContent: "center",

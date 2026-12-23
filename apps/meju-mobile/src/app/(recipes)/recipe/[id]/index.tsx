@@ -37,8 +37,11 @@ export default function RecipeDetail() {
           <RecipeTags recipeId={recipe._id} />
           {recipe.ingredients.length > 0 && (
             <View accessibilityLabel={m.ingredients}>
-              {recipe.ingredients.map((text, i) => (
-                <AppText key={i}>• {text}</AppText>
+              {recipe.ingredients.map(({ name, amount }, i) => (
+                <AppText key={i}>
+                  • {name}
+                  {amount ? <AppText variant="muted"> · {amount}</AppText> : null}
+                </AppText>
               ))}
             </View>
           )}

@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { ingredient } from "./ingredients";
 
 export default defineSchema({
   users: defineTable({
@@ -21,7 +22,7 @@ export default defineSchema({
     ownerId: v.id("users"),
     name: v.string(),
     instructions: v.string(),
-    ingredients: v.array(v.string()),
+    ingredients: v.array(v.union(v.string(), ingredient)),
     proteinGrams: v.optional(v.number()),
     fatGrams: v.optional(v.number()),
     caloriesKcal: v.optional(v.number()),
