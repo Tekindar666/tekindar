@@ -1,0 +1,25 @@
+---
+import { ExampleFrame } from "@/preview/ExampleFrame";
+
+export function getStaticPaths() {
+  return Object.keys(import.meta.glob("../../examples/**/*.tsx")).map((path) => ({
+    params: { name: path.replace("../../examples/", "").replace(".tsx", "") },
+  }));
+}
+
+const { name } = Astro.params;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>{name}</title>
+  </head>
+  <body style="margin: 0">
+    <ExampleFrame client:only="react" name={name} />
+  </body>
+</html>

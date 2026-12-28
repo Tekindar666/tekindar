@@ -1,0 +1,18 @@
+.link {
+  width: fit-content;
+  color: var(--ts-color-foreground);
+  text-decoration: underline;
+  text-decoration-color: var(--ts-color-muted);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.link:active {
+  opacity: var(--ts-opacity-pressed);
+}
+
+@media (hover: hover) {
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}

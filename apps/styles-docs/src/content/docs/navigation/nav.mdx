@@ -1,0 +1,44 @@
+---
+title: Nav
+description: The links to an app's main pages, with a pill that slides to the one you point at. Web only.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+The links to an app's main pages, with a pill that slides to the one you point at. Web only.
+
+Also known as: navbar, navigation bar, menu bar.
+
+<Preview file="src/examples/nav/basic.tsx" />
+
+## Props
+
+| Prop      | Type                                | Default  |                                                     |
+| --------- | ----------------------------------- | -------- | --------------------------------------------------- |
+| `items`   | `{ href: string; label: string }[]` | required |                                                     |
+| `current` | `string` or `null`                  | required | The `href` of the current item. `null` marks none.  |
+| `link`    | The router's link component         |          | Without it, the browser loads the whole page again. |
+| `style`   | Placement                           |          |                                                     |
+
+## In Next.js
+
+Put this in its own file and render it in `app/layout.tsx`, inside `Theme`:
+
+```tsx
+"use client";
+
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
+import { Nav } from "@tekindar/styles";
+
+const items = [
+  { href: "/recipe", label: "recipes" },
+  { href: "/pantry", label: "pantry" },
+];
+
+export function AppNav() {
+  return <Nav items={items} current={usePathname()} link={NextLink} />;
+}
+```
+
+`current` has to match an `href` exactly. To keep "recipes" marked on `/recipe/42`, pass `/recipe` there.

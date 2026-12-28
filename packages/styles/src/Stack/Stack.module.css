@@ -1,0 +1,36 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack[data-direction="row"] {
+  flex-direction: row;
+}
+
+.stack[data-wrap="true"] {
+  flex-wrap: wrap;
+}
+
+.stack[data-align="start"] {
+  align-items: flex-start;
+}
+
+.stack[data-align="center"] {
+  align-items: center;
+}
+
+.stack[data-align="end"] {
+  align-items: flex-end;
+}
+
+.stack[data-justify="center"] {
+  justify-content: center;
+}
+
+.stack[data-justify="end"] {
+  justify-content: flex-end;
+}
+
+.stack[data-justify="between"] {
+  justify-content: space-between;
+}

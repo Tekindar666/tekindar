@@ -1,0 +1,43 @@
+.theme {
+  color-scheme: light dark;
+  background: var(--ts-color-background);
+  color: var(--ts-color-foreground);
+  font-family: var(--ts-font-family-body);
+  font-size: var(--ts-font-size-md);
+  font-weight: var(--ts-font-weight-regular);
+  line-height: var(--ts-line-height-body);
+}
+
+.theme[data-mode="light"] {
+  color-scheme: light;
+}
+
+.theme[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+.theme :focus-visible {
+  outline: 2px solid var(--ts-color-muted);
+  outline-offset: 2px;
+}
+
+/* A Theme directly in body is the page: fill it, and match its scrollbar and overscroll. */
+body > .theme {
+  min-height: 100dvh;
+}
+
+body:has(> .theme) {
+  margin: 0;
+}
+
+:root:has(> body > .theme) {
+  color-scheme: light dark;
+}
+
+:root:has(> body > .theme[data-mode="light"]) {
+  color-scheme: light;
+}
+
+:root:has(> body > .theme[data-mode="dark"]) {
+  color-scheme: dark;
+}

@@ -1,0 +1,66 @@
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ts-space-md);
+  min-height: var(--ts-size-touch);
+  cursor: pointer;
+}
+
+.switch:has(:disabled) {
+  opacity: var(--ts-opacity-disabled);
+  cursor: not-allowed;
+}
+
+.track {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: calc(1.8 * var(--ts-size-control));
+  height: var(--ts-size-control);
+  margin: 0;
+  padding: 0 3px;
+  border: 1px solid var(--ts-color-muted);
+  border-radius: var(--ts-radius-full);
+  cursor: inherit;
+}
+
+/* The thumb. */
+.track::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-muted);
+  transition: transform var(--ts-duration-fast) ease;
+}
+
+.track:checked {
+  border-color: var(--ts-color-foreground);
+  background: var(--ts-color-foreground);
+}
+
+.track:checked::before {
+  background: var(--ts-color-background);
+  /* The track's width without its borders and padding, minus the thumb. */
+  transform: translateX(calc(1.8 * var(--ts-size-control) - 8px - 12px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track::before {
+    transition: none;
+  }
+}
+
+/* High contrast mode drops backgrounds, so use the browser's own checkbox. */
+@media (forced-colors: active) {
+  .track {
+    appearance: auto;
+  }
+
+  .track::before {
+    content: none;
+  }
+}

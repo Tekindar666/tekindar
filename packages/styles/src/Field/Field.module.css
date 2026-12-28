@@ -1,0 +1,77 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ts-space-xs);
+}
+
+.label {
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
+}
+
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ts-space-md);
+}
+
+.control {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--ts-size-touch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--ts-color-muted);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ts-color-foreground);
+  font: inherit;
+  font-size: var(--ts-font-size-md);
+}
+
+/* The line below gets thicker instead of the usual outline. */
+.field .control:focus {
+  outline: none;
+  border-bottom-color: var(--ts-color-foreground);
+  box-shadow: 0 1px 0 var(--ts-color-foreground);
+}
+
+.field .control[aria-invalid] {
+  border-bottom-color: var(--ts-color-danger);
+  box-shadow: 0 1px 0 var(--ts-color-danger);
+}
+
+.field .control[aria-invalid]:focus {
+  box-shadow: 0 2px 0 var(--ts-color-danger);
+}
+
+.control::placeholder {
+  color: var(--ts-color-muted);
+  opacity: 0.7;
+}
+
+.control:disabled {
+  opacity: var(--ts-opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* Always one line high, so an error doesn't move the page. */
+.message {
+  min-height: calc(var(--ts-font-size-sm) * var(--ts-line-height-body));
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
+}
+
+.error {
+  color: var(--ts-color-danger);
+}
+
+/* High contrast mode drops box-shadow. */
+@media (forced-colors: active) {
+  .field .control:focus {
+    outline: 2px solid;
+  }
+}

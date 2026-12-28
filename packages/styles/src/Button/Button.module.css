@@ -1,0 +1,63 @@
+.button {
+  flex: none;
+  width: fit-content;
+  min-height: var(--ts-size-touch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ts-radius-sm);
+  background: none;
+  color: var(--ts-color-foreground);
+  font: inherit;
+  font-size: var(--ts-font-size-md);
+  font-weight: var(--ts-font-weight-semibold);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.button[data-variant="quiet"] {
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
+  font-weight: var(--ts-font-weight-regular);
+}
+
+.button[data-variant="danger"] {
+  color: var(--ts-color-danger);
+}
+
+.button:active {
+  opacity: var(--ts-opacity-pressed);
+}
+
+@media (hover: hover) {
+  .button:hover {
+    text-decoration: underline;
+  }
+}
+
+.button:disabled,
+.button[aria-busy] {
+  opacity: var(--ts-opacity-disabled);
+  text-decoration: none;
+}
+
+.button:disabled {
+  cursor: not-allowed;
+}
+
+.button[aria-busy] {
+  cursor: progress;
+  animation: pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button[aria-busy] {
+    animation: none;
+  }
+}

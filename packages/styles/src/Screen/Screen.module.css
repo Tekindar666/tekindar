@@ -1,0 +1,14 @@
+.screen {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ts-space-md);
+  width: 100%;
+  max-width: calc(var(--ts-size-screen) + 2 * var(--ts-space-lg));
+  margin: 0 auto;
+  padding: var(--ts-space-xxl) var(--ts-space-lg) var(--ts-space-lg);
+}
+
+.screen > h1 {
+  margin-bottom: var(--ts-space-sm);
+}

@@ -1,0 +1,77 @@
+---
+title: Getting started
+description: Set up @tekindar/styles in a Next.js app in this repo.
+---
+
+`@tekindar/styles` is a small set of plain React components. Press `Ctrl K` (`Cmd K` on a Mac) to search for one.
+
+## Set up a Next.js app
+
+1. Add the package to the app's `package.json`, then run `pnpm install`:
+
+   ```json
+   "dependencies": {
+     "@tekindar/styles": "workspace:*"
+   }
+   ```
+
+2. The package is TypeScript source, so Next.js has to compile it. In `next.config.ts`:
+
+   ```ts
+   const nextConfig: NextConfig = {
+     transpilePackages: ["@tekindar/styles"],
+   };
+   ```
+
+3. Wrap the page in `Theme`, in `app/layout.tsx`. There is no stylesheet to import:
+
+   ```tsx
+   import type { ReactNode } from "react";
+   import { Theme } from "@tekindar/styles";
+
+   export default function RootLayout({ children }: { children: ReactNode }) {
+     return (
+       <html lang="en">
+         <body>
+           <Theme>{children}</Theme>
+         </body>
+       </html>
+     );
+   }
+   ```
+
+Keep `Theme` directly inside `body`. It then fills the window and removes the body's margin.
+
+## Write a page
+
+A page that keeps state or passes functions like `onPress` needs `"use client"` at the top.
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { Button, Screen, TextField } from "@tekindar/styles";
+
+export default function PantryPage() {
+  const [draft, setDraft] = useState("");
+
+  function add() {
+    console.log(draft);
+    setDraft("");
+  }
+
+  return (
+    <Screen title="Pantry">
+      <TextField label="Add an ingredient" value={draft} onChange={setDraft} onSubmit={add} />
+      <Button onPress={add}>Add</Button>
+    </Screen>
+  );
+}
+```
+
+## What all components share
+
+- `onPress` runs on a click, tap or key press. `onChange` gives you the new value, not an event.
+- You keep the value: pass it in, and update it in `onChange`.
+- `style` only places a component. Its type, `Placement`, takes `margin`, `marginTop`, `marginRight`, `marginBottom`, `marginLeft`, `width`, `minWidth`, `maxWidth`, `flex` and `alignSelf`. Numbers are pixels.
+- There is no `className`. To change how something looks, change the component or the [theme](./theming/).

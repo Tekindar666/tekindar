@@ -1,0 +1,34 @@
+---
+title: TextField
+description: A text input with a label, a hint and an error.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+A text input with a label, a hint and an error.
+
+Also known as: input, text box, textarea, form field.
+
+<Preview file="src/examples/text-field/add-item.tsx" />
+
+## Multiline
+
+<Preview file="src/examples/text-field/multiline.tsx" />
+
+## Props
+
+| Prop          | Type                      | Default  |                                           |
+| ------------- | ------------------------- | -------- | ----------------------------------------- |
+| `label`       | `string`                  | required |                                           |
+| `value`       | `string`                  | required |                                           |
+| `onChange`    | `(value: string) => void` | required |                                           |
+| `onSubmit`    | `() => void`              |          | Enter was pressed. Not with `multiline`.  |
+| `hint`        | `string`                  |          | Help below the input.                     |
+| `error`       | `string`                  |          | Takes the hint's place.                   |
+| `placeholder` | `string`                  |          |                                           |
+| `multiline`   | `boolean`                 | `false`  | Enter adds a line, and the field grows.   |
+| `disabled`    | `boolean`                 | `false`  |                                           |
+| `action`      | React nodes               |          | Shown beside the input, usually a Button. |
+| `style`       | Placement                 |          |                                           |
+
+The line for the hint and error is always there, so an error doesn't move the page.

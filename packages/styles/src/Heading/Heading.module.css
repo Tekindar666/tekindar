@@ -1,0 +1,15 @@
+.heading {
+  margin: 0;
+  font-size: var(--ts-font-size-lg);
+  font-weight: var(--ts-font-weight-semibold);
+  line-height: var(--ts-line-height-heading);
+  overflow-wrap: anywhere;
+}
+
+.heading[data-level="1"] {
+  font-size: var(--ts-font-size-xl);
+}
+
+.heading[data-level="3"] {
+  font-size: var(--ts-font-size-md);
+}

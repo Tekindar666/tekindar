@@ -1,0 +1,21 @@
+---
+title: Text
+description: A paragraph.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+A paragraph.
+
+Also known as: paragraph, body text, typography.
+
+<Preview file="src/examples/text/basic.tsx" />
+
+## Props
+
+| Prop       | Type             | Default  |                                  |
+| ---------- | ---------------- | -------- | -------------------------------- |
+| `size`     | `"sm"` or `"md"` | `"md"`   | 14 or 16 pixels.                 |
+| `muted`    | `boolean`        | `false`  | Quieter, for details.            |
+| `children` | React nodes      | required | Text and Link. Not another Text. |
+| `style`    | Placement        |          |                                  |

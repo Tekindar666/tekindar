@@ -1,0 +1,31 @@
+---
+title: Button
+description: Does something when pressed. Looks like text, with an underline on hover.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Does something when pressed. Looks like text, with an underline on hover.
+
+Also known as: submit button, text button, loading button.
+
+<Preview file="src/examples/button/variants.tsx" />
+
+## Loading
+
+<Preview file="src/examples/button/loading.tsx" />
+
+## Props
+
+| Prop       | Type                                 | Default     |                                                               |
+| ---------- | ------------------------------------ | ----------- | ------------------------------------------------------------- |
+| `onPress`  | `() => void`                         | required    |                                                               |
+| `variant`  | `"default"`, `"quiet"` or `"danger"` | `"default"` | `"quiet"` is smaller, `"danger"` is for things like deleting. |
+| `loading`  | `boolean`                            | `false`     | Pulses and ignores presses.                                   |
+| `disabled` | `boolean`                            | `false`     |                                                               |
+| `label`    | `string`                             |             | What screen readers say instead of the text.                  |
+| `children` | React nodes                          | required    |                                                               |
+| `style`    | Placement                            |             |                                                               |
+
+- Use `label` when the text only makes sense next to something else: `label="Remove eggs"` on a "remove" button. Keep the visible word in it.
+- A button never submits a form around it. Call your function from `onPress`.

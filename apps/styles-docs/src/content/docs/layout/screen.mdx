@@ -1,0 +1,21 @@
+---
+title: Screen
+description: A page with a title, in a centered column.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+A page with a title, in a centered column.
+
+Also known as: page, container, layout.
+
+<Preview file="src/examples/screen/basic.tsx" />
+
+## Props
+
+| Prop       | Type        | Default  |                                     |
+| ---------- | ----------- | -------- | ----------------------------------- |
+| `title`    | `string`    | required | The page's only level 1 heading.    |
+| `children` | React nodes | required | Placed below each other with a gap. |
+
+Use one per page.

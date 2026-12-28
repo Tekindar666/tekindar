@@ -1,0 +1,61 @@
+.nav {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: fit-content;
+  margin: var(--ts-space-lg) auto 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-height: var(--ts-size-touch);
+  padding: 0 calc(var(--ts-space-xs) * 3);
+  border-radius: var(--ts-radius-full);
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
+  text-decoration: none;
+}
+
+.item:is([aria-current="page"], :hover, :focus-visible) {
+  color: var(--ts-color-foreground);
+}
+
+.pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Thinner than the link it marks, whose full height is there for touch. */
+.pill::before {
+  content: "";
+  position: absolute;
+  inset: var(--ts-space-xs) 0;
+  border-radius: var(--ts-radius-full);
+  background: var(--ts-color-hover);
+}
+
+.pill[data-sliding] {
+  transition:
+    transform var(--ts-duration-slide) ease,
+    width var(--ts-duration-slide) ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill[data-sliding] {
+    transition: none;
+  }
+}
+
+/* High contrast mode drops the pill's background. */
+@media (forced-colors: active) {
+  .item[aria-current="page"] {
+    text-decoration: underline;
+  }
+}

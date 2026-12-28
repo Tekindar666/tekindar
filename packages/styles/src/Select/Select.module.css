@@ -1,0 +1,40 @@
+.wrapper {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.wrapper .select {
+  appearance: none;
+  padding-right: var(--ts-space-lg);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.wrapper .select:disabled {
+  cursor: not-allowed;
+}
+
+.select[data-empty="true"] {
+  color: var(--ts-color-muted);
+}
+
+.select option {
+  background: var(--ts-color-background);
+  color: var(--ts-color-foreground);
+}
+
+/* The arrow. */
+.wrapper::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: var(--ts-space-xs);
+  width: 6px;
+  height: 6px;
+  border: solid var(--ts-color-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+}
