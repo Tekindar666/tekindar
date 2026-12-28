@@ -1,0 +1,47 @@
+---
+title: Theming
+description: Pick a palette and light or dark mode with Theme, or add a palette.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+`Theme` sets the colors, font and spacing for everything inside it.
+
+Also known as: dark mode, light mode, colors, design tokens.
+
+```tsx
+<Theme palette="still" mode="dark">
+  {children}
+</Theme>
+```
+
+## Props
+
+| Prop       | Type                              | Default    |                                   |
+| ---------- | --------------------------------- | ---------- | --------------------------------- |
+| `palette`  | `"zen"` or `"still"`              | `"zen"`    | zen is gray, still is gray-green. |
+| `mode`     | `"light"`, `"dark"` or `"system"` | `"system"` | `"system"` follows the device.    |
+| `children` | React nodes                       | required   |                                   |
+
+`"system"` is pure CSS, so the page never flashes the wrong colors while it loads.
+
+## A theme inside a theme
+
+The inner `Theme` needs both props if both should differ. It doesn't take over the outer one's.
+
+<Preview file="src/examples/theme/nested.tsx" />
+
+## Change or add a palette
+
+All colors, spacing and font sizes are in `packages/styles/src/tokens.ts`. A palette is one object there, with six colors for light and six for dark. Add yours to `palettes`, and `palette="yours"` works everywhere, also in the previews on this site.
+
+| Color        | Used for                                     |
+| ------------ | -------------------------------------------- |
+| `background` | The page                                     |
+| `foreground` | Text                                         |
+| `muted`      | Quieter text, input lines, the focus outline |
+| `line`       | Divider                                      |
+| `hover`      | The pill in Nav                              |
+| `danger`     | Errors and danger buttons                    |
+
+In your own CSS, inside a `Theme`, the tokens are variables: `var(--ts-color-muted)`, `var(--ts-space-md)`.

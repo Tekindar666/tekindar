@@ -9,6 +9,11 @@ The Turborepo, pnpm, Next.js, Expo, and Convex monorepo for most of my deployed 
 - [type_ninja](https://type.edwardjtan.com): typing game inspired by Fruit Ninja ([source](apps/type_ninja/))
 - [portfolio](https://www.edwardjtan.com): my portfolio and blog ([source](apps/portfolio/))
 
+## Packages
+
+- [@tekindar/styles](packages/styles/): UI components for my apps
+- [styles-docs](apps/styles-docs/): the docs site for those components, with live previews
+
 ## Docs
 
 - Check project setup in [docs/environments.md](docs/environments.md).

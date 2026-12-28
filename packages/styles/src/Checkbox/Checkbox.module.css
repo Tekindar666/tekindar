@@ -1,0 +1,52 @@
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--ts-space-sm);
+  width: fit-content;
+  min-height: var(--ts-size-touch);
+  cursor: pointer;
+}
+
+.checkbox:has(:disabled) {
+  opacity: var(--ts-opacity-disabled);
+  cursor: not-allowed;
+}
+
+.box {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: var(--ts-size-control);
+  height: var(--ts-size-control);
+  margin: 0;
+  border: 1px solid var(--ts-color-muted);
+  border-radius: var(--ts-radius-sm);
+  cursor: inherit;
+}
+
+.box:checked {
+  border-color: var(--ts-color-foreground);
+  background: var(--ts-color-foreground);
+}
+
+/* The check mark. */
+.box:checked::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--ts-color-background);
+  clip-path: polygon(14% 44%, 0 58%, 41% 96%, 100% 22%, 85% 9%, 39% 68%);
+}
+
+/* High contrast mode drops backgrounds, so use the browser's own checkbox. */
+@media (forced-colors: active) {
+  .box {
+    appearance: auto;
+  }
+
+  .box:checked::before {
+    content: none;
+  }
+}

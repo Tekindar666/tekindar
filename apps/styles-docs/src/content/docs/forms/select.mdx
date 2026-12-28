@@ -1,0 +1,28 @@
+---
+title: Select
+description: Picks one option from a list.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Picks one option from a list.
+
+Also known as: dropdown, picker.
+
+<Preview file="src/examples/select/basic.tsx" />
+
+## Props
+
+| Prop          | Type                                 | Default  |                                    |
+| ------------- | ------------------------------------ | -------- | ---------------------------------- |
+| `label`       | `string`                             | required |                                    |
+| `value`       | One of the option values, or `null`  | required | `null` when nothing is picked yet. |
+| `onChange`    | `(value) => void`                    | required | Never gives `null`.                |
+| `options`     | `{ value: string; label: string }[]` | required |                                    |
+| `placeholder` | `string`                             |          | Shown while `value` is `null`.     |
+| `hint`        | `string`                             |          | Help below the field.              |
+| `error`       | `string`                             |          | Takes the hint's place.            |
+| `disabled`    | `boolean`                            | `false`  |                                    |
+| `style`       | Placement                            |          |                                    |
+
+The list itself is the browser's own, so it looks different on each device.

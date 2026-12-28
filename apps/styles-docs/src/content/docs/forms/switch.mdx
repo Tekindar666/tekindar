@@ -1,0 +1,24 @@
+---
+title: Switch
+description: Turns a setting on or off right away.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Turns a setting on or off right away.
+
+Also known as: toggle switch, on/off, setting.
+
+<Preview file="src/examples/switch/basic.tsx" />
+
+## Props
+
+| Prop       | Type                    | Default  |     |
+| ---------- | ----------------------- | -------- | --- |
+| `label`    | `string`                | required |     |
+| `on`       | `boolean`               | required |     |
+| `onChange` | `(on: boolean) => void` | required |     |
+| `disabled` | `boolean`               | `false`  |     |
+| `style`    | Placement               |          |     |
+
+In a form with a save button, use [Checkbox](../checkbox/).

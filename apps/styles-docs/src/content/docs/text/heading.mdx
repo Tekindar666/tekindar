@@ -1,0 +1,22 @@
+---
+title: Heading
+description: The title of a section.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+The title of a section.
+
+Also known as: title, header, h1, h2, h3.
+
+<Preview file="src/examples/heading/basic.tsx" />
+
+## Props
+
+| Prop       | Type            | Default  |     |
+| ---------- | --------------- | -------- | --- |
+| `level`    | `1`, `2` or `3` | `2`      |     |
+| `children` | React nodes     | required |     |
+| `style`    | Placement       |          |     |
+
+[Screen](../../layout/screen/) already shows its title as level 1, so inside it start at 2.

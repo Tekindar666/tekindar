@@ -1,0 +1,30 @@
+.toggle {
+  flex: none;
+  width: fit-content;
+  min-height: var(--ts-size-touch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ts-radius-sm);
+  background: none;
+  color: var(--ts-color-muted);
+  font: inherit;
+  font-size: var(--ts-font-size-sm);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+.toggle[aria-pressed="true"] {
+  color: var(--ts-color-foreground);
+  text-decoration: underline;
+}
+
+.toggle:active {
+  opacity: var(--ts-opacity-pressed);
+}
+
+@media (hover: hover) {
+  .toggle:hover {
+    text-decoration: underline;
+  }
+}

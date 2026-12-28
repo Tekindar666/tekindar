@@ -1,0 +1,32 @@
+---
+title: Link
+description: Goes to another page. Use Button for anything else.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Goes to another page. Use [Button](../../actions/button/) for anything else.
+
+Also known as: anchor, hyperlink, URL.
+
+<Preview file="src/examples/link/basic.tsx" />
+
+## Props
+
+| Prop       | Type                        | Default  |                                                     |
+| ---------- | --------------------------- | -------- | --------------------------------------------------- |
+| `href`     | `string`                    | required |                                                     |
+| `link`     | The router's link component |          | Without it, the browser loads the whole page again. |
+| `children` | React nodes                 | required |                                                     |
+| `style`    | Placement                   |          |                                                     |
+
+In Next.js, pass its link component for pages of your own app:
+
+```tsx
+import NextLink from "next/link";
+import { Link } from "@tekindar/styles";
+
+<Link href="/pantry" link={NextLink}>
+  pantry
+</Link>;
+```

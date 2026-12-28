@@ -1,0 +1,23 @@
+---
+title: Toggle
+description: Turns a filter or option on and off. Underlined while on.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Turns a filter or option on and off. Underlined while on.
+
+Also known as: filter, chip, toggle button.
+
+<Preview file="src/examples/toggle/basic.tsx" />
+
+## Props
+
+| Prop       | Type                    | Default  |     |
+| ---------- | ----------------------- | -------- | --- |
+| `on`       | `boolean`               | required |     |
+| `onChange` | `(on: boolean) => void` | required |     |
+| `children` | React nodes             | required |     |
+| `style`    | Placement               |          |     |
+
+Keep the text the same in both states. For a setting, use [Switch](../../forms/switch/).

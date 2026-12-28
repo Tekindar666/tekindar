@@ -1,0 +1,24 @@
+---
+title: Checkbox
+description: Checks one thing, or several from a list.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Checks one thing, or several from a list.
+
+Also known as: tick box, check mark.
+
+<Preview file="src/examples/checkbox/basic.tsx" />
+
+## Props
+
+| Prop       | Type                    | Default  |     |
+| ---------- | ----------------------- | -------- | --- |
+| `label`    | `string`                | required |     |
+| `on`       | `boolean`               | required |     |
+| `onChange` | `(on: boolean) => void` | required |     |
+| `disabled` | `boolean`               | `false`  |     |
+| `style`    | Placement               |          |     |
+
+For a setting that works right away, use [Switch](../switch/).

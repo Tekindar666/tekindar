@@ -1,0 +1,8 @@
+/* Grows with the text where the browser supports it. */
+textarea.multiline {
+  display: block;
+  field-sizing: content;
+  min-height: 3lh;
+  max-height: 12lh;
+  resize: vertical;
+}

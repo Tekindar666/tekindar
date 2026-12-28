@@ -1,0 +1,28 @@
+---
+title: Stack
+description: Puts things below or beside each other with an even gap.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Puts things below or beside each other with an even gap.
+
+Also known as: flex, row, column, box.
+
+<Preview file="src/examples/stack/column.tsx" />
+
+## Row
+
+<Preview file="src/examples/stack/row.tsx" />
+
+## Props
+
+| Prop        | Type                                              | Default                             |                                                     |
+| ----------- | ------------------------------------------------- | ----------------------------------- | --------------------------------------------------- |
+| `direction` | `"column"` or `"row"`                             | `"column"`                          |                                                     |
+| `gap`       | `"xs"`, `"sm"`, `"md"`, `"lg"`, `"xl"` or `"xxl"` | `"md"`                              | 4, 8, 16, 24, 32 or 56 pixels.                      |
+| `align`     | `"start"`, `"center"`, `"end"` or `"stretch"`     | `"stretch"`, or `"center"` in a row | Across the direction: up and down in a row.         |
+| `justify`   | `"start"`, `"center"`, `"end"` or `"between"`     | `"start"`                           | Along the direction. `"between"` pushes them apart. |
+| `wrap`      | `boolean`                                         | `false`                             | Continue on a new line when a row is full.          |
+| `children`  | React nodes                                       | required                            |                                                     |
+| `style`     | Placement                                         |                                     |                                                     |

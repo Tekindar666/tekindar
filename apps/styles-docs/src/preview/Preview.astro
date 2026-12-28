@@ -1,0 +1,117 @@
+---
+import { Code } from "@astrojs/starlight/components";
+import { choices } from "./theme";
+
+type Props = {
+  /** From the app's root: src/examples/button/variants.tsx */
+  file: string;
+};
+
+const { file } = Astro.props;
+const sources = import.meta.glob<string>("../examples/**/*.tsx", {
+  eager: true,
+  query: "?raw",
+  import: "default",
+});
+const source = sources[file.replace("src/", "../")];
+if (!source) throw new Error(`Preview: ${file} doesn't exist`);
+
+const name = file.replace("src/examples/", "").replace(".tsx", "");
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<div class="preview">
+  <div class="panel not-content">
+    <div class="choices">
+      {
+        Object.entries(choices).map(([choice, values]) => (
+          <div role="group" aria-label={`Preview ${choice}`}>
+            {values.map((value) => (
+              <button type="button" data-preview-choice={choice} value={value} aria-pressed="false">
+                {value}
+              </button>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <iframe src={`${base}/preview/${name}/`} title={`Preview of ${name}`} loading="lazy"></iframe>
+  </div>
+  <Code code={source.trim()} lang="tsx" frame="none" />
+</div>
+
+<script>
+  import { onThemeChange, readTheme, saveChoice } from "./theme";
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>("[data-preview-choice]");
+
+  function showChoice() {
+    const theme = new Map<string | undefined, string>(Object.entries(readTheme()));
+    for (const button of buttons) {
+      const isChosen = theme.get(button.dataset.previewChoice) === button.value;
+      button.setAttribute("aria-pressed", String(isChosen));
+    }
+  }
+
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      saveChoice(button.dataset.previewChoice ?? "", button.value);
+      showChoice();
+    });
+  }
+  onThemeChange(showChoice);
+  showChoice();
+</script>
+
+<style>
+  .panel {
+    overflow: hidden;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+
+  button {
+    min-height: 2.5rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+    cursor: pointer;
+  }
+
+  button:hover,
+  button[aria-pressed="true"] {
+    color: var(--sl-color-white);
+  }
+
+  button[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 8rem;
+    border: 0;
+  }
+
+  .preview :global(.expressive-code) {
+    margin: 0;
+  }
+
+  .preview :global(.expressive-code pre) {
+    border-top: 0;
+    border-radius: 0 0 0.5rem 0.5rem;
+  }
+</style>
