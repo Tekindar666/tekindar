@@ -1,4 +1,4 @@
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import {
   SafeAreaProvider,
   SafeAreaView,
@@ -18,7 +18,7 @@ export function Screen(props: ScreenProps) {
   );
 }
 
-function ScrollingContent({ title, children }: ScreenProps) {
+function ScrollingContent({ title, hideTitle = false, children }: ScreenProps) {
   const { bottom } = useSafeAreaInsets();
   const { y } = useSafeAreaFrame();
   return (
@@ -35,9 +35,9 @@ function ScrollingContent({ title, children }: ScreenProps) {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[styles.content, { paddingBottom: space.lg + bottom }]}
         >
-          <Heading level={1} style={{ marginBottom: space.sm }}>
-            {title}
-          </Heading>
+          <View style={hideTitle ? styles.hidden : styles.title}>
+            <Heading level={1}>{title}</Heading>
+          </View>
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -47,6 +47,9 @@ function ScrollingContent({ title, children }: ScreenProps) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  title: { marginBottom: space.sm },
+  // Not opacity 0 or display none: screen readers skip those.
+  hidden: { position: "absolute", width: 1, height: 1, overflow: "hidden" },
   content: {
     alignSelf: "center",
     gap: space.md,

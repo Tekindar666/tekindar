@@ -38,3 +38,9 @@ test("ties the error to the field", () => {
   expect(message?.textContent).toBe("Pick one");
   expect(select.getAttribute("aria-invalid")).toBe("true");
 });
+
+test("plain hides the label but not from screen readers", () => {
+  render(<Select label="Place" plain value="fridge" onChange={() => {}} options={options} />);
+  expect(screen.getByRole("combobox", { name: "Place" })).toBeDefined();
+  expect(screen.queryByText("Place")).toBeNull();
+});

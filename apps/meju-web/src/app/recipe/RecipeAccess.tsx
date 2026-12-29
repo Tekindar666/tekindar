@@ -1,21 +1,36 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useLocale } from "../LocaleProvider";
-import Link from "next/link";
+import { Link, Loading, Screen, Text } from "@tekindar/styles";
+import NextLink from "next/link";
 import { Authenticated, AuthLoading, Unauthenticated } from "convex/react";
+import { useLocale } from "../LocaleProvider";
 
-export function RecipeAccess({ children }: { children: ReactNode }) {
+type Props = {
+  /** The page's title for screen readers, until the page itself is there. */
+  title: string;
+  /** Brings its own Screen. */
+  children: ReactNode;
+};
+
+export function RecipeAccess({ title, children }: Props) {
   const { m } = useLocale();
   return (
     <>
       <AuthLoading>
-        <output>{m.loading}</output>
+        <Screen title={title} hideTitle>
+          <Loading label={m.loading} />
+        </Screen>
       </AuthLoading>
       <Unauthenticated>
-        <p>
-          <Link href="/sign-in">{m.signIn}</Link> {m.signInPrompt}
-        </p>
+        <Screen title={title} hideTitle>
+          <Text>
+            <Link href="/sign-in" link={NextLink}>
+              {m.signIn}
+            </Link>{" "}
+            {m.signInPrompt}
+          </Text>
+        </Screen>
       </Unauthenticated>
       <Authenticated>{children}</Authenticated>
     </>

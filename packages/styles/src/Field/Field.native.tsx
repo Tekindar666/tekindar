@@ -25,7 +25,16 @@ type Props = FieldProps & {
 };
 
 /** Internal: the label, hint, error and input line that every form field shares. */
-export function Field({ label, hint, error, disabled = false, action, style, children }: Props) {
+export function Field({
+  label,
+  hint,
+  error,
+  disabled = false,
+  plain = false,
+  action,
+  style,
+  children,
+}: Props) {
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
@@ -42,11 +51,13 @@ export function Field({ label, hint, error, disabled = false, action, style, chi
   const lineWidth = 1 + (error ? 1 : 0) + (focused ? 1 : 0);
 
   return (
-    <View style={[styles.field, style]}>
+    <View style={[styles.field, !plain && styles.spaced, style]}>
       {/* Hidden, because the input itself already says it. */}
-      <NativeText aria-hidden style={[font("sm"), { color: colors.muted }]}>
-        {label}
-      </NativeText>
+      {!plain && (
+        <NativeText aria-hidden style={[font("sm"), { color: colors.muted }]}>
+          {label}
+        </NativeText>
+      )}
       <View style={styles.row}>
         <View style={[styles.control, disabled && styles.disabled]}>
           {children({
@@ -55,7 +66,9 @@ export function Field({ label, hint, error, disabled = false, action, style, chi
             onFocus: () => setFocused(true),
             onBlur: () => setFocused(false),
           })}
-          <View style={[styles.line, { height: lineWidth, backgroundColor: lineColor }]} />
+          {!plain && (
+            <View style={[styles.line, { height: lineWidth, backgroundColor: lineColor }]} />
+          )}
         </View>
         {action}
       </View>
@@ -67,7 +80,8 @@ export function Field({ label, hint, error, disabled = false, action, style, chi
           font("sm"),
           { color: error ? colors.danger : colors.muted },
           // Always one line high, so an error doesn't move the page.
-          { minHeight: fontSize.sm * lineHeight.body * fontScale },
+          !plain && { minHeight: fontSize.sm * lineHeight.body * fontScale },
+          plain && !message && styles.noMessage,
         ]}
       >
         {message}
@@ -77,10 +91,13 @@ export function Field({ label, hint, error, disabled = false, action, style, chi
 }
 
 const styles = StyleSheet.create({
-  field: { flexShrink: 1, gap: space.xs },
+  field: { flexShrink: 1 },
+  spaced: { gap: space.xs },
   row: { flexDirection: "row", alignItems: "flex-end", gap: space.md },
   control: { flex: 1, paddingBottom: 1 },
   // Gets thicker downwards, so the text stays where it is.
   line: { position: "absolute", top: "100%", left: 0, right: 0, marginTop: -1 },
   disabled: { opacity: opacity.disabled },
+  // An empty text is still one line high.
+  noMessage: { height: 0 },
 });

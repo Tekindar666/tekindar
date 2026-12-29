@@ -15,6 +15,12 @@ Also known as: input, text box, textarea, form field.
 
 <Preview file="text-field/multiline.tsx" />
 
+## Plain
+
+For a page that should read like a sheet of paper, such as a recipe form. The placeholder shows what goes where, so use it for fields people know well.
+
+<Preview file="text-field/plain.tsx" />
+
 ## Props
 
 | Prop          | Type                      | Default  |                                           |
@@ -27,10 +33,16 @@ Also known as: input, text box, textarea, form field.
 | `error`       | `string`                  |          | Takes the hint's place.                   |
 | `placeholder` | `string`                  |          |                                           |
 | `multiline`   | `boolean`                 | `false`  | Enter adds a line, and the field grows.   |
+| `rows`        | `number`                  | `3`      | How many lines high `multiline` starts.   |
+| `size`        | `"md"` or `"lg"`          | `"md"`   |                                           |
+| `plain`       | `boolean`                 | `false`  | Only the input, without label and line.   |
 | `disabled`    | `boolean`                 | `false`  |                                           |
 | `action`      | React nodes               |          | Shown beside the input, usually a Button. |
+| `ref`         | `Ref<TextFieldRef>`       |          | Has `focus()`, and nothing else.          |
 | `style`       | Placement                 |          |                                           |
 
-The line for the hint and error is always there, so an error doesn't move the page.
+- The line for the hint and error is always there, so an error doesn't move the page. With `plain`, it's only there when it says something.
+- With `plain`, screen readers still say the label, and only the text cursor shows the focus.
+- A multiline field grows with its text, up to 12 lines, or without a limit if you set `rows`. Browsers that don't support that yet, like Firefox before version 152, keep the starting height and scroll, and you can drag the field taller.
 
 In Expo, `onSubmit` runs on the keyboard's return key. The keyboard stays open, so you can type the next item.

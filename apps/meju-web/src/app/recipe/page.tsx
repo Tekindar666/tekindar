@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import NextLink from "next/link";
 import { matchingRecipes } from "@meju/i18n";
 import { useLocale } from "../LocaleProvider";
 import { useEffect, useState } from "react";
@@ -8,9 +8,21 @@ import { searchRecipes } from "./search";
 import { rankByPantry } from "./can-make";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { Button, ChronologicalList, ReadingPage } from "@meju/ui";
+import {
+  Button,
+  EmptyState,
+  Link,
+  List,
+  ListItem,
+  Screen,
+  Select,
+  Stack,
+  TextField,
+  Toggle,
+} from "@tekindar/styles";
 import { RecipeAccess } from "./RecipeAccess";
 import { RecipeDate } from "./RecipeDate";
+import styles from "./page.module.css";
 
 function RecipeList() {
   const { locale, m } = useLocale();
@@ -51,14 +63,9 @@ function RecipeList() {
         );
 
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <div
-          className={`flex min-w-0 flex-[1_1_16rem] items-center gap-3 ${canMake ? "invisible" : ""}`}
-        >
-          <label htmlFor="recipe-search" className="sr-only">
-            {m.searchRecipes}
-          </label>
+    <Screen title={m.recipes} hideTitle>
+      <div className={styles.filters}>
+        <div className={canMake ? `${styles.search} ${styles.hidden}` : styles.search}>
           <svg
             aria-hidden="true"
             width="20"
@@ -68,106 +75,103 @@ function RecipeList() {
             stroke="currentColor"
             strokeWidth="1.5"
             strokeLinecap="round"
-            className="shrink-0 opacity-50"
+            className={styles.icon}
           >
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m16 16 4 4" />
           </svg>
-          <input
-            id="recipe-search"
-            type="text"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
+          <TextField
+            label={m.searchRecipes}
             placeholder={m.searchPlaceholder}
-            className="ml-0 pl-0 min-h-11 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-xl text-[#dce1dc]"
+            plain
+            size="lg"
+            value={search}
+            onChange={setSearch}
+            style={{ flex: 1, minWidth: 0 }}
           />
         </div>
-        <div className="flex items-center gap-6">
-          <label className="group relative flex min-h-11 cursor-pointer items-center">
-            <input
-              type="checkbox"
-              checked={canMake}
-              onChange={(event) => setCanMake(event.target.checked)}
-              className="peer sr-only"
-            />
-            <span className="rounded-sm text-[#9aa89d] group-hover:underline peer-checked:text-[#dce1dc] peer-checked:underline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#dce1dc]">
-              {m.canMake}
-            </span>
-          </label>
+        <Stack direction="row" gap="lg" style={{ maxWidth: "100%" }}>
+          <Toggle on={canMake} onChange={setCanMake}>
+            {m.canMake}
+          </Toggle>
           {tags && tags.length > 0 && (
-            <div className={canMake ? "invisible" : undefined}>
-              <label htmlFor="recipe-tag" className="sr-only">
-                {m.filterByTag}
-              </label>
-              <select
-                id="recipe-tag"
+            <div className={canMake ? styles.hidden : undefined}>
+              <Select
+                label={m.filterByTag}
+                plain
                 value={tag}
-                onChange={(event) => setSelectedTag(event.target.value)}
-                className="min-h-11 max-w-full cursor-pointer rounded-md border-0 bg-transparent font-[inherit] text-base text-[#dce1dc] [color-scheme:dark]"
-              >
-                <option value="">{m.allTags}</option>
-                {tags.map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedTag}
+                options={[
+                  { value: "", label: m.allTags },
+                  ...tags.map((name) => ({ value: name, label: name })),
+                ]}
+              />
             </div>
           )}
-        </div>
+        </Stack>
       </div>
-      <output aria-live="polite">
-        {loading
-          ? canMake
-            ? m.checkingPantry
-            : searching
-              ? m.searchingRecipes
-              : m.loadingRecipes
-          : filtering && !pantryEmpty
-            ? matchingRecipes(locale, matches.length)
-            : null}
-      </output>
-      {pantryEmpty && (
-        <p>
-          {m.canMakeEmptyPantry} <Link href="/pantry">{m.addPantryItems}</Link>
-        </p>
-      )}
-      {canMake && !pantryEmpty && !loading && matches.length === 0 && <p>{m.noCanMake}</p>}
-      {searching && !loading && matches.length === 0 && <p>{m.noMatches}</p>}
-      {!filtering && !loading && results.length === 0 && tag && <p>{m.noTaggedRecipes}</p>}
-      {!filtering && !loading && results.length === 0 && !tag && (
-        <p>
-          {m.noRecipes} <Link href="/recipe/create">{m.createFirst}</Link>
-        </p>
-      )}
-      <ChronologicalList>
-        {matches.map(({ _id: id, _creationTime: createdAt, name }) => (
-          <li key={id}>
-            <Link href={`/recipe/${id}`}>{name}</Link>
-            <RecipeDate timestamp={createdAt} />
-          </li>
-        ))}
-      </ChronologicalList>
+      <div>
+        {/* Always there, because screen readers only announce changes in what they already know. */}
+        <output aria-live="polite" className={styles.status}>
+          {loading
+            ? canMake
+              ? m.checkingPantry
+              : searching
+                ? m.searchingRecipes
+                : m.loadingRecipes
+            : filtering && !pantryEmpty
+              ? matchingRecipes(locale, matches.length)
+              : null}
+        </output>
+        {pantryEmpty && (
+          <EmptyState
+            title={m.canMakeEmptyPantry}
+            action={
+              <Link href="/pantry" link={NextLink}>
+                {m.addPantryItems}
+              </Link>
+            }
+          />
+        )}
+        {canMake && !pantryEmpty && !loading && matches.length === 0 && (
+          <EmptyState title={m.noCanMake} />
+        )}
+        {searching && !loading && matches.length === 0 && <EmptyState title={m.noMatches} />}
+        {!filtering && !loading && results.length === 0 && tag && (
+          <EmptyState title={m.noTaggedRecipes} />
+        )}
+        {!filtering && !loading && results.length === 0 && !tag && (
+          <EmptyState
+            title={m.noRecipes}
+            action={
+              <Link href="/recipe/create" link={NextLink}>
+                {m.createFirst}
+              </Link>
+            }
+          />
+        )}
+        <List plain>
+          {matches.map(({ _id: id, _creationTime: createdAt, name }) => (
+            <ListItem key={id} title={name} href={`/recipe/${id}`} link={NextLink}>
+              <RecipeDate timestamp={createdAt} />
+            </ListItem>
+          ))}
+        </List>
+      </div>
       {!filtering && (status === "CanLoadMore" || status === "LoadingMore") && (
-        <Button
-          onClick={() => loadMore(30)}
-          disabled={status === "LoadingMore"}
-          style={{ marginTop: 24 }}
-        >
+        <Button onPress={() => loadMore(30)} loading={status === "LoadingMore"}>
           {status === "LoadingMore" ? m.loading : m.loadMore}
         </Button>
       )}
-    </>
+    </Screen>
   );
 }
 
 export default function RecipesPage() {
   const { m } = useLocale();
   return (
-    <ReadingPage aria-label={m.recipes}>
-      <RecipeAccess>
-        <RecipeList />
-      </RecipeAccess>
-    </ReadingPage>
+    <RecipeAccess title={m.recipes}>
+      <RecipeList />
+    </RecipeAccess>
   );
 }

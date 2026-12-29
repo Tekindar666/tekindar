@@ -13,8 +13,9 @@ export default function CreateRecipePage() {
   const router = useRouter();
 
   return (
-    <RecipeAccess>
+    <RecipeAccess title={m.create}>
       <RecipeForm
+        title={m.create}
         submitLabel={m.saveRecipe}
         showTags
         onSave={async (values, tags) => {

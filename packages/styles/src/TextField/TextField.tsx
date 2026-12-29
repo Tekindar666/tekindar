@@ -1,6 +1,6 @@
 "use client";
 
-import type { KeyboardEvent } from "react";
+import { useImperativeHandle, useRef, type KeyboardEvent } from "react";
 import { Field } from "../Field/Field";
 import styles from "./TextField.module.css";
 import type { TextFieldProps } from "./TextField.types";
@@ -11,8 +11,14 @@ export function TextField({
   onSubmit,
   placeholder,
   multiline = false,
+  rows,
+  size = "md",
+  ref,
   ...field
 }: TextFieldProps) {
+  const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
+  useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }), []);
+
   function submitOnEnter(event: KeyboardEvent) {
     if (event.key !== "Enter" || !onSubmit) return;
     event.preventDefault();
@@ -27,8 +33,11 @@ export function TextField({
         multiline ? (
           <textarea
             {...control}
-            className={`${control.className} ${styles.multiline}`}
-            rows={3}
+            ref={inputRef}
+            className={`${control.className} ${styles.text} ${styles.multiline}`}
+            data-size={size}
+            rows={rows ?? 3}
+            style={rows ? { minHeight: `${rows}lh`, maxHeight: "none" } : undefined}
             placeholder={placeholder}
             value={value}
             onChange={(event) => onChange(event.target.value)}
@@ -36,6 +45,9 @@ export function TextField({
         ) : (
           <input
             {...control}
+            ref={inputRef}
+            className={`${control.className} ${styles.text}`}
+            data-size={size}
             type="text"
             autoComplete="off"
             placeholder={placeholder}

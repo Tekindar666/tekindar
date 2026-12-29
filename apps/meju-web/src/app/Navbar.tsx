@@ -1,20 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FluidNav, tokens } from "@meju/ui";
+import { Nav } from "@tekindar/styles";
 import { AuthBar } from "./AuthBar";
 import { languageNames, locales } from "@meju/i18n";
 import { useLocale } from "./LocaleProvider";
 import styles from "./Navbar.module.css";
-
-const languageStyle: CSSProperties & Record<`--${string}`, string> = {
-  "--language-text": tokens.color.foreground,
-  "--language-muted": tokens.color.muted,
-  "--language-pill": tokens.color.navigationPill,
-  "--language-background": tokens.color.background,
-};
 
 function LanguageSelector() {
   const { locale, setLocale, m } = useLocale();
@@ -51,7 +44,6 @@ function LanguageSelector() {
     <div
       ref={containerRef}
       className={styles.languages}
-      style={languageStyle}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") setOpen(true);
       }}
@@ -65,7 +57,7 @@ function LanguageSelector() {
       <button
         ref={triggerRef}
         type="button"
-        className={styles.language}
+        className={`${styles.item} ${styles.language}`}
         aria-label={`${m.language}: ${languageNames[locale]}`}
         aria-expanded={open}
         aria-controls={optionsId}
@@ -80,7 +72,7 @@ function LanguageSelector() {
             <li key={value}>
               <button
                 type="button"
-                className={styles.languageOption}
+                className={`${styles.item} ${styles.language}`}
                 aria-label={languageNames[value]}
                 onClick={() => {
                   setLocale(value);
@@ -152,8 +144,8 @@ export function Navbar() {
           : null;
 
   return (
-    <header ref={headerRef} className={styles.header} style={languageStyle}>
-      <Link href="/" className={styles.name} style={{ color: tokens.color.foreground }}>
+    <header ref={headerRef} className={styles.header}>
+      <Link href="/" className={styles.name}>
         Meju
       </Link>
       <button
@@ -180,13 +172,13 @@ export function Navbar() {
       </button>
       <div id={menuId} className={styles.controls} data-open={menuOpen}>
         <div className={styles.desktopNav}>
-          <FluidNav activeHref={activeHref}>
-            {items.map(({ href, label }) => (
-              <Link key={href} href={href} aria-current={activeHref === href ? "page" : undefined}>
-                {label}
-              </Link>
-            ))}
-          </FluidNav>
+          <Nav
+            items={items}
+            current={activeHref}
+            label={m.navigation}
+            link={Link}
+            style={{ margin: 0 }}
+          />
         </div>
         <nav className={styles.mobileNav} aria-label={m.navigation}>
           {items.map(({ href, label }) => (
@@ -200,7 +192,7 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
-        <div className={styles.accountGroup} style={languageStyle}>
+        <div className={styles.accountGroup}>
           <AuthBar onNavigate={() => setMenuPath(null)} />
           <LanguageSelector />
         </div>

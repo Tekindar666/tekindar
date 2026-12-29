@@ -1,8 +1,9 @@
 "use client";
 
 import { use } from "react";
+import { Link, Loading, Screen } from "@tekindar/styles";
+import NextLink from "next/link";
 import { useLocale } from "../../../LocaleProvider";
-import Link from "next/link";
 import { useMutation, useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { api } from "@convex/_generated/api";
@@ -16,18 +17,27 @@ function EditRecipe({ id }: { id: string }) {
   const updateRecipe = useMutation(api.recipes.update);
   const router = useRouter();
 
-  if (recipe === undefined || tags === undefined) return <output>{m.loadingRecipe}</output>;
-  if (recipe === null)
+  if (recipe === undefined || tags === undefined) {
     return (
-      <main>
-        <h1>{m.notFound}</h1>
-        <Link href="/recipe">{m.allRecipes}</Link>
-      </main>
+      <Screen title={m.editRecipe} hideTitle>
+        <Loading label={m.loadingRecipe} />
+      </Screen>
     );
+  }
+  if (recipe === null) {
+    return (
+      <Screen title={m.notFound}>
+        <Link href="/recipe" link={NextLink}>
+          {m.allRecipes}
+        </Link>
+      </Screen>
+    );
+  }
 
   return (
     <RecipeForm
       key={id}
+      title={m.editRecipe}
       initialRecipe={recipe}
       initialTags={tags}
       showTags
@@ -42,9 +52,10 @@ function EditRecipe({ id }: { id: string }) {
 }
 
 export default function EditRecipePage({ params }: { params: Promise<{ id: string }> }) {
+  const { m } = useLocale();
   const { id } = use(params);
   return (
-    <RecipeAccess>
+    <RecipeAccess title={m.editRecipe}>
       <EditRecipe key={id} id={id} />
     </RecipeAccess>
   );

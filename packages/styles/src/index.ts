@@ -14,6 +14,7 @@ export { Toggle } from "./Toggle/Toggle";
 export { Menu } from "./Menu/Menu";
 
 export { TextField } from "./TextField/TextField";
+export type { TextFieldRef } from "./TextField/TextField.types";
 export { NumberField } from "./NumberField/NumberField";
 export { Select } from "./Select/Select";
 export { Choice } from "./Choice/Choice";

@@ -1,8 +1,10 @@
 import { render, screen, userEvent } from "@testing-library/react-native";
-import { useState } from "react";
-import { AccessibilityInfo } from "react-native";
+import { createRef, useState } from "react";
+import { AccessibilityInfo, Dimensions } from "react-native";
 import { Theme } from "../Theme/Theme";
+import { fontSize, lineHeight } from "../tokens";
 import { TextField } from "./TextField";
+import type { TextFieldRef } from "./TextField.types";
 
 test("onChange gives the text", async () => {
   const onChange = jest.fn();
@@ -66,4 +68,35 @@ test("can't be typed in while disabled", async () => {
   });
   await userEvent.type(screen.getByLabelText("Name"), "tofu");
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test("plain hides the label but not from screen readers, and still shows an error", async () => {
+  const field = { label: "Name", plain: true, value: "", onChange: () => {} };
+  await render(<TextField {...field} />, { wrapper: Theme });
+  expect(screen.getByLabelText("Name")).toBeOnTheScreen();
+  expect(screen.queryByText("Name", { includeHiddenElements: true })).toBeNull();
+
+  await screen.rerender(<TextField {...field} error="Type a name" />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Type a name");
+});
+
+test("rows sets the height of a multiline field, for its size", async () => {
+  await render(
+    <TextField label="Steps" multiline rows={8} size="lg" value="" onChange={() => {}} />,
+    { wrapper: Theme },
+  );
+  const { fontScale } = Dimensions.get("window");
+  expect(screen.getByLabelText("Steps")).toHaveStyle({
+    fontSize: fontSize.xl,
+    minHeight: 8 * fontSize.xl * lineHeight.body * fontScale,
+  });
+});
+
+test("ref only focuses", async () => {
+  const ref = createRef<TextFieldRef>();
+  await render(<TextField label="Name" ref={ref} value="" onChange={() => {}} />, {
+    wrapper: Theme,
+  });
+  expect(Object.keys(ref.current ?? {})).toEqual(["focus"]);
+  expect(() => ref.current?.focus()).not.toThrow();
 });

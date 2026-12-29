@@ -1,18 +1,8 @@
-@layer theme, base, components, utilities;
-@import "tailwindcss/theme.css" layer(theme);
-@import "tailwindcss/utilities.css" layer(utilities);
-
 * {
   box-sizing: border-box;
 }
 
-html,
+/* Theme sets the font for the app. This is for what Clerk puts outside of it, like the account menu. */
 body {
-  min-height: 100%;
-}
-
-body {
-  margin: 0;
-  background: #171b18;
   font-family: system-ui, sans-serif;
 }
