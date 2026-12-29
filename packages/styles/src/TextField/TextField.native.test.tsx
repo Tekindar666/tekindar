@@ -2,7 +2,7 @@ import { render, screen, userEvent } from "@testing-library/react-native";
 import { createRef, useState } from "react";
 import { AccessibilityInfo, Dimensions } from "react-native";
 import { Theme } from "../Theme/Theme";
-import { fontSize, lineHeight } from "../tokens";
+import { fontSize, lineHeight, palettes } from "../tokens";
 import { TextField } from "./TextField";
 import type { TextFieldRef } from "./TextField.types";
 
@@ -78,6 +78,26 @@ test("plain hides the label but not from screen readers, and still shows an erro
 
   await screen.rerender(<TextField {...field} error="Type a name" />);
   expect(screen.getByRole("alert")).toHaveTextContent("Type a name");
+});
+
+test("verbatim turns off capitals and corrections", async () => {
+  const field = { label: "Tag", value: "", onChange: () => {} };
+  await render(<TextField {...field} />, { wrapper: Theme });
+  expect(screen.getByLabelText("Tag")).not.toHaveProp("autoCapitalize");
+  expect(screen.getByLabelText("Tag")).not.toHaveProp("autoCorrect");
+
+  await screen.rerender(<TextField {...field} verbatim />);
+  expect(screen.getByLabelText("Tag")).toHaveProp("autoCapitalize", "none");
+  expect(screen.getByLabelText("Tag")).toHaveProp("autoCorrect", false);
+});
+
+test("the text cursor has the theme's color", async () => {
+  await render(
+    <Theme palette="still" mode="dark">
+      <TextField label="Name" value="" onChange={() => {}} />
+    </Theme>,
+  );
+  expect(screen.getByLabelText("Name")).toHaveProp("selectionColor", palettes.still.dark.muted);
 });
 
 test("rows sets the height of a multiline field, for its size", async () => {

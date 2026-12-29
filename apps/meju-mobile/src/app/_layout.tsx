@@ -1,10 +1,12 @@
 import { ClerkProvider, useAuth } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
+import { Theme } from "@tekindar/styles";
+import { radius, space } from "@tekindar/styles/src/tokens";
 import { ConvexReactClient } from "convex/react";
 import { ConvexProviderWithClerk } from "convex/react-clerk";
 import { Tabs } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { tokens } from "../theme";
+import { colors } from "../colors";
 import { LocaleProvider, useAppLocale } from "../locale-context";
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY;
@@ -22,9 +24,11 @@ const convex = new ConvexReactClient(convexUrl);
 
 export default function RootLayout() {
   return (
-    <LocaleProvider>
-      <AppLayout />
-    </LocaleProvider>
+    <Theme palette="still" mode="dark">
+      <LocaleProvider>
+        <AppLayout />
+      </LocaleProvider>
+    </Theme>
   );
 }
 
@@ -37,24 +41,24 @@ function AppLayout() {
         <StatusBar style="light" />
         <Tabs
           screenOptions={{
-            sceneStyle: { backgroundColor: tokens.color.background },
-            headerStyle: { backgroundColor: tokens.color.background },
-            headerTintColor: tokens.color.foreground,
+            sceneStyle: { backgroundColor: colors.background },
+            headerStyle: { backgroundColor: colors.background },
+            headerTintColor: colors.foreground,
             headerTitleStyle: { fontSize: 18, fontWeight: "600" },
             headerShadowVisible: false,
             tabBarStyle: {
-              backgroundColor: tokens.color.background,
-              borderTopColor: tokens.color.border,
+              backgroundColor: colors.background,
+              borderTopColor: colors.line,
             },
-            tabBarActiveTintColor: tokens.color.foreground,
-            tabBarInactiveTintColor: tokens.color.muted,
+            tabBarActiveTintColor: colors.foreground,
+            tabBarInactiveTintColor: colors.muted,
             tabBarLabelStyle: { fontSize: 14, fontWeight: "600" },
             tabBarIconStyle: { display: "none" },
             tabBarItemStyle: {
-              borderRadius: tokens.radius.pill,
-              marginHorizontal: tokens.spacing[1],
-              marginVertical: tokens.spacing[1],
-              paddingVertical: tokens.spacing[2],
+              borderRadius: radius.full,
+              marginHorizontal: space.xs,
+              marginVertical: space.xs,
+              paddingVertical: space.sm,
             },
           }}
         >

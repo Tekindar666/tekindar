@@ -1,11 +1,11 @@
 import { useClerk } from "@clerk/expo";
 import { AuthView, UserButton } from "@clerk/expo/native-components";
+import { Button, Stack, Text } from "@tekindar/styles";
 import { useEffect, useState } from "react";
-import { Modal, View } from "react-native";
+import { Modal, StyleSheet, View } from "react-native";
+import { colors } from "../colors";
 import { useAppLocale } from "../locale-context";
-import { layoutStyles } from "../theme";
 import type { AccountAuthProps } from "./account-auth";
-import { AppButton, AppText } from "./app-ui";
 
 export default function NativeAccountAuth({ isSignedIn }: AccountAuthProps) {
   const { m } = useAppLocale();
@@ -26,30 +26,38 @@ export default function NativeAccountAuth({ isSignedIn }: AccountAuthProps) {
 
   return (
     <>
-      <View style={layoutStyles.group}>
+      <Stack>
         {isSignedIn ? (
           <>
             <UserButton />
-            <AppText variant="muted">{m.manageAccount}</AppText>
+            <Text size="sm" muted>
+              {m.manageAccount}
+            </Text>
           </>
         ) : (
           <>
-            <AppText variant="muted">{m.signInToSave}</AppText>
-            <AppButton title={m.signIn} onPress={() => openAuth("signIn")} />
-            <AppButton title={m.createAccount} onPress={() => openAuth("signUp")} />
+            <Text size="sm" muted>
+              {m.signInToSave}
+            </Text>
+            <Button onPress={() => openAuth("signIn")}>{m.signIn}</Button>
+            <Button onPress={() => openAuth("signUp")}>{m.createAccount}</Button>
           </>
         )}
-      </View>
+      </Stack>
       <Modal
         visible={isAuthOpen}
         animationType="slide"
         presentationStyle="pageSheet"
         onRequestClose={() => setIsAuthOpen(false)}
       >
-        <View style={layoutStyles.screen}>
+        <View style={styles.auth}>
           <AuthView key={authMode} mode={authMode} onDismiss={() => setIsAuthOpen(false)} />
         </View>
       </Modal>
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  auth: { flex: 1, backgroundColor: colors.background },
+});

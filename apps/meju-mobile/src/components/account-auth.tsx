@@ -1,8 +1,7 @@
+import { Loading } from "@tekindar/styles";
 import { isRunningInExpoGo } from "expo";
 import { lazy, Suspense } from "react";
-import { ActivityIndicator } from "react-native";
 import { useAppLocale } from "../locale-context";
-import { tokens } from "../theme";
 
 export type AccountAuthProps = { isSignedIn: boolean };
 
@@ -16,11 +15,7 @@ const AuthControls = lazy(
 export function AccountAuth(props: AccountAuthProps) {
   const { m } = useAppLocale();
   return (
-    <Suspense
-      fallback={
-        <ActivityIndicator color={tokens.color.muted} accessibilityLabel={m.loadingAccount} />
-      }
-    >
+    <Suspense fallback={<Loading label={m.loadingAccount} />}>
       <AuthControls {...props} />
     </Suspense>
   );

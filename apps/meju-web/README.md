@@ -16,8 +16,6 @@ A meal-planning app for choosing what to cook from ingredients at home.
 
 The web app is made with [`@tekindar/styles`](../../packages/styles/), always in the dark version of its `still` palette (`src/app/layout.tsx`). What the library doesn't have, like the header and the ingredient sidebar, has its own CSS module that uses the library's `--ts-…` variables. Clerk's forms and account menu get the same colors in `src/app/AppProviders.tsx`.
 
-The mobile app still takes its colors from `packages/meju-ui`.
-
 ## Languages
 
 English and Simplified Chinese (`zh-CN`) interface text lives in `packages/meju-i18n/src/index.ts`, shared by web and mobile. Chinese messages must have the same keys as English; TypeScript checks this.

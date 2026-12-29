@@ -13,6 +13,8 @@ export type TextFieldProps = FieldProps & {
   /** With `multiline`: how many lines high it starts. Defaults to 3, and then stops growing at 12. */
   rows?: number;
   size?: "md" | "lg";
+  /** Keeps the text as typed: no automatic capitals or corrections. For names, tags and searches. */
+  verbatim?: boolean;
   /** Shown beside the input, usually a Button. */
   action?: ReactNode;
   ref?: Ref<TextFieldRef>;

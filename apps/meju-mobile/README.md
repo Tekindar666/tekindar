@@ -79,23 +79,29 @@ If LAN connectivity is blocked, try `npx expo start --dev-client --tunnel` (Expo
 
 React/TypeScript edits refresh without rebuilding. Rebuild after native dependencies or native configuration change.
 
-## Styling
+## Looks
 
-React Native styles import the web's shared color, spacing, and radius tokens from `packages/ui/src/tokens.ts`. Typography follows the web's system-font policy, using the native system font with matching sizes and weights; different operating systems may render different fonts.
+The app is made with [`@tekindar/styles`](../../packages/styles/), always in the dark version of its `still` palette. `src/app/_layout.tsx` has the `Theme`. The navigation takes the same colors from `src/colors.ts`.
 
-`src/theme.ts` and `src/components/app-ui.tsx` provide the native text, screen, input, and button styles. Clerk's native views use `clerk-theme.json`, whose colors mirror the shared tokens. Keep that JSON in sync when changing the palette. Clerk theme and app appearance configuration changes require a new native build; ordinary React Native style changes update through Metro.
+`src/components/status.tsx` is for text that TalkBack should read out when it changes, which the library's `Text` doesn't do.
+
+Clerk's native views get their colors from `clerk-theme.json`, a copy of that palette. Change it together with the palette. It's built into the app, so it needs a new native build. Other style changes update through Metro.
 
 ## Languages
 
-Settings includes a themed dropdown for English and Simplified Chinese. The choice is saved on the device with AsyncStorage and updates navigation and app-owned screens immediately. Before a choice is saved, the app follows the device's preferred supported language, with English as the fallback.
+Settings has a list to pick English or Simplified Chinese from. The choice is saved on the device with AsyncStorage and updates navigation and app-owned screens immediately. Before a choice is saved, the app follows the device's preferred supported language, with English as the fallback.
 
 Recipe content is not translated. Clerk's native authentication and account views manage their own localization separately.
 
 To check on a device, switch languages in Settings, visit each tab and a recipe, then close and reopen the app to confirm the choice persists. Check the signed-out prompts too.
 
+## Tests
+
+`pnpm --filter meju-mobile test` covers the recipe form (adding rows, what gets saved, errors, saving twice) and picking a language. The setup is in `jest.config.js`, like in `packages/styles`.
+
 ## Checks
 
 ```sh
-npm run lint --workspace=mobile
-npm run typecheck --workspace=mobile
+pnpm --filter meju-mobile lint
+pnpm --filter meju-mobile typecheck
 ```

@@ -1,11 +1,10 @@
 import { useHostedAuth, type HostedAuthMode } from "@clerk/expo/hosted-auth";
+import { Button, Stack, Text } from "@tekindar/styles";
 import { makeRedirectUri } from "expo-auth-session";
 import { useRef, useState } from "react";
-import { View } from "react-native";
 import { useAppLocale } from "../locale-context";
-import { layoutStyles } from "../theme";
 import type { AccountAuthProps } from "./account-auth";
-import { AppButton, AppText } from "./app-ui";
+import { Status } from "./status";
 
 export default function HostedAccountAuth({ isSignedIn }: AccountAuthProps) {
   const { m } = useAppLocale();
@@ -33,36 +32,26 @@ export default function HostedAccountAuth({ isSignedIn }: AccountAuthProps) {
   }
 
   if (isSignedIn) {
-    return <AppText variant="muted">{m.accountManagementInBuild}</AppText>;
+    return (
+      <Text size="sm" muted>
+        {m.accountManagementInBuild}
+      </Text>
+    );
   }
 
   return (
-    <View style={layoutStyles.group}>
-      <AppText variant="muted">{m.signInToSave}</AppText>
-      <AppButton
-        title={m.signIn}
-        disabled={isOpening}
-        onPress={() => {
-          void openAuth("sign-in");
-        }}
-      />
-      <AppButton
-        title={m.createAccount}
-        disabled={isOpening}
-        onPress={() => {
-          void openAuth("sign-up");
-        }}
-      />
-      {isOpening ? (
-        <AppText variant="muted" accessibilityLiveRegion="polite">
-          {m.openingAuth}
-        </AppText>
-      ) : null}
-      {error ? (
-        <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-          {error}
-        </AppText>
-      ) : null}
-    </View>
+    <Stack>
+      <Text size="sm" muted>
+        {m.signInToSave}
+      </Text>
+      <Button disabled={isOpening} onPress={() => void openAuth("sign-in")}>
+        {m.signIn}
+      </Button>
+      <Button disabled={isOpening} onPress={() => void openAuth("sign-up")}>
+        {m.createAccount}
+      </Button>
+      {isOpening && <Status>{m.openingAuth}</Status>}
+      {error && <Status isError>{error}</Status>}
+    </Stack>
   );
 }

@@ -1,13 +1,14 @@
 import { detectLocale, messages, type Locale } from "@meju/i18n";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Loading, Screen } from "@tekindar/styles";
 import { useLocales } from "expo-localization";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { ActivityIndicator, View } from "react-native";
 import { readLanguage, saveLanguage } from "./locale-preference";
-import { layoutStyles, tokens } from "./theme";
 
 type LanguageContext = {
   locale: Locale;
+  /** The language picked in Settings. Null while the app follows the device. */
+  savedLocale: Locale | null;
   m: (typeof messages)[Locale];
   setLocale: (locale: Locale) => Promise<void>;
   loadFailed: boolean;
@@ -17,17 +18,17 @@ const LocaleContext = createContext<LanguageContext | null>(null);
 
 export function LocaleProvider({ children }: { children: ReactNode }) {
   const deviceLocale = detectLocale(useLocales().map(({ languageTag }) => languageTag));
-  const [preference, setPreference] = useState<Locale | null>(null);
+  const [savedLocale, setSavedLocale] = useState<Locale | null>(null);
   const [ready, setReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
-  const locale = preference ?? deviceLocale;
+  const locale = savedLocale ?? deviceLocale;
 
   useEffect(() => {
     let active = true;
     void readLanguage(AsyncStorage)
       .then(
         (saved) => {
-          if (active) setPreference(saved);
+          if (active) setSavedLocale(saved);
         },
         () => {
           if (active) setLoadFailed(true);
@@ -43,22 +44,22 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
 
   async function setLocale(next: Locale) {
     await saveLanguage(AsyncStorage, next);
-    setPreference(next);
+    setSavedLocale(next);
     setLoadFailed(false);
   }
 
-  if (!ready)
+  const m = messages[locale];
+
+  if (!ready) {
     return (
-      <View style={layoutStyles.loading}>
-        <ActivityIndicator
-          color={tokens.color.muted}
-          accessibilityLabel={messages[locale].loading}
-        />
-      </View>
+      <Screen title={m.recipes} hideTitle>
+        <Loading label={m.loading} />
+      </Screen>
     );
+  }
 
   return (
-    <LocaleContext.Provider value={{ locale, m: messages[locale], setLocale, loadFailed }}>
+    <LocaleContext.Provider value={{ locale, savedLocale, m, setLocale, loadFailed }}>
       {children}
     </LocaleContext.Provider>
   );

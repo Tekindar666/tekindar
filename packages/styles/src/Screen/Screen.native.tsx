@@ -55,7 +55,8 @@ const styles = StyleSheet.create({
     gap: space.md,
     width: "100%",
     maxWidth: size.screen + 2 * space.lg,
-    paddingTop: space.xxl,
+    // Less than on the web, because the header or the safe area above it leaves room too.
+    paddingTop: space.lg,
     paddingHorizontal: space.lg,
   },
 });

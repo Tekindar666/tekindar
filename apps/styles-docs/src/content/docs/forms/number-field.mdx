@@ -25,6 +25,7 @@ Also known as: number input, numeric input, quantity.
 | `disabled`    | `boolean`                         | `false`  |                                            |
 | `style`       | Placement                         |          |                                            |
 
-- `onChange` also gives `null` while the text isn't a number yet, like a single `-`.
 - Negative numbers and decimals are allowed. Check limits yourself and show them with `error`.
-- In Expo, decimals need a dot. `1,5` gives `null`.
+- On the web, text that isn't a number, like a single `-`, counts as empty. The browser doesn't submit a form with it. In Expo, `onChange` gives `NaN` for it, so you can show an `error`.
+- In Expo, decimals can have a dot or a comma, so `1,000` is one.
+- The number pad on an iPhone has no minus, so negative numbers can't be typed there.

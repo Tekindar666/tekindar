@@ -1,16 +1,16 @@
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { Button, EmptyState, List, ListItem, Loading, Screen, TextField } from "@tekindar/styles";
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
-import { FlatList, StyleSheet, TextInput, View } from "react-native";
-import { AppButton, AppText } from "../components/app-ui";
 import { RequireAccount } from "../components/require-account";
+import { Status } from "../components/status";
 import { useAppLocale } from "../locale-context";
-import { layoutStyles, tokens } from "../theme";
 
 export default function PantryPage() {
+  const { m } = useAppLocale();
   return (
-    <RequireAccount>
+    <RequireAccount title={m.pantry}>
       <PantryList />
     </RequireAccount>
   );
@@ -22,88 +22,69 @@ function PantryList() {
   const addItem = useMutation(api.pantry.add);
   const removeItem = useMutation(api.pantry.remove);
   const [draft, setDraft] = useState("");
-  const [error, setError] = useState("");
+  const [addError, setAddError] = useState("");
+  const [removeError, setRemoveError] = useState("");
+
+  function clearErrors() {
+    setAddError("");
+    setRemoveError("");
+  }
 
   async function handleAdd() {
     const name = draft.trim();
     if (!name) return;
-    setError("");
+    clearErrors();
     setDraft("");
     try {
       await addItem({ name });
     } catch {
       setDraft(name);
-      setError(m.pantryAddError);
+      setAddError(m.pantryAddError);
     }
   }
 
   async function handleRemove(itemId: Id<"pantryItems">) {
-    setError("");
+    clearErrors();
     try {
       await removeItem({ itemId });
     } catch {
-      setError(m.pantryRemoveError);
+      setRemoveError(m.pantryRemoveError);
     }
   }
 
   return (
-    <FlatList
-      style={layoutStyles.screen}
-      contentContainerStyle={layoutStyles.content}
-      keyboardShouldPersistTaps="handled"
-      data={items ?? []}
-      keyExtractor={({ _id }) => _id}
-      ListHeaderComponent={
-        <View style={layoutStyles.field}>
-          <TextInput
-            accessibilityLabel={m.pantryItemName}
-            placeholder={m.pantryPlaceholder}
-            placeholderTextColor={tokens.color.muted}
-            selectionColor={tokens.color.muted}
-            keyboardAppearance="dark"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="done"
-            submitBehavior="submit"
-            style={layoutStyles.input}
-            value={draft}
-            onChangeText={setDraft}
-            onSubmitEditing={() => void handleAdd()}
-          />
-          {error ? (
-            <AppText accessibilityRole="alert" accessibilityLiveRegion="polite">
-              {error}
-            </AppText>
-          ) : null}
-        </View>
-      }
-      renderItem={({ item: { _id: id, name } }) => (
-        <View style={styles.row}>
-          <AppText style={styles.name}>{name}</AppText>
-          <AppButton
-            title={m.removePantryItem}
-            accessibilityLabel={`${m.removePantryItem} ${name}`}
-            onPress={() => void handleRemove(id)}
-          />
-        </View>
+    <Screen title={m.pantry} hideTitle>
+      <TextField
+        label={m.pantryItemName}
+        placeholder={m.pantryPlaceholder}
+        plain
+        size="lg"
+        verbatim
+        value={draft}
+        onChange={setDraft}
+        onSubmit={() => void handleAdd()}
+        error={addError}
+      />
+      {removeError && <Status isError>{removeError}</Status>}
+      {items === undefined ? (
+        <Loading label={m.loadingPantry} />
+      ) : items.length === 0 ? (
+        <EmptyState title={m.pantryEmpty} />
+      ) : (
+        <List>
+          {items.map(({ _id: id, name }) => (
+            <ListItem key={id} title={name}>
+              <Button
+                variant="quiet"
+                label={`${m.removePantryItem} ${name}`}
+                onPress={() => void handleRemove(id)}
+              >
+                {m.removePantryItem}
+              </Button>
+            </ListItem>
+          ))}
+        </List>
       )}
-      ListEmptyComponent={
-        items === undefined ? (
-          <AppText variant="muted">{m.loadingPantry}</AppText>
-        ) : (
-          <AppText>{m.pantryEmpty}</AppText>
-        )
-      }
-    />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: tokens.spacing[4],
-  },
-  name: { flex: 1 },
-});

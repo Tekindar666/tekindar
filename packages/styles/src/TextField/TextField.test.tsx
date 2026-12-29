@@ -90,6 +90,22 @@ test("plain hides the label but not from screen readers, and still shows an erro
   expect(screen.getByRole("alert").textContent).toBe("Type a name");
 });
 
+test.each([false, true])(
+  "verbatim turns off capitals and corrections, multiline: %s",
+  (multiline) => {
+    const field = { label: "Tag", multiline, value: "", onChange: () => {} };
+    const { rerender } = render(<TextField {...field} />);
+    const input = screen.getByLabelText("Tag");
+    expect(input.getAttribute("autocapitalize")).toBeNull();
+    expect(input.getAttribute("autocorrect")).toBeNull();
+
+    rerender(<TextField {...field} verbatim />);
+    expect(input.getAttribute("autocapitalize")).toBe("none");
+    expect(input.getAttribute("autocorrect")).toBe("off");
+    expect(input.getAttribute("spellcheck")).toBe("false");
+  },
+);
+
 test("rows sets the height of a multiline field", () => {
   render(<TextField label="Steps" multiline rows={8} value="" onChange={() => {}} />);
   expect(screen.getByLabelText<HTMLTextAreaElement>("Steps").rows).toBe(8);

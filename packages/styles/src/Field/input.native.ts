@@ -6,6 +6,8 @@ export function useInputLook() {
   const { colors, scheme } = useTheme();
   return {
     keyboardAppearance: scheme,
+    // The text cursor, which is blue by default.
+    selectionColor: colors.muted,
     // The muted color at 70%, like the web version.
     placeholderTextColor: `${colors.muted}b3`,
     style: {

@@ -1,8 +1,8 @@
 import { Stack } from "expo-router";
+import { colors } from "../../colors";
 import { RecipeHeader } from "../../components/recipe-header";
 import { RequireAccount } from "../../components/require-account";
 import { useRecipeLocale } from "../../recipe-context";
-import { tokens } from "../../theme";
 
 function renderRecipeHeader() {
   return <RecipeHeader />;
@@ -17,12 +17,12 @@ function renderEditHeader({ route }: { route: { params?: object } }) {
 export default function RecipeStack() {
   const { m } = useRecipeLocale();
   return (
-    <RequireAccount safeAreaEdges={["top", "left", "right"]}>
+    <RequireAccount title={m.recipes}>
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: tokens.color.background },
-          headerTintColor: tokens.color.foreground,
-          contentStyle: { backgroundColor: tokens.color.background },
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.foreground,
+          contentStyle: { backgroundColor: colors.background },
         }}
       >
         <Stack.Screen name="index" options={{ title: m.recipes }} />

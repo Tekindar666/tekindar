@@ -1,11 +1,10 @@
 import { useAuth, useClerk, useUser } from "@clerk/expo";
-import { useState } from "react";
+import { Button, Heading, Loading, Screen, Stack, Text } from "@tekindar/styles";
 import { useConvexAuth } from "convex/react";
-import { ActivityIndicator, View } from "react-native";
+import { useState } from "react";
 import { AccountAuth } from "../components/account-auth";
-import { AppButton, AppScreen, AppText } from "../components/app-ui";
-import { layoutStyles, tokens } from "../theme";
 import { LanguageSelect } from "../components/language-select";
+import { Status } from "../components/status";
 import { useAppLocale } from "../locale-context";
 
 export default function SettingsPage() {
@@ -31,41 +30,33 @@ export default function SettingsPage() {
 
   if (!isLoaded) {
     return (
-      <View style={layoutStyles.loading}>
-        <ActivityIndicator color={tokens.color.muted} accessibilityLabel={m.loadingAccount} />
-      </View>
+      <Screen title={m.settings} hideTitle>
+        <Loading label={m.loadingAccount} />
+      </Screen>
     );
   }
 
   return (
-    <AppScreen>
+    <Screen title={m.settings} hideTitle>
       <LanguageSelect />
-      <AppText variant="heading" accessibilityRole="header">
-        {m.account}
-      </AppText>
+      <Heading>{m.account}</Heading>
       <AccountAuth isSignedIn={isSignedIn} />
-      {isSignedIn ? (
-        <View style={layoutStyles.group}>
-          <AppText>
-            {user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? m.signedIn}
-          </AppText>
-          <AppText variant="muted" accessibilityLiveRegion="polite">
+      {isSignedIn && (
+        <Stack>
+          <Text>{user?.fullName ?? user?.primaryEmailAddress?.emailAddress ?? m.signedIn}</Text>
+          <Status>
             {isConnecting
               ? m.connectingAccount
               : isAuthenticated
                 ? m.connectedAccount
                 : m.accountConnectionError}
-          </AppText>
-          <AppButton
-            title={isSigningOut ? m.signingOut : m.signOut}
-            disabled={isSigningOut}
-            onPress={() => {
-              void handleSignOut();
-            }}
-          />
-        </View>
-      ) : null}
-      {error ? <AppText accessibilityRole="alert">{error}</AppText> : null}
-    </AppScreen>
+          </Status>
+          <Button onPress={() => void handleSignOut()} loading={isSigningOut}>
+            {isSigningOut ? m.signingOut : m.signOut}
+          </Button>
+        </Stack>
+      )}
+      {error && <Status isError>{error}</Status>}
+    </Screen>
   );
 }

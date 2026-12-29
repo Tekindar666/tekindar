@@ -36,6 +36,7 @@ For a page that should read like a sheet of paper, such as a recipe form. The pl
 | `rows`        | `number`                  | `3`      | How many lines high `multiline` starts.   |
 | `size`        | `"md"` or `"lg"`          | `"md"`   |                                           |
 | `plain`       | `boolean`                 | `false`  | Only the input, without label and line.   |
+| `verbatim`    | `boolean`                 | `false`  | No automatic capitals or corrections.     |
 | `disabled`    | `boolean`                 | `false`  |                                           |
 | `action`      | React nodes               |          | Shown beside the input, usually a Button. |
 | `ref`         | `Ref<TextFieldRef>`       |          | Has `focus()`, and nothing else.          |
@@ -43,6 +44,7 @@ For a page that should read like a sheet of paper, such as a recipe form. The pl
 
 - The line for the hint and error is always there, so an error doesn't move the page. With `plain`, it's only there when it says something.
 - With `plain`, screen readers still say the label, and only the text cursor shows the focus.
+- Use `verbatim` where a capital or another spelling makes it something else, like a tag, or where you search for what's typed.
 - A multiline field grows with its text, up to 12 lines, or without a limit if you set `rows`. Browsers that don't support that yet, like Firefox before version 152, keep the starting height and scroll, and you can drag the field taller.
 
 In Expo, `onSubmit` runs on the keyboard's return key. The keyboard stays open, so you can type the next item.

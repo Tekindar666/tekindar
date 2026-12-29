@@ -13,6 +13,7 @@ export function TextField({
   multiline = false,
   rows,
   size = "md",
+  verbatim = false,
   ref,
   ...field
 }: TextFieldProps) {
@@ -39,6 +40,7 @@ export function TextField({
               (rows ? { minHeight: rows * line } : { minHeight: 3 * line, maxHeight: 12 * line }),
           ]}
           autoComplete="off"
+          {...(verbatim && { autoCapitalize: "none", autoCorrect: false })}
           editable={!field.disabled}
           placeholder={placeholder}
           value={value}

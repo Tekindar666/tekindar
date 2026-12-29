@@ -6,12 +6,12 @@
     "inputForeground": "#dce1dc",
     "primary": "#dce1dc",
     "primaryForeground": "#171b18",
-    "muted": "#292929",
+    "muted": "#28302a",
     "mutedForeground": "#9aa89d",
     "neutral": "#dce1dc",
-    "border": "#46534a",
+    "border": "#2f3831",
     "ring": "#9aa89d",
-    "secondaryButtonBackground": "#292929",
+    "secondaryButtonBackground": "#28302a",
     "secondaryButtonForeground": "#dce1dc"
   },
   "darkColors": {
@@ -21,15 +21,15 @@
     "inputForeground": "#dce1dc",
     "primary": "#dce1dc",
     "primaryForeground": "#171b18",
-    "muted": "#292929",
+    "muted": "#28302a",
     "mutedForeground": "#9aa89d",
     "neutral": "#dce1dc",
-    "border": "#46534a",
+    "border": "#2f3831",
     "ring": "#9aa89d",
-    "secondaryButtonBackground": "#292929",
+    "secondaryButtonBackground": "#28302a",
     "secondaryButtonForeground": "#dce1dc"
   },
   "design": {
-    "borderRadius": 10
+    "borderRadius": 12
   }
 }

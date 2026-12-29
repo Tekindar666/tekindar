@@ -2,14 +2,24 @@ import { api } from "@convex/_generated/api";
 import { formatRecipeDate, matchingRecipes } from "@meju/i18n";
 import { rankByPantry } from "@recipe/can-make";
 import { searchRecipes } from "@recipe/search";
+import {
+  Button,
+  EmptyState,
+  Link,
+  List,
+  ListItem,
+  Screen,
+  Select,
+  Stack,
+  TextField,
+  Toggle,
+} from "@tekindar/styles";
 import { usePaginatedQuery, useQuery } from "convex/react";
-import { router } from "expo-router";
+import { Link as RouterLink } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { FlatList, Keyboard, Pressable, StyleSheet, TextInput, View } from "react-native";
-import { AppButton, AppText } from "../../components/app-ui";
-import { TagFilter } from "../../components/tag-filter";
+import { Keyboard, StyleSheet, View } from "react-native";
+import { Status } from "../../components/status";
 import { useRecipeLocale } from "../../recipe-context";
-import { layoutStyles, tokens } from "../../theme";
 
 export default function RecipeList() {
   const { locale, m } = useRecipeLocale();
@@ -53,103 +63,108 @@ export default function RecipeList() {
   );
 
   return (
-    <FlatList
-      style={layoutStyles.screen}
-      contentContainerStyle={layoutStyles.content}
-      keyboardShouldPersistTaps="handled"
-      data={matches}
-      keyExtractor={({ _id }, index) => `${_id}-${index}`}
-      ListHeaderComponent={
-        <View style={layoutStyles.field}>
-          <View aria-hidden={canMake} style={canMake && styles.hidden}>
-            <TextInput
-              accessibilityLabel={m.searchRecipes}
-              placeholder={m.searchPlaceholder}
-              placeholderTextColor={tokens.color.muted}
-              style={layoutStyles.input}
-              editable={!canMake}
-              value={search}
-              onChangeText={setSearch}
-            />
-          </View>
-          <View style={styles.controls}>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: canMake }}
-              onPress={() => {
-                if (!canMake) Keyboard.dismiss();
-                setCanMake(!canMake);
-              }}
-              style={({ pressed }) => [styles.toggle, pressed && styles.pressed]}
-            >
-              <AppText style={canMake ? styles.toggleOn : styles.toggleOff}>{m.canMake}</AppText>
-            </Pressable>
-            {tags && tags.length > 0 && (
-              <View aria-hidden={canMake} style={[styles.tagFilter, canMake && styles.hidden]}>
-                <TagFilter tags={tags} value={tag} onChange={setSelectedTag} disabled={canMake} />
-              </View>
-            )}
-          </View>
-          {loading || (filtering && !pantryEmpty) ? (
-            <AppText accessibilityLiveRegion="polite" variant="muted">
-              {loading
-                ? canMake
-                  ? m.checkingPantry
-                  : searching
-                    ? m.searchingRecipes
-                    : m.loadingRecipes
-                : matchingRecipes(locale, matches.length)}
-            </AppText>
-          ) : null}
-        </View>
-      }
-      renderItem={({ item: { _id: id, _creationTime: createdAt, name } }) => (
-        <Pressable
-          accessibilityRole="link"
-          onPress={() => router.push({ pathname: "/recipe/[id]", params: { id } })}
-        >
-          <AppText>{name}</AppText>
-          <AppText variant="muted">{formatRecipeDate(locale, createdAt)}</AppText>
-        </Pressable>
-      )}
-      ListEmptyComponent={
-        loading ? undefined : pantryEmpty ? (
-          <View>
-            <AppText>{m.canMakeEmptyPantry}</AppText>
-            <AppButton title={m.addPantryItems} onPress={() => router.navigate("/pantry")} />
-          </View>
-        ) : canMake ? (
-          <AppText>{m.noCanMake}</AppText>
-        ) : searching ? (
-          <AppText>{m.noMatches}</AppText>
-        ) : tag ? (
-          <AppText>{m.noTaggedRecipes}</AppText>
-        ) : (
-          <View>
-            <AppText>{m.noRecipes}</AppText>
-            <AppButton title={m.createFirst} onPress={() => router.navigate("/create")} />
-          </View>
-        )
-      }
-      ListFooterComponent={
-        !filtering && (status === "CanLoadMore" || status === "LoadingMore") ? (
-          <AppButton
-            title={status === "LoadingMore" ? m.loading : m.loadMore}
-            disabled={status === "LoadingMore"}
-            onPress={() => loadMore(30)}
+    <Screen title={m.recipes} hideTitle>
+      <Stack gap="sm">
+        <View aria-hidden={canMake} style={canMake && styles.hidden}>
+          <TextField
+            label={m.searchRecipes}
+            placeholder={m.searchPlaceholder}
+            plain
+            size="lg"
+            verbatim
+            disabled={canMake}
+            value={search}
+            onChange={setSearch}
           />
-        ) : undefined
-      }
-    />
+        </View>
+        <Stack direction="row" gap="lg">
+          <Toggle
+            on={canMake}
+            onChange={(on) => {
+              if (on) Keyboard.dismiss();
+              setCanMake(on);
+            }}
+          >
+            {m.canMake}
+          </Toggle>
+          {tags && tags.length > 0 && (
+            <View aria-hidden={canMake} style={[styles.tagFilter, canMake && styles.hidden]}>
+              <Select
+                label={m.filterByTag}
+                plain
+                disabled={canMake}
+                value={tag}
+                onChange={setSelectedTag}
+                options={[
+                  { value: "", label: m.allTags },
+                  ...tags.map((name) => ({ value: name, label: name })),
+                ]}
+                cancelLabel={m.cancel}
+              />
+            </View>
+          )}
+        </Stack>
+        {(loading || (filtering && !pantryEmpty)) && (
+          <Status>
+            {loading
+              ? canMake
+                ? m.checkingPantry
+                : searching
+                  ? m.searchingRecipes
+                  : m.loadingRecipes
+              : matchingRecipes(locale, matches.length)}
+          </Status>
+        )}
+      </Stack>
+      {matches.length > 0 ? (
+        <List plain>
+          {matches.map(({ _id: id, _creationTime: createdAt, name }, index) => (
+            <ListItem
+              // A recipe that has the same tag twice is in the list twice.
+              key={`${id}-${index}`}
+              title={name}
+              detail={formatRecipeDate(locale, createdAt)}
+              href={`/recipe/${id}`}
+              link={RouterLink}
+            />
+          ))}
+        </List>
+      ) : loading ? null : pantryEmpty ? (
+        <EmptyState
+          title={m.canMakeEmptyPantry}
+          action={
+            <Link href="/pantry" link={RouterLink}>
+              {m.addPantryItems}
+            </Link>
+          }
+        />
+      ) : canMake ? (
+        <EmptyState title={m.noCanMake} />
+      ) : searching ? (
+        <EmptyState title={m.noMatches} />
+      ) : tag ? (
+        <EmptyState title={m.noTaggedRecipes} />
+      ) : (
+        <EmptyState
+          title={m.noRecipes}
+          action={
+            <Link href="/create" link={RouterLink}>
+              {m.createFirst}
+            </Link>
+          }
+        />
+      )}
+      {!filtering && (status === "CanLoadMore" || status === "LoadingMore") && (
+        <Button onPress={() => loadMore(30)} loading={status === "LoadingMore"}>
+          {status === "LoadingMore" ? m.loading : m.loadMore}
+        </Button>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  // Keeps its place, so the page doesn't move.
   hidden: { opacity: 0, pointerEvents: "none" },
-  controls: { flexDirection: "row", alignItems: "flex-start", gap: tokens.spacing[6] },
-  toggle: { minHeight: 44, minWidth: 44, justifyContent: "center" },
-  toggleOff: { color: tokens.color.muted },
-  toggleOn: { color: tokens.color.foreground, textDecorationLine: "underline" },
   tagFilter: { flex: 1 },
-  pressed: { opacity: 0.72 },
 });

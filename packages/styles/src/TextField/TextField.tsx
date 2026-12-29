@@ -13,11 +13,14 @@ export function TextField({
   multiline = false,
   rows,
   size = "md",
+  verbatim = false,
   ref,
   ...field
 }: TextFieldProps) {
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }), []);
+
+  const typing = verbatim && { autoCapitalize: "none", autoCorrect: "off", spellCheck: false };
 
   function submitOnEnter(event: KeyboardEvent) {
     if (event.key !== "Enter" || !onSubmit) return;
@@ -33,6 +36,7 @@ export function TextField({
         multiline ? (
           <textarea
             {...control}
+            {...typing}
             ref={inputRef}
             className={`${control.className} ${styles.text} ${styles.multiline}`}
             data-size={size}
@@ -45,6 +49,7 @@ export function TextField({
         ) : (
           <input
             {...control}
+            {...typing}
             ref={inputRef}
             className={`${control.className} ${styles.text}`}
             data-size={size}
