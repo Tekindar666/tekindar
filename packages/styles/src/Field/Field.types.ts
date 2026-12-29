@@ -6,5 +6,7 @@ export type FieldProps = {
   hint?: string;
   error?: string;
   disabled?: boolean;
+  /** Only the input: the label is for screen readers, there is no line, and no room is kept for a message. */
+  plain?: boolean;
   style?: Placement;
 };

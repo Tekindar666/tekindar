@@ -1,9 +1,10 @@
 import { SignUp } from "@clerk/nextjs";
 import { Suspense } from "react";
+import styles from "../../auth.module.css";
 
 export default function SignUpPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className={styles.page}>
       <Suspense>
         <SignUp />
       </Suspense>

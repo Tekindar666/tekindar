@@ -13,18 +13,19 @@ Also known as: dropdown, picker.
 
 ## Props
 
-| Prop          | Type                                 | Default    |                                        |
-| ------------- | ------------------------------------ | ---------- | -------------------------------------- |
-| `label`       | `string`                             | required   |                                        |
-| `value`       | One of the option values, or `null`  | required   | `null` when nothing is picked yet.     |
-| `onChange`    | `(value) => void`                    | required   | Never gives `null`.                    |
-| `options`     | `{ value: string; label: string }[]` | required   |                                        |
-| `placeholder` | `string`                             |            | Shown while `value` is `null`.         |
-| `cancelLabel` | `string`                             | `"Cancel"` | The last button of the list, only iOS. |
-| `hint`        | `string`                             |            | Help below the field.                  |
-| `error`       | `string`                             |            | Takes the hint's place.                |
-| `disabled`    | `boolean`                            | `false`    |                                        |
-| `style`       | Placement                            |            |                                        |
+| Prop          | Type                                 | Default    |                                            |
+| ------------- | ------------------------------------ | ---------- | ------------------------------------------ |
+| `label`       | `string`                             | required   |                                            |
+| `value`       | One of the option values, or `null`  | required   | `null` when nothing is picked yet.         |
+| `onChange`    | `(value) => void`                    | required   | Never gives `null`.                        |
+| `options`     | `{ value: string; label: string }[]` | required   |                                            |
+| `placeholder` | `string`                             |            | Shown while `value` is `null`.             |
+| `cancelLabel` | `string`                             | `"Cancel"` | The last button of the list, only iOS.     |
+| `hint`        | `string`                             |            | Help below the field.                      |
+| `error`       | `string`                             |            | Takes the hint's place.                    |
+| `plain`       | `boolean`                            | `false`    | Like in [TextField](../text-field/#plain). |
+| `disabled`    | `boolean`                            | `false`    |                                            |
+| `style`       | Placement                            |            |                                            |
 
 The list itself is the browser's own, so it looks different on each device. For a few options that should all be visible, use [Choice](../choice/).
 

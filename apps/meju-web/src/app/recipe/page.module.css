@@ -1,0 +1,29 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ts-space-sm) var(--ts-space-lg);
+}
+
+.search {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: calc(var(--ts-space-xs) * 3);
+  min-width: 0;
+}
+
+.icon {
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+/* Keeps its place, so the page doesn't move. */
+.hidden {
+  visibility: hidden;
+}
+
+.status {
+  display: block;
+  color: var(--ts-color-muted);
+}

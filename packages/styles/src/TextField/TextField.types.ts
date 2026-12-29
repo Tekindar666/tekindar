@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import type { FieldProps } from "../Field/Field.types";
+
+export type TextFieldRef = { focus: () => void };
 
 export type TextFieldProps = FieldProps & {
   value: string;
@@ -8,6 +10,10 @@ export type TextFieldProps = FieldProps & {
   onSubmit?: () => void;
   placeholder?: string;
   multiline?: boolean;
+  /** With `multiline`: how many lines high it starts. Defaults to 3, and then stops growing at 12. */
+  rows?: number;
+  size?: "md" | "lg";
   /** Shown beside the input, usually a Button. */
   action?: ReactNode;
+  ref?: Ref<TextFieldRef>;
 };

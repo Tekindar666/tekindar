@@ -42,3 +42,10 @@ test("renders the router's link component", () => {
   expect(link.hasAttribute("data-router")).toBe(true);
   expect(link.getAttribute("href")).toBe("/recipe");
 });
+
+test("label names it for screen readers", () => {
+  const { rerender } = render(<Nav items={items} current={null} />);
+  expect(screen.getByRole("navigation", { name: "Main" })).toBeDefined();
+  rerender(<Nav items={items} current={null} label="主导航" />);
+  expect(screen.getByRole("navigation", { name: "主导航" })).toBeDefined();
+});

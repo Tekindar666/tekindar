@@ -1,11 +1,22 @@
 "use client";
-import Link from "next/link";
-import { useLocale } from "../LocaleProvider";
+
 import { recipeValues, type RecipeValues } from "@meju/recipes";
-import type { KeyboardEvent, SubmitEvent } from "react";
-import { useRef, useState } from "react";
-import styles from "./create/page.module.css";
+import {
+  Button,
+  Link,
+  NumberField,
+  Screen,
+  Stack,
+  Text,
+  TextField,
+  type TextFieldRef,
+} from "@tekindar/styles";
+import NextLink from "next/link";
+import { useRef, useState, type KeyboardEvent, type SubmitEvent } from "react";
+import { flushSync } from "react-dom";
+import { useLocale } from "../LocaleProvider";
 import { navigateFields } from "./create/keyboard";
+import styles from "./RecipeForm.module.css";
 
 type Entry = {
   id: string;
@@ -19,13 +30,10 @@ type IngredientEntry = {
 };
 
 const emptyIngredient = { name: "", amount: "" };
-const ingredientRowClass = "m-0 grid min-w-0 grid-cols-2 gap-4 border-0 p-0";
-const ingredientInputClass =
-  "ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base italic text-inherit";
-const nutritionInputClass =
-  "ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base text-inherit [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none";
 
 type Props = {
+  /** For screen readers. */
+  title: string;
   initialRecipe?: RecipeValues;
   initialTags?: string[];
   onSave: (values: RecipeValues, tags: string[]) => Promise<void>;
@@ -35,6 +43,7 @@ type Props = {
 };
 
 export function RecipeForm({
+  title,
   initialRecipe,
   initialTags,
   onSave,
@@ -48,6 +57,7 @@ export function RecipeForm({
     { key: "proteinGrams", label: m.proteinPlaceholder },
     { key: "fatGrams", label: m.fatPlaceholder },
   ] as const;
+  const formRef = useRef<HTMLFormElement>(null);
   const [name, setName] = useState(initialRecipe?.name ?? "");
   const [instructions, setInstructions] = useState(initialRecipe?.instructions ?? "");
   const [currIngredients, setCurrIngredients] = useState<IngredientEntry[]>(
@@ -59,17 +69,18 @@ export function RecipeForm({
       })) ?? [],
   );
   const [draftIngredient, setDraftIngredient] = useState(emptyIngredient);
-  const draftNameRef = useRef<HTMLInputElement>(null);
+  const draftNameRef = useRef<TextFieldRef>(null);
   const [tags, setTags] = useState<Entry[]>(
     () => initialTags?.map((text, index) => ({ id: String(index), text })) ?? [],
   );
   const [draftTag, setDraftTag] = useState("");
   const [nutrition, setNutrition] = useState({
-    caloriesKcal: initialRecipe?.caloriesKcal?.toString() ?? "",
-    proteinGrams: initialRecipe?.proteinGrams?.toString() ?? "",
-    fatGrams: initialRecipe?.fatGrams?.toString() ?? "",
+    caloriesKcal: initialRecipe?.caloriesKcal ?? null,
+    proteinGrams: initialRecipe?.proteinGrams ?? null,
+    fatGrams: initialRecipe?.fatGrams ?? null,
   });
 
+  const [showInvalid, setShowInvalid] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -81,10 +92,7 @@ export function RecipeForm({
     );
   }
 
-  function addDraftIngredient(event: KeyboardEvent<HTMLInputElement>) {
-    navigateFields(event);
-    if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-    event.preventDefault();
+  function addDraftIngredient() {
     const ingredient = {
       id: crypto.randomUUID(),
       name: draftIngredient.name.trim(),
@@ -96,17 +104,47 @@ export function RecipeForm({
     draftNameRef.current?.focus();
   }
 
+  function addDraftTag() {
+    const text = draftTag.trim();
+    if (!text) return;
+    setTags((previous) => [...previous, { id: crypto.randomUUID(), text }]);
+    setDraftTag("");
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    navigateFields(event);
+    // The form has no submit button, so the browser doesn't do this. The rows that add something
+    // have prevented the default by now.
+    if (event.key !== "Enter" || event.isDefaultPrevented()) return;
+    if (!(event.target instanceof HTMLInputElement)) return;
+    event.preventDefault();
+    // This Enter picks a word in a Chinese keyboard. Safari only reports it as 229.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    formRef.current?.requestSubmit();
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (saving) return;
     setError("");
+    // Shows the errors right away, so the first field that has one can get the focus.
+    flushSync(() => setShowInvalid(true));
+    const invalid = formRef.current?.querySelector<HTMLElement>("[aria-invalid]");
+    if (invalid) {
+      invalid.focus();
+      return;
+    }
     try {
       const values = recipeValues(
         {
           name,
           instructions,
           ingredients: [...currIngredients, draftIngredient],
-          nutrition,
+          nutrition: {
+            caloriesKcal: String(nutrition.caloriesKcal ?? ""),
+            proteinGrams: String(nutrition.proteinGrams ?? ""),
+            fatGrams: String(nutrition.fatGrams ?? ""),
+          },
         },
         { name: m.recipeNameRequired, nutrition: m.invalidNutrition },
       );
@@ -124,203 +162,136 @@ export function RecipeForm({
   }
 
   return (
-    <main className="flex flex-col items-center text-[#dce1dc]">
-      <div className="w-full max-w-[640px] px-5 pb-8 min-[720px]:px-8">
-        {error && <p role="alert">{error}</p>}
-        <form className={styles.form} onSubmit={handleSubmit} aria-busy={saving}>
-          <div className={styles.recipe} data-field-group>
-            <div className="grid gap-2">
-              <label htmlFor="recipe-name" className="sr-only">
-                {m.recipeName}
-              </label>
-              <input
-                disabled={saving}
-                id="recipe-name"
-                onKeyDown={navigateFields}
-                required
+    <Screen title={title} hideTitle>
+      {error && (
+        <div role="alert">
+          <Text>{error}</Text>
+        </div>
+      )}
+      <form ref={formRef} onSubmit={handleSubmit} aria-busy={saving}>
+        <Stack gap="lg">
+          <div role="presentation" onKeyDown={handleKeyDown} data-field-group>
+            <fieldset className={`${styles.fields} ${styles.sections}`} disabled={saving}>
+              <TextField
+                label={m.recipeName}
                 placeholder={m.recipeName}
-                name="name"
-                className="ml-0 pl-0 min-h-11 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-2xl text-[#dce1dc] "
+                plain
+                size="lg"
                 value={name}
-                onChange={(event) => setName(event.target.value)}
+                onChange={setName}
+                error={showInvalid && !name.trim() ? m.recipeNameRequired : undefined}
               />
-            </div>
 
-            <div className="grid gap-2">
-              <label htmlFor="recipe-instructions" className="sr-only">
-                {m.instructions}
-              </label>
-
-              <textarea
-                disabled={saving}
-                id="recipe-instructions"
-                onKeyDown={navigateFields}
-                name="instructions"
+              <TextField
+                label={m.instructions}
                 placeholder={m.instructions}
-                className="ml-0 pl-0 h-[50dvh] min-h-[180px] min-w-0 w-full resize-y border-0 outline-none bg-transparent font-[inherit] text-base text-inherit"
+                plain
+                multiline
+                rows={14}
                 value={instructions}
-                onChange={(e) => setInstructions(e.target.value)}
+                onChange={setInstructions}
               />
-            </div>
 
-            <div className="grid gap-0">
-              {currIngredients.map(({ id, ...ingredient }) => (
-                <fieldset key={id} className={ingredientRowClass}>
-                  <label htmlFor={`ingredient-${id}`} className="sr-only">
-                    {m.ingredientName}
-                  </label>
-                  <input
-                    disabled={saving}
-                    id={`ingredient-${id}`}
-                    onKeyDown={navigateFields}
-                    name="ingredientName"
-                    placeholder={m.ingredientName}
-                    className={ingredientInputClass}
-                    value={ingredient.name}
-                    onChange={(event) => updateIngredient(id, { name: event.target.value })}
-                  />
-                  <label htmlFor={`ingredient-${id}-amount`} className="sr-only">
-                    {m.ingredientAmount}
-                  </label>
-                  <input
-                    disabled={saving}
-                    id={`ingredient-${id}-amount`}
-                    onKeyDown={navigateFields}
-                    name="ingredientAmount"
-                    placeholder={m.ingredientAmount}
-                    className={ingredientInputClass}
-                    value={ingredient.amount}
-                    onChange={(event) => updateIngredient(id, { amount: event.target.value })}
-                  />
-                </fieldset>
-              ))}
-
-              <fieldset className={ingredientRowClass}>
-                <label htmlFor="ingredient-draft" className="sr-only">
-                  {m.ingredientName}
-                </label>
-                <input
-                  ref={draftNameRef}
-                  disabled={saving}
-                  id="ingredient-draft"
-                  name="ingredientName"
-                  placeholder={m.ingredientPlaceholder}
-                  className={ingredientInputClass}
-                  value={draftIngredient.name}
-                  onChange={(event) =>
-                    setDraftIngredient((previous) => ({ ...previous, name: event.target.value }))
-                  }
-                  onKeyDown={addDraftIngredient}
-                />
-                <label htmlFor="ingredient-draft-amount" className="sr-only">
-                  {m.ingredientAmount}
-                </label>
-                <input
-                  disabled={saving}
-                  id="ingredient-draft-amount"
-                  name="ingredientAmount"
-                  placeholder={m.ingredientAmountPlaceholder}
-                  className={ingredientInputClass}
-                  value={draftIngredient.amount}
-                  onChange={(event) =>
-                    setDraftIngredient((previous) => ({ ...previous, amount: event.target.value }))
-                  }
-                  onKeyDown={addDraftIngredient}
-                />
-              </fieldset>
-            </div>
-
-            {showTags && (
-              <fieldset className="m-0 grid min-w-0 gap-0 border-0 p-0">
-                <legend className="sr-only">{m.tags}</legend>
-                {tags.map(({ id, text }) => (
-                  <div key={id} className="grid gap-2">
-                    <label htmlFor={`tag-${id}`} className="sr-only">
-                      {m.tagName}
-                    </label>
-                    <input
-                      disabled={saving}
-                      id={`tag-${id}`}
-                      onKeyDown={navigateFields}
-                      name="tag"
-                      placeholder={m.tagName}
-                      className="ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base text-inherit"
-                      value={text}
-                      onChange={(event) => {
-                        const updatedText = event.target.value;
-                        setTags((previous) =>
-                          previous.map((tag) =>
-                            tag.id === id ? { ...tag, text: updatedText } : tag,
-                          ),
-                        );
-                      }}
+              <div>
+                {currIngredients.map(({ id, ...ingredient }) => (
+                  <div key={id} className={styles.ingredient}>
+                    <TextField
+                      label={m.ingredientName}
+                      placeholder={m.ingredientName}
+                      plain
+                      value={ingredient.name}
+                      onChange={(value) => updateIngredient(id, { name: value })}
+                    />
+                    <TextField
+                      label={m.ingredientAmount}
+                      placeholder={m.ingredientAmount}
+                      plain
+                      value={ingredient.amount}
+                      onChange={(value) => updateIngredient(id, { amount: value })}
                     />
                   </div>
                 ))}
-                <div className="grid gap-2">
-                  <label htmlFor="tag-draft" className="sr-only">
-                    {m.tagName}
-                  </label>
-                  <input
-                    disabled={saving}
-                    id="tag-draft"
-                    name="tag"
-                    placeholder={m.tagPlaceholder}
-                    className="ml-0 pl-0 min-h-8 min-w-0 w-full border-0 outline-none bg-transparent font-[inherit] text-base text-inherit"
-                    value={draftTag}
-                    onChange={(event) => setDraftTag(event.target.value)}
-                    onKeyDown={(event) => {
-                      navigateFields(event);
-                      if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-                      event.preventDefault();
-                      const text = draftTag.trim();
-                      if (!text) return;
-                      setTags((previous) => [...previous, { id: crypto.randomUUID(), text }]);
-                      setDraftTag("");
-                    }}
+                <div className={styles.ingredient}>
+                  <TextField
+                    label={m.ingredientName}
+                    placeholder={m.ingredientPlaceholder}
+                    plain
+                    value={draftIngredient.name}
+                    onChange={(value) =>
+                      setDraftIngredient((previous) => ({ ...previous, name: value }))
+                    }
+                    onSubmit={addDraftIngredient}
+                    ref={draftNameRef}
+                  />
+                  <TextField
+                    label={m.ingredientAmount}
+                    placeholder={m.ingredientAmountPlaceholder}
+                    plain
+                    value={draftIngredient.amount}
+                    onChange={(value) =>
+                      setDraftIngredient((previous) => ({ ...previous, amount: value }))
+                    }
+                    onSubmit={addDraftIngredient}
                   />
                 </div>
-              </fieldset>
-            )}
+              </div>
 
-            <fieldset className="m-0 grid min-w-0 gap-0 border-0 p-0">
-              <legend className="sr-only">{m.nutrition}</legend>
-              {nutritionFields.map(({ key, label }) => (
-                <div key={key} className="grid gap-2">
-                  <label htmlFor={`recipe-${key}`} className="sr-only">
-                    {label}
-                  </label>
-                  <input
-                    disabled={saving}
-                    id={`recipe-${key}`}
-                    onKeyDown={navigateFields}
-                    type="number"
-                    name={key}
-                    placeholder={label}
-                    min={0}
-                    step="any"
-                    inputMode="decimal"
-                    className={nutritionInputClass}
-                    value={nutrition[key]}
-                    onChange={(event) => {
-                      const value = event.target.value;
-                      setNutrition((previous) => ({ ...previous, [key]: value }));
-                    }}
+              {showTags && (
+                <fieldset className={styles.fields} aria-label={m.tags}>
+                  {tags.map(({ id, text }) => (
+                    <TextField
+                      key={id}
+                      label={m.tagName}
+                      placeholder={m.tagName}
+                      plain
+                      value={text}
+                      onChange={(value) =>
+                        setTags((previous) =>
+                          previous.map((tag) => (tag.id === id ? { ...tag, text: value } : tag)),
+                        )
+                      }
+                    />
+                  ))}
+                  <TextField
+                    label={m.tagName}
+                    placeholder={m.tagPlaceholder}
+                    plain
+                    value={draftTag}
+                    onChange={setDraftTag}
+                    onSubmit={addDraftTag}
                   />
-                </div>
-              ))}
+                </fieldset>
+              )}
+
+              <fieldset className={styles.fields} aria-label={m.nutrition}>
+                {nutritionFields.map(({ key, label }) => (
+                  <NumberField
+                    key={key}
+                    label={label}
+                    placeholder={label}
+                    plain
+                    value={nutrition[key]}
+                    onChange={(value) =>
+                      setNutrition((previous) => ({ ...previous, [key]: value }))
+                    }
+                    error={
+                      showInvalid && (nutrition[key] ?? 0) < 0 ? m.invalidNutrition : undefined
+                    }
+                  />
+                ))}
+              </fieldset>
             </fieldset>
           </div>
-          <button
-            disabled={saving}
-            type="submit"
-            className="min-h-11 cursor-pointer justify-self-start rounded-md border-0 bg-transparent py-2 font-[inherit] text-xl font-semibold text-inherit hover:underline active:opacity-[0.72]"
-          >
+          <Button onPress={() => formRef.current?.requestSubmit()} loading={saving}>
             {saving ? m.saving : submitLabel}
-          </button>
-          {cancelHref && <Link href={cancelHref}>{m.cancel}</Link>}
-        </form>
-      </div>
-    </main>
+          </Button>
+          {cancelHref && (
+            <Link href={cancelHref} link={NextLink}>
+              {m.cancel}
+            </Link>
+          )}
+        </Stack>
+      </form>
+    </Screen>
   );
 }

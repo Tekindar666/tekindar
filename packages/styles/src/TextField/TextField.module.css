@@ -1,3 +1,7 @@
+.text[data-size="lg"] {
+  font-size: var(--ts-font-size-xl);
+}
+
 /* Grows with the text where the browser supports it. */
 textarea.multiline {
   display: block;

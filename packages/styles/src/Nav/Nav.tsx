@@ -13,7 +13,7 @@ function placePill(pill: HTMLElement | null, anchor: HTMLElement | null | undefi
   pill.style.transform = `translate(${anchor.offsetLeft}px, ${anchor.offsetTop}px)`;
 }
 
-export function Nav({ items, current, link, style }: NavProps) {
+export function Nav({ items, current, label = "Main", link, style }: NavProps) {
   const Anchor: ElementType = link ?? "a";
   const navRef = useRef<HTMLElement>(null);
   const pillRef = useRef<HTMLSpanElement>(null);
@@ -45,7 +45,7 @@ export function Nav({ items, current, link, style }: NavProps) {
   return (
     <nav
       ref={navRef}
-      aria-label="Main"
+      aria-label={label}
       className={styles.nav}
       style={style}
       onPointerOver={(event) => {
@@ -62,14 +62,14 @@ export function Nav({ items, current, link, style }: NavProps) {
       onBlurCapture={returnPill}
     >
       <span ref={pillRef} className={styles.pill} aria-hidden="true" />
-      {items.map(({ href, label }) => (
+      {items.map((item) => (
         <Anchor
-          key={href}
-          href={href}
+          key={item.href}
+          href={item.href}
           className={styles.item}
-          aria-current={href === current ? "page" : undefined}
+          aria-current={item.href === current ? "page" : undefined}
         >
-          {label}
+          {item.label}
         </Anchor>
       ))}
     </nav>

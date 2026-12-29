@@ -1,8 +1,9 @@
 import { createEvent, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { expect, test, vi } from "vitest";
 import { TextField } from "./TextField";
+import type { TextFieldRef } from "./TextField.types";
 
 function describedBy(element: HTMLElement) {
   const id = element.getAttribute("aria-describedby");
@@ -76,4 +77,28 @@ test("can't be typed in while disabled", async () => {
   render(<TextField label="Name" disabled value="" onChange={onChange} />);
   await userEvent.type(screen.getByLabelText("Name"), "tofu");
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test("plain hides the label but not from screen readers, and still shows an error", () => {
+  const field = { label: "Name", plain: true, value: "", onChange: () => {} };
+  const { rerender } = render(<TextField {...field} />);
+  const input = screen.getByRole("textbox", { name: "Name" });
+  expect(screen.queryByText("Name")).toBeNull();
+
+  rerender(<TextField {...field} error="Type a name" />);
+  expect(describedBy(input)).toBe("Type a name");
+  expect(screen.getByRole("alert").textContent).toBe("Type a name");
+});
+
+test("rows sets the height of a multiline field", () => {
+  render(<TextField label="Steps" multiline rows={8} value="" onChange={() => {}} />);
+  expect(screen.getByLabelText<HTMLTextAreaElement>("Steps").rows).toBe(8);
+});
+
+test.each([false, true])("ref only focuses, multiline: %s", (multiline) => {
+  const ref = createRef<TextFieldRef>();
+  render(<TextField label="Name" multiline={multiline} ref={ref} value="" onChange={() => {}} />);
+  ref.current?.focus();
+  expect(document.activeElement).toBe(screen.getByLabelText("Name"));
+  expect(Object.keys(ref.current ?? {})).toEqual(["focus"]);
 });

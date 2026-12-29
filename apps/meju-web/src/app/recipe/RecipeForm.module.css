@@ -1,0 +1,20 @@
+/* Groups fields. The browser's own border and spacing for a fieldset are removed. */
+.fields {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.sections {
+  gap: var(--ts-space-lg);
+}
+
+.ingredient {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ts-space-md);
+  font-style: italic;
+}

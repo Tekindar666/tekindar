@@ -6,11 +6,17 @@ A meal-planning app for choosing what to cook from ingredients at home.
 
 ## Layout
 
-- `apps/meju-web` — Next.js web app, currently a minimal placeholder for the rebuild
+- `apps/meju-web` — Next.js web app
 - `apps/meju-mobile` — Expo + React Native app with TypeScript
 - `packages/meju-backend` — shared Convex backend
 
  The previous Next.js server actions, Drizzle schema, migrations, and Neon integration have been removed. Convex now contains the authentication setup, user profile functions, and authenticated recipe CRUD functions. Configure Convex Auth's JWT environment variables on the development deployment before testing sign-in.
+
+## Looks
+
+The web app is made with [`@tekindar/styles`](../../packages/styles/), always in the dark version of its `still` palette (`src/app/layout.tsx`). What the library doesn't have, like the header and the ingredient sidebar, has its own CSS module that uses the library's `--ts-…` variables. Clerk's forms and account menu get the same colors in `src/app/AppProviders.tsx`.
+
+The mobile app still takes its colors from `packages/meju-ui`.
 
 ## Languages
 
@@ -19,7 +25,6 @@ English and Simplified Chinese (`zh-CN`) interface text lives in `packages/meju-
 - Web starts in English. The navbar selector updates the interface and Clerk auth UI, and saves a one-year cookie. The server reads that cookie to render the correct language and HTML `lang` on subsequent visits. URLs do not change.
 - Mobile starts with the device's preferred supported language (English fallback), unless a language was saved with the dropdown in Settings. Preferences are stored locally with AsyncStorage, not synced between devices.
 - Recipe text is never automatically translated. Dates and displayed nutrition numbers use the chosen locale; recipe dates retain their existing UTC day.
-- The developer-only `/ui-preview` page keeps its English specimen copy.
 
 ## Pantry and "can make"
 
@@ -43,6 +48,10 @@ Edits require a recipe ID returned by creation or obtained from the app; recipe 
 - Convex needs `CLERK_JWT_ISSUER_DOMAIN` for the same Clerk instance. `packages/meju-backend/convex/auth.config.ts` accepts both the app's `convex` audience and the MCP audience. OAuth and app tokens must identify the same Clerk user with the same issuer and subject, so both resolve to the existing recipe owner.
 - For a different endpoint, set the web server's `MCP_RESOURCE_URL` and update the MCP `applicationID` in `packages/meju-backend/convex/auth.config.ts` to the exact same URL, then configure that audience in Clerk.
 - Deploy the backend changes and web server together. Local tests mock token verification and backend HTTP calls; a live OAuth connection is still required to verify Clerk configuration end to end.
+
+## Tests
+
+`pnpm --filter meju-web test` covers the recipe form: moving with the arrow keys, adding with Enter, what gets saved, and errors.
 
 ## Commands
 

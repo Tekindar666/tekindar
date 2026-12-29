@@ -1,4 +1,5 @@
-import { StyleSheet, TextInput, useWindowDimensions } from "react-native";
+import { useImperativeHandle, useRef } from "react";
+import { StyleSheet, TextInput, useWindowDimensions, type TextInputInstance } from "react-native";
 import { Field } from "../Field/Field";
 import { useInputLook } from "../Field/input";
 import { fontSize, lineHeight } from "../tokens";
@@ -10,11 +11,18 @@ export function TextField({
   onSubmit,
   placeholder,
   multiline = false,
+  rows,
+  size = "md",
+  ref,
   ...field
 }: TextFieldProps) {
   const look = useInputLook();
   const { fontScale } = useWindowDimensions();
-  const line = fontSize.md * lineHeight.body * fontScale;
+  const textSize = size === "lg" ? fontSize.xl : fontSize.md;
+  const line = textSize * lineHeight.body * fontScale;
+
+  const inputRef = useRef<TextInputInstance>(null);
+  useImperativeHandle(ref, () => ({ focus: () => inputRef.current?.focus() }), []);
 
   return (
     <Field {...field}>
@@ -22,20 +30,21 @@ export function TextField({
         <TextInput
           {...control}
           {...look}
+          ref={inputRef}
+          style={[
+            look.style,
+            { fontSize: textSize },
+            multiline && styles.multiline,
+            multiline &&
+              (rows ? { minHeight: rows * line } : { minHeight: 3 * line, maxHeight: 12 * line }),
+          ]}
           autoComplete="off"
           editable={!field.disabled}
           placeholder={placeholder}
           value={value}
           onChangeText={onChange}
           {...(multiline
-            ? {
-                multiline,
-                style: [
-                  look.style,
-                  styles.multiline,
-                  { minHeight: 3 * line, maxHeight: 12 * line },
-                ],
-              }
+            ? { multiline }
             : {
                 returnKeyType: "done",
                 // Keeps the keyboard open after onSubmit, to add the next item.

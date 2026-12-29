@@ -3,8 +3,8 @@
 import { Show, UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { tokens } from "@meju/ui";
 import { useLocale } from "./LocaleProvider";
+import styles from "./Navbar.module.css";
 
 export function AuthBar({ onNavigate }: { onNavigate?: () => void }) {
   const { m } = useLocale();
@@ -14,21 +14,26 @@ export function AuthBar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <Show when="signed-out">
-        <Link href="/sign-in" aria-current={isSignIn ? "page" : undefined} onClick={onNavigate}>
+        <Link
+          href="/sign-in"
+          className={styles.item}
+          aria-current={isSignIn ? "page" : undefined}
+          onClick={onNavigate}
+        >
           {m.signIn}
         </Link>
       </Show>
       <Show when="signed-in">
-        <span data-fluid-nav-item>
+        <span className={styles.item}>
           <UserButton
             showName
             appearance={{
               elements: {
                 avatarBox: { display: "none" },
                 userButtonOuterIdentifier: {
-                  color: tokens.color.muted,
+                  color: "var(--ts-color-muted)",
                   fontFamily: "inherit",
-                  fontSize: "0.875rem",
+                  fontSize: "var(--ts-font-size-sm)",
                   fontWeight: 400,
                   padding: 0,
                 },

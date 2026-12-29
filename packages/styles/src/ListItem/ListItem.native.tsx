@@ -1,7 +1,8 @@
-import { useState, type ElementType, type ReactNode } from "react";
+import { useContext, useState, type ElementType, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text as NativeText, View } from "react-native";
 import { font } from "../font";
 import { openHref } from "../Link/openHref";
+import { PlainList } from "../List/List";
 import { useTheme } from "../Theme/Theme";
 import { opacity, size, space } from "../tokens";
 import type { ListItemProps } from "./ListItem.types";
@@ -30,7 +31,8 @@ type RowProps = {
 function Row({ title, detail, accessibilityRole, onPress, children }: RowProps) {
   const { colors } = useTheme();
   const [pressed, setPressed] = useState(false);
-  const row = [styles.row, { borderTopColor: colors.line }];
+  const isPlain = useContext(PlainList);
+  const row = [styles.row, { borderTopColor: isPlain ? "transparent" : colors.line }];
   const texts = (
     <>
       <NativeText style={[font("md"), { color: colors.foreground }]}>{title}</NativeText>

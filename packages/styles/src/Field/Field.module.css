@@ -4,6 +4,10 @@
   gap: var(--ts-space-xs);
 }
 
+.field[data-plain="true"] {
+  gap: 0;
+}
+
 .label {
   color: var(--ts-color-muted);
   font-size: var(--ts-font-size-sm);
@@ -24,7 +28,6 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--ts-color-muted);
   border-radius: 0;
   background: transparent;
   color: var(--ts-color-foreground);
@@ -32,19 +35,27 @@
   font-size: var(--ts-font-size-md);
 }
 
-/* The line below gets thicker instead of the usual outline. */
-.field .control:focus {
+/* The line gets thicker instead of the usual outline. A plain field only has its text cursor, so a
+   plain Select, which has none, keeps the outline. */
+.field :is(input, textarea, .line):focus {
   outline: none;
+}
+
+.line {
+  border-bottom: 1px solid var(--ts-color-muted);
+}
+
+.line:focus {
   border-bottom-color: var(--ts-color-foreground);
   box-shadow: 0 1px 0 var(--ts-color-foreground);
 }
 
-.field .control[aria-invalid] {
+.line[aria-invalid] {
   border-bottom-color: var(--ts-color-danger);
   box-shadow: 0 1px 0 var(--ts-color-danger);
 }
 
-.field .control[aria-invalid]:focus {
+.line[aria-invalid]:focus {
   box-shadow: 0 2px 0 var(--ts-color-danger);
 }
 
@@ -63,6 +74,10 @@
   min-height: calc(var(--ts-font-size-sm) * var(--ts-line-height-body));
   color: var(--ts-color-muted);
   font-size: var(--ts-font-size-sm);
+}
+
+.field[data-plain="true"] .message {
+  min-height: 0;
 }
 
 .error {

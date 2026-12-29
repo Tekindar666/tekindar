@@ -1,10 +1,16 @@
+import { createContext } from "react";
 import { StyleSheet, View } from "react-native";
 import type { ListProps } from "./List.types";
 
-export function List({ children, style }: ListProps) {
+/** Internal: true in a List without lines, for ListItem. */
+export const PlainList = createContext(false);
+
+export function List({ children, plain = false, style }: ListProps) {
   return (
     <View accessibilityRole="list" style={[styles.list, style]}>
-      <View style={styles.rows}>{children}</View>
+      <PlainList value={plain}>
+        <View style={styles.rows}>{children}</View>
+      </PlainList>
     </View>
   );
 }

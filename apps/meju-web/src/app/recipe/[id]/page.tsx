@@ -3,10 +3,10 @@
 import { use } from "react";
 import { ingredientsAtHome } from "@meju/i18n";
 import { useLocale } from "../../LocaleProvider";
-import Link from "next/link";
+import { Link, Loading, Screen, Tag, Text } from "@tekindar/styles";
+import NextLink from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { ReadingPage } from "@meju/ui";
 import { RecipeAccess } from "../RecipeAccess";
 import { RecipeDate } from "../RecipeDate";
 import { normalize } from "../can-make";
@@ -20,13 +20,20 @@ function RecipeContent({ id }: { id: string }) {
   const tags = useQuery(api.tags.listForRecipe, { recipeId: id });
   const pantry = useQuery(api.pantry.listMine);
 
-  if (recipe === undefined) return <output>{m.loadingRecipe}</output>;
+  if (recipe === undefined) {
+    return (
+      <Screen title={m.recipes} hideTitle>
+        <Loading label={m.loadingRecipe} />
+      </Screen>
+    );
+  }
   if (recipe === null) {
     return (
-      <>
-        <h1>{m.notFound}</h1>
-        <Link href="/recipe">{m.allRecipes}</Link>
-      </>
+      <Screen title={m.notFound}>
+        <Link href="/recipe" link={NextLink}>
+          {m.allRecipes}
+        </Link>
+      </Screen>
     );
   }
 
@@ -44,19 +51,20 @@ function RecipeContent({ id }: { id: string }) {
   const atHome = ingredients.filter(({ inPantry }) => inPantry).length;
 
   return (
-    <article>
-      <header className={styles.header}>
-        <h1>{recipe.name}</h1>
-        <RecipeDate timestamp={createdAt} />
-        {tags && tags.length > 0 && (
-          <ul className={styles.tags} aria-label={m.tags}>
-            {tags.map((tag, index) => (
-              <li key={`${tag}-${index}`}>{tag}</li>
-            ))}
-          </ul>
-        )}
-        <Link href={`/recipe/${id}/edit`}>{m.editRecipe}</Link>
-      </header>
+    <Screen title={recipe.name}>
+      <RecipeDate timestamp={createdAt} />
+      {tags && tags.length > 0 && (
+        <ul className={styles.tags} aria-label={m.tags}>
+          {tags.map((tag, index) => (
+            <li key={`${tag}-${index}`}>
+              <Tag>{tag}</Tag>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href={`/recipe/${id}/edit`} link={NextLink}>
+        {m.editRecipe}
+      </Link>
       <div
         className={
           ingredients.length > 0 ? `${styles.layout} ${styles.withSidebar}` : styles.layout
@@ -70,13 +78,14 @@ function RecipeContent({ id }: { id: string }) {
             <ul className={styles.ingredients}>
               {ingredients.map(({ name, amount, inPantry }, index) => (
                 <li key={`${name}-${index}`}>
-                  <span className={styles.mark} aria-hidden="true">
-                    {inPantry && "✓"}
-                  </span>
+                  <span aria-hidden="true">{inPantry && "✓"}</span>
                   <span className={have && !inPantry ? styles.missing : undefined}>
                     {name}
                     {have && (
-                      <span className="sr-only"> {inPantry ? m.inPantry : m.notInPantry}</span>
+                      <span className={styles.srOnly}>
+                        {" "}
+                        {inPantry ? m.inPantry : m.notInPantry}
+                      </span>
                     )}
                   </span>
                   {amount && <span className={styles.amount}>{amount}</span>}
@@ -84,9 +93,9 @@ function RecipeContent({ id }: { id: string }) {
               ))}
             </ul>
             {have && (
-              <p className={styles.pantrySummary}>
+              <Text size="sm" muted style={{ marginTop: 16 }}>
                 {ingredientsAtHome(locale, atHome, ingredients.length)}
-              </p>
+              </Text>
             )}
           </section>
         )}
@@ -110,20 +119,19 @@ function RecipeContent({ id }: { id: string }) {
           )}
         </div>
       </div>
-      <Link className={styles.backLink} href="/recipe">
+      <Link href="/recipe" link={NextLink} style={{ marginTop: 32 }}>
         {m.allRecipes}
       </Link>
-    </article>
+    </Screen>
   );
 }
 
 export default function RecipePage({ params }: { params: Promise<{ id: string }> }) {
+  const { m } = useLocale();
   const { id } = use(params);
   return (
-    <ReadingPage>
-      <RecipeAccess>
-        <RecipeContent id={id} />
-      </RecipeAccess>
-    </ReadingPage>
+    <RecipeAccess title={m.recipes}>
+      <RecipeContent id={id} />
+    </RecipeAccess>
   );
 }

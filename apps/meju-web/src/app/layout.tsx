@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { isLocale, localeCookie } from "@meju/i18n";
+import { palettes, Theme } from "@tekindar/styles";
 import { LocaleProvider } from "./LocaleProvider";
 import { AppProviders } from "./AppProviders";
 import type { Metadata } from "next";
@@ -19,10 +20,13 @@ export default async function RootLayout({
   const locale = isLocale(preference) ? preference : "en";
   return (
     <html lang={locale}>
-      <body>
-        <LocaleProvider initialLocale={locale}>
-          <AppProviders>{children}</AppProviders>
-        </LocaleProvider>
+      {/* Theme covers the page. The background here shows when you scroll past its end. */}
+      <body style={{ background: palettes.still.dark.background }}>
+        <Theme palette="still" mode="dark">
+          <LocaleProvider initialLocale={locale}>
+            <AppProviders>{children}</AppProviders>
+          </LocaleProvider>
+        </Theme>
       </body>
     </html>
   );

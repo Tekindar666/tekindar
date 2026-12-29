@@ -3,10 +3,12 @@
 import type { ReactNode } from "react";
 import { ClerkProvider } from "@clerk/nextjs";
 import { enUS, zhCN } from "@clerk/localizations";
-import { tokens } from "@meju/ui";
+import { palettes } from "@tekindar/styles";
 import { ConvexClientProvider } from "./ConvexClientProvider";
 import { Navbar } from "./Navbar";
 import { useLocale } from "./LocaleProvider";
+
+const colors = palettes.still.dark;
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const { locale } = useLocale();
@@ -15,17 +17,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
       localization={locale === "zh-CN" ? zhCN : enUS}
       appearance={{
         variables: {
-          colorBackground: tokens.color.background,
-          colorForeground: tokens.color.foreground,
-          colorInput: tokens.color.surface,
-          colorInputForeground: tokens.color.foreground,
-          colorMuted: tokens.color.navigationPill,
-          colorMutedForeground: tokens.color.muted,
-          colorBorder: tokens.color.border,
-          colorNeutral: tokens.color.foreground,
-          colorPrimary: tokens.color.foreground,
-          colorPrimaryForeground: tokens.color.background,
-          colorRing: tokens.color.muted,
+          colorBackground: colors.background,
+          colorForeground: colors.foreground,
+          colorInput: colors.background,
+          colorInputForeground: colors.foreground,
+          colorMuted: colors.hover,
+          colorMutedForeground: colors.muted,
+          colorBorder: colors.line,
+          colorNeutral: colors.foreground,
+          colorPrimary: colors.foreground,
+          colorPrimaryForeground: colors.background,
+          colorRing: colors.muted,
         },
       }}
     >

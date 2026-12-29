@@ -13,16 +13,17 @@ Also known as: number input, numeric input, quantity.
 
 ## Props
 
-| Prop          | Type                              | Default  |                         |
-| ------------- | --------------------------------- | -------- | ----------------------- |
-| `label`       | `string`                          | required |                         |
-| `value`       | `number` or `null`                | required | `null` is empty.        |
-| `onChange`    | `(value: number \| null) => void` | required |                         |
-| `hint`        | `string`                          |          | Help below the input.   |
-| `error`       | `string`                          |          | Takes the hint's place. |
-| `placeholder` | `string`                          |          |                         |
-| `disabled`    | `boolean`                         | `false`  |                         |
-| `style`       | Placement                         |          |                         |
+| Prop          | Type                              | Default  |                                            |
+| ------------- | --------------------------------- | -------- | ------------------------------------------ |
+| `label`       | `string`                          | required |                                            |
+| `value`       | `number` or `null`                | required | `null` is empty.                           |
+| `onChange`    | `(value: number \| null) => void` | required |                                            |
+| `hint`        | `string`                          |          | Help below the input.                      |
+| `error`       | `string`                          |          | Takes the hint's place.                    |
+| `placeholder` | `string`                          |          |                                            |
+| `plain`       | `boolean`                         | `false`  | Like in [TextField](../text-field/#plain). |
+| `disabled`    | `boolean`                         | `false`  |                                            |
+| `style`       | Placement                         |          |                                            |
 
 - `onChange` also gives `null` while the text isn't a number yet, like a single `-`.
 - Negative numbers and decimals are allowed. Check limits yourself and show them with `error`.

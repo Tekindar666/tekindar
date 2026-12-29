@@ -1,12 +1,20 @@
+/* As wide as Screen, so the edges line up with the page below. */
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 24px;
+  gap: var(--ts-space-lg);
   width: 100%;
-  max-width: 640px;
+  max-width: calc(var(--ts-size-screen) + 2 * var(--ts-space-lg));
   margin-inline: auto;
-  padding: 96px 32px 32px;
+  padding: var(--ts-space-xxl) var(--ts-space-lg) 0;
+}
+
+.name {
+  color: var(--ts-color-foreground);
+  font-size: var(--ts-font-size-xl);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 .menuButton,
@@ -18,37 +26,32 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
   min-width: 0;
 }
 
 .accountGroup {
   display: flex;
   align-items: center;
-  gap: 2px;
 }
 
-.accountGroup > a,
-.accountGroup > [data-fluid-nav-item] {
+/* Looks like an item of the library's Nav: a pill on hover, thinner than what you can tap. */
+.item {
   display: inline-flex;
   align-items: center;
-  padding: 3.5px 10px;
-  border-radius: 999px;
-  color: var(--language-muted);
-  font-size: 0.875rem;
+  min-height: var(--ts-size-touch);
+  padding: 0 calc(var(--ts-space-xs) * 3);
+  border: solid transparent;
+  border-width: var(--ts-space-xs) 0;
+  border-radius: var(--ts-radius-full);
+  background: transparent padding-box;
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
   text-decoration: none;
 }
 
-.accountGroup > a:hover,
-.accountGroup > a[aria-current="page"],
-.accountGroup > [data-fluid-nav-item]:hover {
-  background: var(--language-pill);
-  color: var(--language-text);
-}
-
-.accountGroup > a:focus-visible {
-  outline: 2px solid var(--language-muted);
-  outline-offset: 2px;
+.item:is(:hover, [aria-current="page"], [aria-expanded="true"]) {
+  background-color: var(--ts-color-hover);
+  color: var(--ts-color-foreground);
 }
 
 .languages {
@@ -57,22 +60,12 @@
 }
 
 .language {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 3.5px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--language-muted);
-  font: inherit;
-  font-size: 0.875rem;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: var(--ts-size-touch);
+  font-family: inherit;
   cursor: pointer;
-}
-
-.language[aria-expanded="true"],
-.language:hover {
-  background: var(--language-pill);
-  color: var(--language-text);
 }
 
 .languageOptions {
@@ -83,54 +76,22 @@
   width: 100%;
   margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 14px;
-  background: var(--language-background);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-color-background);
   list-style: none;
 }
 
-.languageOption {
-  display: block;
-  width: 100%;
-  min-height: 44px;
-  padding: 3.5px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--language-muted);
-  font: inherit;
-  font-size: 0.875rem;
-  text-align: center;
-  cursor: pointer;
-}
-
-.languageOption:hover {
-  background: var(--language-pill);
-  color: var(--language-text);
-}
-
-.language:focus-visible,
-.languageOption:focus-visible {
-  outline: 2px solid var(--language-muted);
-  outline-offset: 2px;
-}
-
-.name {
-  text-decoration: none;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-@media (max-width: 719px) {
-  .header {
-    padding: 64px 20px 32px;
+@media (min-width: 601px) {
+  /* Puts the text at the edge of the page, not the pill around it. */
+  .languages {
+    margin-right: calc(var(--ts-space-xs) * -3);
   }
 }
 
 @media (max-width: 600px) {
   .header {
     flex-wrap: wrap;
-    gap: 12px;
+    gap: calc(var(--ts-space-xs) * 3);
   }
 
   .menuButton {
@@ -139,23 +100,19 @@
     justify-content: center;
     width: 44px;
     height: 44px;
+    /* Puts the icon's lines at the edge of the page, not the button around them. */
+    margin-right: -13px;
     padding: 0;
     border: 0;
-    border-radius: 12px;
+    border-radius: var(--ts-radius-md);
     background: transparent;
-    color: var(--language-text);
+    color: var(--ts-color-foreground);
     cursor: pointer;
   }
 
   .menuButton:hover,
   .menuButton[aria-expanded="true"] {
-    background: var(--language-pill);
-  }
-
-  .menuButton:focus-visible,
-  .mobileNav a:focus-visible {
-    outline: 2px solid var(--language-muted);
-    outline-offset: 2px;
+    background: var(--ts-color-hover);
   }
 
   .controls {
@@ -163,10 +120,10 @@
     flex-basis: 100%;
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
-    padding: 12px;
-    border: 1px solid var(--language-pill);
-    border-radius: 16px;
+    gap: calc(var(--ts-space-xs) * 3);
+    padding: calc(var(--ts-space-xs) * 3);
+    border: 1px solid var(--ts-color-line);
+    border-radius: var(--ts-radius-md);
   }
 
   .controls[data-open="true"] {
@@ -180,38 +137,37 @@
   .mobileNav {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--ts-space-xs);
   }
 
   .mobileNav a {
     display: flex;
     align-items: center;
     min-height: 44px;
-    padding: 10px;
-    border-radius: 10px;
-    color: var(--language-muted);
-    font-size: 0.875rem;
+    padding: calc(var(--ts-space-xs) * 3);
+    border-radius: var(--ts-radius-md);
+    color: var(--ts-color-muted);
+    font-size: var(--ts-font-size-sm);
     text-decoration: none;
   }
 
   .mobileNav a:hover,
   .mobileNav a[aria-current="page"] {
-    background: var(--language-pill);
-    color: var(--language-text);
+    background: var(--ts-color-hover);
+    color: var(--ts-color-foreground);
   }
 
   .accountGroup {
     flex-wrap: wrap;
     justify-content: space-between;
-    padding-top: 12px;
-    border-top: 1px solid var(--language-pill);
+    padding-top: calc(var(--ts-space-xs) * 3);
+    border-top: 1px solid var(--ts-color-line);
   }
 
-  .accountGroup > a,
-  .accountGroup > [data-fluid-nav-item] {
-    min-height: 44px;
-    min-width: 0;
+  .item {
+    min-width: 44px;
     max-width: 100%;
+    min-height: 44px;
     overflow-wrap: anywhere;
   }
 }
