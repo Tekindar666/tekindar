@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "styles",
+    "slug": "styles-preview",
+    "scheme": "styles-preview",
+    "version": "0.0.0",
+    "platforms": ["ios", "android"],
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.tekindar.stylespreview",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.tekindar.stylespreview"
+    },
+    "plugins": ["expo-router"]
+  }
+}

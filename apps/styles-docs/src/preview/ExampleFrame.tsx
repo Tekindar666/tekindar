@@ -7,7 +7,7 @@ import { onThemeChange, readTheme } from "./theme";
 export function ExampleFrame({ name }: { name: string }) {
   const [theme, setTheme] = useState(readTheme);
   const content = useRef<HTMLDivElement>(null);
-  const Example = examples[`../examples/${name}.tsx`];
+  const Example = examples[name];
 
   useEffect(() => onThemeChange(() => setTheme(readTheme())), []);
 

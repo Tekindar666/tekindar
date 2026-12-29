@@ -9,7 +9,7 @@ Goes to another page. Use [Button](../../actions/button/) for anything else.
 
 Also known as: anchor, hyperlink, URL.
 
-<Preview file="src/examples/link/basic.tsx" />
+<Preview file="link/basic.tsx" />
 
 ## Props
 
@@ -27,6 +27,16 @@ import NextLink from "next/link";
 import { Link } from "@tekindar/styles";
 
 <Link href="/pantry" link={NextLink}>
+  pantry
+</Link>;
+```
+
+In Expo, pass the one from expo-router the same way. Without `link`, only links that the device can open work, like `https://` and `mailto:`.
+
+```tsx
+import { Link as RouterLink } from "expo-router";
+
+<Link href="/pantry" link={RouterLink}>
   pantry
 </Link>;
 ```

@@ -23,13 +23,13 @@ Also known as: dark mode, light mode, colors, design tokens.
 | `mode`     | `"light"`, `"dark"` or `"system"` | `"system"` | `"system"` follows the device.    |
 | `children` | React nodes                       | required   |                                   |
 
-`"system"` is pure CSS, so the page never flashes the wrong colors while it loads.
+On the web, `"system"` is pure CSS, so the page never flashes the wrong colors while it loads.
 
 ## A theme inside a theme
 
 The inner `Theme` needs both props if both should differ. It doesn't take over the outer one's.
 
-<Preview file="src/examples/theme/nested.tsx" />
+<Preview file="theme/nested.tsx" />
 
 ## Change or add a palette
 
@@ -45,3 +45,13 @@ All colors, spacing and font sizes are in `packages/styles/src/tokens.ts`. A pal
 | `danger`     | Errors and danger buttons                    |
 
 In your own CSS, inside a `Theme`, the tokens are variables: `var(--ts-color-muted)`, `var(--ts-space-md)`.
+
+In Expo there are no variables. For what isn't made with these components, like a navigation header, read the colors from `palettes`:
+
+```tsx
+import { palettes } from "@tekindar/styles";
+
+const colors = palettes.zen.dark;
+```
+
+`Theme` doesn't change the status bar. With a fixed `mode`, set it yourself with `expo-status-bar`: `<StatusBar style="light" />` for dark mode.

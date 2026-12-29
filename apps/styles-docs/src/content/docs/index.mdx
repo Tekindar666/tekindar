@@ -1,9 +1,9 @@
 ---
 title: Getting started
-description: Set up @tekindar/styles in a Next.js app in this repo.
+description: Set up @tekindar/styles in a Next.js or Expo app in this repo.
 ---
 
-`@tekindar/styles` is a small set of plain React components. Press `Ctrl K` (`Cmd K` on a Mac) to search for one.
+`@tekindar/styles` is a small set of plain React components for web and Expo. The props are the same on both. Press `Ctrl K` (`Cmd K` on a Mac) to search for one.
 
 ## Set up a Next.js app
 
@@ -41,6 +41,40 @@ description: Set up @tekindar/styles in a Next.js app in this repo.
    ```
 
 Keep `Theme` directly inside `body`. It then fills the window and removes the body's margin.
+
+## Set up an Expo app
+
+1. Add the package and `react-native-safe-area-context` to the app's `package.json`, then run `pnpm install`. The other apps in this repo show the version that fits their Expo SDK.
+
+2. In `app.json`, let the app follow the device's light or dark mode. Without this, `mode="system"` is always light:
+
+   ```json
+   "userInterfaceStyle": "automatic"
+   ```
+
+3. Wrap the app in `Theme`, in `src/app/_layout.tsx`. It fills the screen:
+
+   ```tsx
+   import { Theme } from "@tekindar/styles";
+   import { Stack } from "expo-router";
+
+   export default function RootLayout() {
+     return (
+       <Theme>
+         <Stack screenOptions={{ headerShown: false }} />
+       </Theme>
+     );
+   }
+   ```
+
+The imports are the same as on the web: Expo picks the `.native.tsx` files by itself. A few things to know:
+
+- Text always goes inside a component that takes text, like `Text`, `Heading` or `Button`. Loose text in a `Stack` crashes the app.
+- There is no hover on phones. What you press dims instead.
+- [Nav](./navigation/nav/) is web only. Use the app's own tabs.
+- To use the web version in an [Expo DOM component](https://docs.expo.dev/guides/dom-components/), copy `metro.config.js` from `apps/styles-preview`. Without it, the webview gets two versions of React and hooks break.
+
+To see the components on a phone, start [styles-preview](https://github.com/Tekindar666/tekindar/tree/main/apps/styles-preview).
 
 ## Write a page
 

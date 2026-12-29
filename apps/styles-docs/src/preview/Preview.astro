@@ -3,20 +3,20 @@ import { Code } from "@astrojs/starlight/components";
 import { choices } from "./theme";
 
 type Props = {
-  /** From the app's root: src/examples/button/variants.tsx */
+  /** In packages/styles/examples: button/variants.tsx */
   file: string;
 };
 
 const { file } = Astro.props;
-const sources = import.meta.glob<string>("../examples/**/*.tsx", {
+const sources = import.meta.glob<string>("../../../../packages/styles/examples/**/*.tsx", {
   eager: true,
   query: "?raw",
   import: "default",
 });
-const source = sources[file.replace("src/", "../")];
+const source = sources[`../../../../packages/styles/examples/${file}`];
 if (!source) throw new Error(`Preview: ${file} doesn't exist`);
 
-const name = file.replace("src/examples/", "").replace(".tsx", "");
+const name = file.replace(".tsx", "");
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 ---
 

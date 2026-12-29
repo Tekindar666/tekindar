@@ -55,14 +55,17 @@ export const space = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 56 };
 export type Space = keyof typeof space;
 
 export const fontSize = { sm: 14, md: 16, lg: 18, xl: 20 };
-export const fontWeight = { regular: 400, semibold: 600 };
+export const fontWeight = { regular: 400, semibold: 600 } as const;
 export const lineHeight = { heading: 1.3, body: 1.6 };
 export const fontFamily = { body: "system-ui, sans-serif" };
 
 export const radius = { sm: 4, full: 999 };
 
-/** touch: smallest height of anything you tap. control: checkbox and switch. screen: page width. */
-export const size = { touch: 40, control: 20, screen: 560 };
+/**
+ * touch: smallest height of anything you tap, touchNative on phones. control: checkbox and switch.
+ * screen: page width.
+ */
+export const size = { touch: 40, touchNative: 44, control: 20, screen: 560 };
 
 export const opacity = { pressed: 0.72, disabled: 0.5 };
 export const duration = { fast: 150, slide: 200 };

@@ -9,7 +9,7 @@ The links to an app's main pages, with a pill that slides to the one you point a
 
 Also known as: navbar, navigation bar, menu bar.
 
-<Preview file="src/examples/nav/basic.tsx" />
+<Preview file="nav/basic.web.tsx" />
 
 ## Props
 
@@ -42,3 +42,7 @@ export function AppNav() {
 ```
 
 `current` has to match an `href` exactly. To keep "recipes" marked on `/recipe/42`, pass `/recipe` there.
+
+## In Expo
+
+Nav throws an error there. Use the app's own tabs, like [`Tabs` from expo-router](https://docs.expo.dev/router/advanced/tabs/).
