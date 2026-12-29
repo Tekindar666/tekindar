@@ -2,9 +2,9 @@
 import { ExampleFrame } from "@/preview/ExampleFrame";
 
 export function getStaticPaths() {
-  return Object.keys(import.meta.glob("../../examples/**/*.tsx")).map((path) => ({
-    params: { name: path.replace("../../examples/", "").replace(".tsx", "") },
-  }));
+  return Object.keys(import.meta.glob("../../../../../packages/styles/examples/**/*.tsx")).map(
+    (path) => ({ params: { name: path.replace(/^.*\/examples\/|\.tsx$/g, "") } }),
+  );
 }
 
 const { name } = Astro.params;

@@ -3,7 +3,7 @@
 The docs site for [@tekindar/styles](../../packages/styles/), made with Astro Starlight.
 
 - `src/content/docs/`: the pages. The folders are the groups in the sidebar.
-- `src/examples/`: the example components. `<Preview file="src/examples/button/variants.tsx" />` shows one with its code.
+- `<Preview file="button/variants.tsx" />` shows an example with its code. The examples are in [packages/styles/examples](../../packages/styles/examples/), shared with [styles-preview](../styles-preview/).
 - `src/preview/`: how that works. Each preview is an iframe of its own small page, so the site's styles can't reach it. The palette and mode are kept in the browser's `localStorage`.
 
 Needs Node 22.23.4 or newer. From the root:

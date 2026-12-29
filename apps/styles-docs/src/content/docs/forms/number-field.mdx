@@ -9,7 +9,7 @@ An input for a number.
 
 Also known as: number input, numeric input, quantity.
 
-<Preview file="src/examples/number-field/basic.tsx" />
+<Preview file="number-field/basic.tsx" />
 
 ## Props
 
@@ -26,3 +26,4 @@ Also known as: number input, numeric input, quantity.
 
 - `onChange` also gives `null` while the text isn't a number yet, like a single `-`.
 - Negative numbers and decimals are allowed. Check limits yourself and show them with `error`.
+- In Expo, decimals need a dot. `1,5` gives `null`.

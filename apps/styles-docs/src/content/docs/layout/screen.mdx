@@ -9,7 +9,7 @@ A page with a title, in a centered column.
 
 Also known as: page, container, layout.
 
-<Preview file="src/examples/screen/basic.tsx" />
+<Preview file="screen/basic.tsx" />
 
 ## Props
 
@@ -19,3 +19,5 @@ Also known as: page, container, layout.
 | `children` | React nodes | required | Placed below each other with a gap. |
 
 Use one per page.
+
+In Expo, a Screen also scrolls, stays clear of the notch and the home bar, and keeps the field you type in above the keyboard. It fills the space around it, so don't put one inside a `ScrollView`.

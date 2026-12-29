@@ -14,5 +14,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "vitest.config.mts"]
+  "include": ["src", "examples", "vitest.config.mts"],
+  "exclude": ["**/*.native.*"]
 }

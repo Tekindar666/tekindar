@@ -11,8 +11,9 @@ The Turborepo, pnpm, Next.js, Expo, and Convex monorepo for most of my deployed 
 
 ## Packages
 
-- [@tekindar/styles](packages/styles/): UI components for my apps
+- [@tekindar/styles](packages/styles/): UI components for my apps, on the web and in Expo
 - [styles-docs](apps/styles-docs/): the docs site for those components, with live previews
+- [styles-preview](apps/styles-preview/): an app to look at them on a phone
 
 ## Docs
 
