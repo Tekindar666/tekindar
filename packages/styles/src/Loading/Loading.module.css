@@ -1,0 +1,17 @@
+.loading {
+  display: block;
+  color: var(--ts-color-muted);
+  animation: pulse 700ms ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: var(--ts-opacity-disabled);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+}

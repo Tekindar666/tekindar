@@ -1,10 +1,9 @@
-import { useEffect, useState } from "react";
 import { Animated, StyleSheet, Text as NativeText } from "react-native";
 import { font } from "../font";
 import { Tap } from "../Tap/Tap";
 import { useTheme } from "../Theme/Theme";
 import { opacity } from "../tokens";
-import { useReducedMotion } from "../useReducedMotion";
+import { usePulse } from "../usePulse";
 import type { ButtonProps } from "./Button.types";
 
 export function Button({
@@ -17,7 +16,7 @@ export function Button({
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const pulse = usePulse(loading);
+  const pulse = usePulse(loading, opacity.disabled);
   const color = {
     default: colors.foreground,
     quiet: colors.muted,
@@ -42,30 +41,6 @@ export function Button({
       </Animated.View>
     </Tap>
   );
-}
-
-function usePulse(on: boolean) {
-  const reducedMotion = useReducedMotion();
-  const [value] = useState(() => new Animated.Value(opacity.disabled));
-
-  useEffect(() => {
-    if (!on || reducedMotion) return undefined;
-    value.setValue(1);
-    const pulse = Animated.loop(
-      Animated.sequence(
-        [opacity.disabled, 1].map((toValue) =>
-          Animated.timing(value, { toValue, duration: 700, useNativeDriver: true }),
-        ),
-      ),
-    );
-    pulse.start();
-    return () => {
-      pulse.stop();
-      value.setValue(opacity.disabled);
-    };
-  }, [on, reducedMotion, value]);
-
-  return value;
 }
 
 const styles = StyleSheet.create({

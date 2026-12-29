@@ -1,0 +1,34 @@
+---
+title: toast
+description: A short message at the bottom of the screen that goes away by itself.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+A short message at the bottom of the screen that goes away by itself.
+
+Also known as: snackbar, notification, flash message.
+
+<Preview file="toast/basic.tsx" />
+
+It's a function, not a component. Call it from anywhere in the browser or the app, also outside React:
+
+```tsx
+import { toast } from "@tekindar/styles";
+
+toast("Saved the recipe");
+```
+
+There is nothing to set up: the outermost [Theme](../../theming/) shows it.
+
+## Arguments
+
+| Argument  | Type     |                                  |
+| --------- | -------- | -------------------------------- |
+| `message` | `string` | Short, it's gone in 2.5 seconds. |
+
+- There is one at a time. A new one takes the old one's place.
+- It's also visible while a [Dialog](../dialog/) is open.
+- It's easy to miss, so don't use it for errors. Show those where they happened, like with `error` on a field.
+- In Next.js, call it in the browser. In a server action it does nothing useful: return something, and call it with the result.
+- In Expo on iOS, a screen with `presentation: "modal"` covers it.

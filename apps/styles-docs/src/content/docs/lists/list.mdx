@@ -1,0 +1,22 @@
+---
+title: List
+description: Rows with a thin line between them.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Rows with a thin line between them.
+
+Also known as: table, rows, list view.
+
+<Preview file="list/basic.tsx" />
+
+## Props
+
+| Prop       | Type        | Default  |                                 |
+| ---------- | ----------- | -------- | ------------------------------- |
+| `children` | React nodes | required | [ListItem](../list-item/) rows. |
+| `style`    | Placement   |          |                                 |
+
+- When there is nothing to list, show an [EmptyState](../empty-state/) instead.
+- In Expo, a List shows all its rows at once and doesn't scroll by itself, [Screen](../../layout/screen/) does that. For hundreds of rows, put ListItems in a `FlatList`. Every row then has a line above it, also the first.

@@ -4,7 +4,7 @@ import { opacity, size, space } from "../tokens";
 
 type Props = Omit<PressableProps, "style"> & { style?: Placement };
 
-/** Internal: what Button, Toggle and Checkbox share. High enough to tap, and dims while pressed. */
+/** Internal: what Button, Toggle, Checkbox and Choice share. High enough to tap, and dims while pressed. */
 export function Tap({ style, ...pressable }: Props) {
   // Given a width, the text is centered in it, like a <button>.
   const fills = style?.width !== undefined || style?.flex !== undefined;

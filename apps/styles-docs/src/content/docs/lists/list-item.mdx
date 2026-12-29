@@ -1,0 +1,40 @@
+---
+title: ListItem
+description: One row of a List. It can go to a page or do something when pressed.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+One row of a [List](../list/). It can go to a page or do something when pressed.
+
+Also known as: row, cell, list row.
+
+<Preview file="list-item/pressable.tsx" />
+
+## Props
+
+| Prop       | Type                        | Default  |                                                      |
+| ---------- | --------------------------- | -------- | ---------------------------------------------------- |
+| `title`    | `string`                    | required |                                                      |
+| `detail`   | `string`                    |          | A quieter second line.                               |
+| `href`     | `string`                    |          | Where the row goes.                                  |
+| `link`     | The router's link component |          | Without it, the browser loads the whole page again.  |
+| `onPress`  | `() => void`                |          | What the row does. Not together with `href`.         |
+| `children` | React nodes                 |          | At the end of the row, like a Tag, Button or Toggle. |
+
+A Button or Toggle in a row that can be pressed works by itself: it doesn't press the row.
+
+## Rows that go to a page
+
+Pass the router's link component, like with [Link](../../text/link/):
+
+```tsx
+import NextLink from "next/link";
+import { List, ListItem } from "@tekindar/styles";
+
+<List>
+  <ListItem title="Miso soup" href="/recipe/1" link={NextLink} />
+</List>;
+```
+
+In Expo it's the `Link` from expo-router. Another router's has to support `asChild`.

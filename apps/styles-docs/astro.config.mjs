@@ -19,6 +19,8 @@ export default defineConfig({
         group("Text", "text"),
         group("Actions", "actions"),
         group("Forms", "forms"),
+        group("Lists", "lists"),
+        group("Feedback", "feedback"),
         group("Navigation", "navigation"),
       ],
     }),

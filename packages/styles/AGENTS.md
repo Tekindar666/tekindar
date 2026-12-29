@@ -15,8 +15,9 @@ Read `README.md` for how the files are organized. The rules below keep the compo
 - Imports between files have no extension (`./Button.types`), so Expo's bundler can pick `.native` files. Never import a `.native` file by its full name.
 - No runtime dependencies besides React, and in Expo `react-native` and `react-native-safe-area-context`. Start from what the platform has, like a real `<select>` or the iOS action sheet.
 - A file that only Expo uses ends in `.native.ts` or `.native.tsx`, also when there is no web version of it.
-- `"use client"` only in files with state, effects or event handlers.
+- `"use client"` only in files with state, effects or event handlers. Leave it out where a page on the server may pass `link`, like in ListItem: Next.js can't pass `next/link` to a client component.
 - In code that runs in Expo, don't use `toSorted`, even though the linter suggests it: Expo Go's JavaScript engine doesn't have it. Types, tests and `expo export` don't catch that, only a phone does.
+- What covers the whole page, like Dialog, renders its own `<Toasts />` on top.
 - A router's link component comes in through a `link` prop. Don't import Next.js or expo-router.
 
 ## Looks

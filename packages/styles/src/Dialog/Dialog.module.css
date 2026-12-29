@@ -1,0 +1,33 @@
+.dialog {
+  box-sizing: border-box;
+  width: min(var(--ts-size-dialog), calc(100% - 2 * var(--ts-space-lg)));
+  max-height: calc(100% - 2 * var(--ts-space-lg));
+  padding: var(--ts-space-lg);
+  border: 1px solid var(--ts-color-line);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-color-background);
+  color: var(--ts-color-foreground);
+  overscroll-behavior: contain;
+}
+
+/* The overflow makes overscroll-behavior work here: the page behind doesn't scroll. */
+.dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / var(--ts-opacity-backdrop));
+}
+
+.text {
+  margin: var(--ts-space-sm) 0 0;
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: var(--ts-space-lg);
+  margin-top: var(--ts-space-lg);
+}

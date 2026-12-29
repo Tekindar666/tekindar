@@ -1,0 +1,12 @@
+.tag {
+  width: fit-content;
+  color: var(--ts-color-muted);
+  font-size: var(--ts-font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+/* The text after the slash is what screen readers say: nothing. */
+.tag::before {
+  content: "#";
+  content: "#" / "";
+}

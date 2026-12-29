@@ -1,0 +1,63 @@
+.list {
+  box-sizing: border-box;
+  min-width: 160px;
+  padding: var(--ts-space-xs) var(--ts-space-md);
+  border: 1px solid var(--ts-color-line);
+  border-radius: var(--ts-radius-md);
+  background: var(--ts-color-background);
+  color: var(--ts-color-foreground);
+}
+
+/* Below the button, or on another side of it where there is no room. */
+@supports (position-area: block-end) {
+  .list {
+    inset: auto;
+    max-width: calc(100vw - 2 * var(--ts-space-sm));
+    margin: 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}
+
+/* Browsers from before 2026 may not know that, and get it at the bottom of the window. */
+@supports not (position-area: block-end) {
+  .list {
+    inset: auto 0 0;
+    width: auto;
+    margin: var(--ts-space-md);
+  }
+}
+
+.item {
+  display: block;
+  width: 100%;
+  min-height: var(--ts-size-touch);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ts-radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--ts-font-size-sm);
+  text-align: start;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.item[data-danger="true"] {
+  color: var(--ts-color-danger);
+}
+
+.item:active {
+  opacity: var(--ts-opacity-pressed);
+}
+
+@media (hover: hover) {
+  .item:hover {
+    text-decoration: underline;
+  }
+}

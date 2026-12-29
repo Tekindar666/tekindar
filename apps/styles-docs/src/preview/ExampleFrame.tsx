@@ -8,6 +8,8 @@ export function ExampleFrame({ name }: { name: string }) {
   const [theme, setTheme] = useState(readTheme);
   const content = useRef<HTMLDivElement>(null);
   const Example = examples[name];
+  // The frame is as high as its content, which is too low for what opens over the page.
+  const minHeight = /^(dialog|menu|toast)\//.test(name) ? 280 : undefined;
 
   useEffect(() => onThemeChange(() => setTheme(readTheme())), []);
 
@@ -22,7 +24,7 @@ export function ExampleFrame({ name }: { name: string }) {
 
   return (
     <Theme {...theme}>
-      <div ref={content} style={{ boxSizing: "border-box", padding: 24 }}>
+      <div ref={content} style={{ boxSizing: "border-box", padding: 24, minHeight }}>
         {Example && <Example />}
       </div>
     </Theme>

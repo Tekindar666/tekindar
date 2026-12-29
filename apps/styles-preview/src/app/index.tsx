@@ -1,4 +1,4 @@
-import { Link, Screen, Stack, Text, TextField } from "@tekindar/styles";
+import { EmptyState, Link, List, ListItem, Screen, Text, TextField } from "@tekindar/styles";
 import { Link as RouterLink } from "expo-router";
 import { useState } from "react";
 import { docsUrl } from "../docs";
@@ -19,14 +19,12 @@ export default function ComponentList() {
         value={search}
         onChange={setSearch}
       />
-      <Stack gap="xs">
+      <List>
         {found.map(({ slug, title }) => (
-          <Link key={slug} href={`/${slug}`} link={RouterLink}>
-            {title}
-          </Link>
+          <ListItem key={slug} title={title} href={`/${slug}`} link={RouterLink} />
         ))}
-        {found.length === 0 && <Text muted>Nothing found.</Text>}
-      </Stack>
+      </List>
+      {found.length === 0 && <EmptyState title="Nothing found" />}
       <Text size="sm" muted>
         Props are in the <Link href={docsUrl()}>docs</Link>.
       </Text>

@@ -1,0 +1,24 @@
+---
+title: Choice
+description: Picks one of a few options that are all visible.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Picks one of a few options that are all visible.
+
+Also known as: radio buttons, radio group, segmented control, tabs.
+
+<Preview file="choice/basic.tsx" />
+
+## Props
+
+| Prop       | Type                                 | Default  |                                    |
+| ---------- | ------------------------------------ | -------- | ---------------------------------- |
+| `label`    | `string`                             | required |                                    |
+| `value`    | One of the option values, or `null`  | required | `null` when nothing is picked yet. |
+| `onChange` | `(value) => void`                    | required | Never gives `null`.                |
+| `options`  | `{ value: string; label: string }[]` | required |                                    |
+| `style`    | Placement                            |          |                                    |
+
+The options continue on a new line when they don't fit. For more than about five, use [Select](../select/), which has the same props. For a single thing that is on or off, use [Toggle](../../actions/toggle/).

@@ -1,0 +1,29 @@
+---
+title: Dialog
+description: Asks to confirm something before it happens.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Asks to confirm something before it happens.
+
+Also known as: modal, popup, alert, confirm, confirmation.
+
+<Preview file="dialog/remove.tsx" />
+
+## Props
+
+| Prop          | Type         | Default    |                                                   |
+| ------------- | ------------ | ---------- | ------------------------------------------------- |
+| `title`       | `string`     | required   | The question.                                     |
+| `children`    | React nodes  |            | Text, like in [Text](../../text/text/).           |
+| `confirm`     | `string`     | required   | The text of the button that calls `onConfirm`.    |
+| `cancelLabel` | `string`     | `"Cancel"` | The text of the button that calls `onCancel`.     |
+| `danger`      | `boolean`    | `false`    | For things like deleting. Focus starts on cancel. |
+| `onConfirm`   | `() => void` | required   |                                                   |
+| `onCancel`    | `() => void` | required   | Also runs on Esc, and on Android's back button.   |
+
+- It's open for as long as you render it. Stop rendering it in both `onConfirm` and `onCancel`.
+- Name the action on the button: "Remove", not "OK".
+- A click outside doesn't close it.
+- In Expo, screen readers start at the title, also with `danger`.

@@ -59,13 +59,22 @@ export const fontWeight = { regular: 400, semibold: 600 } as const;
 export const lineHeight = { heading: 1.3, body: 1.6 };
 export const fontFamily = { body: "system-ui, sans-serif" };
 
-export const radius = { sm: 4, full: 999 };
+export const radius = { sm: 4, md: 12, full: 999 };
 
 /**
  * touch: smallest height of anything you tap, touchNative on phones. control: checkbox and switch.
- * screen: page width.
+ * row: smallest height of a ListItem. dialog and screen: their widest width.
  */
-export const size = { touch: 40, touchNative: 44, control: 20, screen: 560 };
+export const size = {
+  touch: 40,
+  touchNative: 44,
+  control: 20,
+  row: 52,
+  dialog: 360,
+  screen: 560,
+};
 
-export const opacity = { pressed: 0.72, disabled: 0.5 };
-export const duration = { fast: 150, slide: 200 };
+/** backdrop: how dark the page behind a Dialog gets. */
+export const opacity = { pressed: 0.72, disabled: 0.5, backdrop: 0.5 };
+/** toast: how long one stays. */
+export const duration = { fast: 150, slide: 200, toast: 2500 };

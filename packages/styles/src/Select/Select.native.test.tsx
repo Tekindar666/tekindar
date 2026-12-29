@@ -31,6 +31,18 @@ test.each([
   expect(onChange.mock.calls).toEqual(calls);
 });
 
+test("cancelLabel replaces Cancel in the action sheet", async () => {
+  const show = jest
+    .spyOn(ActionSheetIOS, "showActionSheetWithOptions")
+    .mockImplementation(() => {});
+  await render(
+    <Select label="Place" value={null} cancelLabel="取消" onChange={() => {}} options={options} />,
+    { wrapper: Theme },
+  );
+  await userEvent.press(screen.getByRole("combobox", { name: "Place" }));
+  expect(show.mock.calls[0]?.[0].options).toEqual(["Fridge", "Shelf", "取消"]);
+});
+
 test("on Android, picks from a list", async () => {
   jest.replaceProperty(Platform, "OS", "android");
   const onChange = jest.fn();

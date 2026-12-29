@@ -1,18 +1,8 @@
-import { useState } from "react";
-import {
-  ActionSheetIOS,
-  Modal,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text as NativeText,
-  View,
-} from "react-native";
+import { Pressable, StyleSheet, Text as NativeText, View } from "react-native";
 import { Field } from "../Field/Field";
 import { font } from "../font";
-import { Screen } from "../Screen/Screen";
+import { useSheet } from "../Sheet/Sheet";
 import { useTheme } from "../Theme/Theme";
-import { Toggle } from "../Toggle/Toggle";
 import { size, space } from "../tokens";
 import type { SelectProps } from "./Select.types";
 
@@ -21,30 +11,22 @@ export function Select<Value extends string>({
   onChange,
   options,
   placeholder,
+  cancelLabel,
   ...field
 }: SelectProps<Value>) {
-  const { colors, scheme } = useTheme();
-  const [isListOpen, setIsListOpen] = useState(false);
+  const { colors } = useTheme();
   const picked = options.find((option) => option.value === value);
-
-  function pick(option: { value: Value } | undefined) {
-    setIsListOpen(false);
-    if (option && option.value !== value) onChange(option.value);
-  }
-
-  function open() {
-    if (Platform.OS !== "ios") return setIsListOpen(true);
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title: field.label,
-        options: [...options.map((option) => option.label), "Cancel"],
-        cancelButtonIndex: options.length,
-        tintColor: colors.foreground,
-        userInterfaceStyle: scheme,
+  const { open, list } = useSheet({
+    title: field.label,
+    cancelLabel,
+    items: options.map((option) => ({
+      label: option.label,
+      selected: option === picked,
+      onPress: () => {
+        if (option !== picked) onChange(option.value);
       },
-      (index) => pick(options[index]),
-    );
-  }
+    })),
+  });
 
   return (
     <Field {...field}>
@@ -66,26 +48,7 @@ export function Select<Value extends string>({
             </NativeText>
             <View style={[styles.arrow, { borderColor: colors.muted }]} />
           </Pressable>
-          {/* Android has no action sheet. */}
-          <Modal
-            visible={isListOpen}
-            animationType="slide"
-            onRequestClose={() => setIsListOpen(false)}
-          >
-            <View style={[styles.list, { backgroundColor: colors.background }]}>
-              <Screen title={field.label}>
-                {options.map((option) => (
-                  <Toggle
-                    key={option.value}
-                    on={option.value === value}
-                    onChange={() => pick(option)}
-                  >
-                    {option.label}
-                  </Toggle>
-                ))}
-              </Screen>
-            </View>
-          </Modal>
+          {list}
         </>
       )}
     </Field>
@@ -110,5 +73,4 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1.5,
     transform: [{ rotate: "45deg" }],
   },
-  list: { flex: 1 },
 });

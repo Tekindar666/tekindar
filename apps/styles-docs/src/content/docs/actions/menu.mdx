@@ -1,0 +1,26 @@
+---
+title: Menu
+description: A button that opens a short list of actions.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+A button that opens a short list of actions.
+
+Also known as: dropdown menu, context menu, action sheet, overflow menu, more.
+
+<Preview file="menu/basic.tsx" />
+
+## Props
+
+| Prop          | Type                                                         | Default    |                                        |
+| ------------- | ------------------------------------------------------------ | ---------- | -------------------------------------- |
+| `label`       | `string`                                                     | required   | The text of the button.                |
+| `items`       | `{ label: string; onPress: () => void; danger?: boolean }[]` | required   | Each `label` only once.                |
+| `cancelLabel` | `string`                                                     | `"Cancel"` | The last button of the list, only iOS. |
+| `style`       | Placement                                                    |            |                                        |
+
+- It closes before `onPress` runs, so an item can open a [Dialog](../../feedback/dialog/).
+- To pick a value, use [Select](../../forms/select/) or [Choice](../../forms/choice/). To go to pages, use [Nav](../../navigation/nav/).
+- On the web, the list opens next to the button. Browsers from before 2026 may show it at the bottom of the window.
+- In Expo, iOS shows its action sheet and Android a full-screen list, with `label` as the title.

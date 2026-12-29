@@ -1,0 +1,7 @@
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--ts-space-xl) 0;
+  text-align: center;
+}

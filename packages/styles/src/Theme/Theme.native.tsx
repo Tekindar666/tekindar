@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo } from "react";
 import { useColorScheme, View } from "react-native";
+import { Toasts } from "../toast/toast";
 import { palettes, type ColorScheme, type Palette } from "../tokens";
 import type { ThemeProps } from "./Theme.types";
 
@@ -20,6 +21,7 @@ export function Theme({ palette = "zen", mode = "system", children }: ThemeProps
     <ThemeContext value={theme}>
       <View style={[{ backgroundColor: theme.colors.background }, isOutermost && { flex: 1 }]}>
         {children}
+        {isOutermost && <Toasts colors={theme.colors} />}
       </View>
     </ThemeContext>
   );

@@ -1,0 +1,21 @@
+---
+title: EmptyState
+description: What to show when there is nothing to list yet.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+What to show when there is nothing to list yet.
+
+Also known as: blank state, no results, nothing found, placeholder.
+
+<Preview file="empty-state/basic.tsx" />
+
+## Props
+
+| Prop     | Type        | Default  |                      |
+| -------- | ----------- | -------- | -------------------- |
+| `title`  | `string`    | required |                      |
+| `hint`   | `string`    |          | What to do about it. |
+| `action` | React nodes |          | Usually a Button.    |
+| `style`  | Placement   |          |                      |

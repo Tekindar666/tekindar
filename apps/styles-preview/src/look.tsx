@@ -1,10 +1,12 @@
-import { palettes, Stack, Theme, Toggle, type Mode, type Palette } from "@tekindar/styles";
+import { Choice, palettes, Stack, Theme, type Mode, type Palette } from "@tekindar/styles";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { useColorScheme } from "react-native";
 
 type Look = { palette: Palette; mode: Mode; version: "native" | "web" };
-const paletteNames = Object.keys(palettes).filter((name): name is Palette => name in palettes);
+const paletteOptions = Object.keys(palettes)
+  .filter((name): name is Palette => name in palettes)
+  .map((name) => ({ value: name, label: name }));
 const statusBar = { system: "auto", light: "dark", dark: "light" } as const;
 
 type LookState = { look: Look; change: (part: Partial<Look>) => void };
@@ -38,37 +40,23 @@ export function useColors() {
   return palettes[palette][mode === "system" ? device : mode];
 }
 
-export function Choice<Value extends string>({
-  options,
-  value,
-  onChange,
-}: {
-  options: readonly Value[];
-  value: Value;
-  onChange: (value: Value) => void;
-}) {
-  return (
-    <Stack direction="row">
-      {options.map((option) => (
-        <Toggle key={option} on={option === value} onChange={() => onChange(option)}>
-          {option}
-        </Toggle>
-      ))}
-    </Stack>
-  );
-}
-
 export function LookChoices() {
   const { look, change } = useLook();
   return (
     <Stack direction="row" justify="between" gap="xs" wrap>
       <Choice
-        options={paletteNames}
+        label="Palette"
+        options={paletteOptions}
         value={look.palette}
         onChange={(palette) => change({ palette })}
       />
       <Choice
-        options={["system", "light", "dark"]}
+        label="Mode"
+        options={[
+          { value: "system", label: "system" },
+          { value: "light", label: "light" },
+          { value: "dark", label: "dark" },
+        ]}
         value={look.mode}
         onChange={(mode) => change({ mode })}
       />

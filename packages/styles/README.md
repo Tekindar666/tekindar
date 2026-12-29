@@ -31,7 +31,7 @@ export function Pantry() {
 }
 ```
 
-On the web this needs a browser from mid-2024 or newer, because the colors use CSS `light-dark()`.
+On the web this needs a browser from mid-2024 or newer, because the colors use CSS `light-dark()`. Menu opens next to its button in browsers that know CSS `position-area` (from 2024 to early 2026, depending on the browser), and at the bottom of the window in older ones.
 
 ## Files
 
@@ -43,8 +43,10 @@ On the web this needs a browser from mid-2024 or newer, because the colors use C
   - `Button.native.tsx`: the Expo version, with its looks at the bottom
 - `examples/button/`, and a folder like it for each component: the examples in the docs site and in styles-preview. One that ends in `.web.tsx` only runs on the web.
 - `src/Theme/variables.ts`: turns the tokens into CSS variables. `space.md` becomes `--ts-space-md`. The Expo versions read the tokens directly, and get the colors from `useTheme` in `Theme.native.tsx`.
-- `src/Field/`: the label, hint, error and input line that TextField, NumberField and Select share. Not exported.
-- `src/Tap/`: the touch area that Button, Toggle and Checkbox share in Expo. Not exported.
+- `src/Field/`: the label, hint, error and input line that TextField, NumberField and Select share. On the web, Choice uses its CSS for the label. Not exported.
+- `src/Tap/`: the touch area that Button, Toggle, Checkbox and Choice share in Expo. Not exported.
+- `src/Sheet/`: the list that Select and Menu open in Expo: the iOS action sheet, or a full-screen list on Android. Not exported.
+- `src/toast/`: `toast()`, and `Toasts`, the place where messages show up. The outermost `Theme` has one, and an open `Dialog` has its own on top, because it covers and disables the page. `store.ts` keeps the current message, for both the web and Expo.
 - `src/placement.types.ts`: what `style` accepts.
 
 The web tests run in Vitest. The Expo ones (`*.native.test.tsx`) run in Jest, because React Native only supports that.

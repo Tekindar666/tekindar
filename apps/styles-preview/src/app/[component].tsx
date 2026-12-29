@@ -1,10 +1,10 @@
-import { Heading, Link, Screen, Stack, Text } from "@tekindar/styles";
+import { Choice, Heading, Link, Screen, Stack, Text } from "@tekindar/styles";
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { Code } from "../code";
 import { docsUrl } from "../docs";
 import { components, examples } from "../examples";
-import { Choice, LookChoices, useLook } from "../look";
+import { LookChoices, useLook } from "../look";
 import WebExample from "../web-example";
 
 export default function ComponentScreen() {
@@ -16,7 +16,11 @@ export default function ComponentScreen() {
     <Screen title={component?.title ?? "Not found"}>
       <LookChoices />
       <Choice
-        options={["native", "web"]}
+        label="Version"
+        options={[
+          { value: "native", label: "native" },
+          { value: "web", label: "web" },
+        ]}
         value={look.version}
         onChange={(version) => change({ version })}
       />

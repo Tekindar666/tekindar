@@ -1,0 +1,22 @@
+---
+title: Tag
+description: A small label with a # in front, like a recipe's category.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+A small label with a # in front, like a recipe's category.
+
+Also known as: badge, label, chip, pill.
+
+<Preview file="tag/basic.tsx" />
+
+## Props
+
+| Prop       | Type      | Default  |                |
+| ---------- | --------- | -------- | -------------- |
+| `children` | `string`  | required | Without the #. |
+| `style`    | Placement |          |                |
+
+- Screen readers only say the text, not the #.
+- It can't be pressed. To filter by a tag, use [Toggle](../../actions/toggle/).

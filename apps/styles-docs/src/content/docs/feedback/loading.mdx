@@ -1,0 +1,22 @@
+---
+title: Loading
+description: Text that pulses until something has loaded.
+---
+
+import Preview from "@/preview/Preview.astro";
+
+Text that pulses until something has loaded.
+
+Also known as: spinner, loader, progress, skeleton.
+
+<Preview file="loading/basic.tsx" />
+
+## Props
+
+| Prop    | Type      | Default     |     |
+| ------- | --------- | ----------- | --- |
+| `label` | `string`  | `"Loading"` |     |
+| `style` | Placement |             |     |
+
+- Screen readers read it out when they're done with what they're saying.
+- While a button's action runs, use `loading` on the [Button](../../actions/button/) instead.

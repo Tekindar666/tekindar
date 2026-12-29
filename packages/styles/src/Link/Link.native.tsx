@@ -1,18 +1,11 @@
 import { useContext, useState, type ElementType } from "react";
-import { Linking, StyleSheet, Text as NativeText, View } from "react-native";
+import { StyleSheet, Text as NativeText, View } from "react-native";
 import { font } from "../font";
 import { InsideText } from "../Text/Text";
 import { useTheme } from "../Theme/Theme";
 import { fontSize, lineHeight, opacity, size } from "../tokens";
 import type { LinkProps } from "./Link.types";
-
-function open(href: string) {
-  Linking.openURL(href).catch(() => {
-    console.warn(
-      `Can't open "${href}". For a page of the app, pass the router's Link as \`link\`.`,
-    );
-  });
-}
+import { openHref } from "./openHref";
 
 export function Link({ href, link, children, style }: LinkProps) {
   const { colors } = useTheme();
@@ -22,7 +15,7 @@ export function Link({ href, link, children, style }: LinkProps) {
   const Anchor: ElementType = link ?? NativeText;
   const anchor = (
     <Anchor
-      {...(link ? { href } : { onPress: () => open(href) })}
+      {...(link ? { href } : { onPress: () => openHref(href) })}
       accessibilityRole="link"
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}

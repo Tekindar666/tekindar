@@ -23,6 +23,8 @@ Also known as: dark mode, light mode, colors, design tokens.
 | `mode`     | `"light"`, `"dark"` or `"system"` | `"system"` | `"system"` follows the device.    |
 | `children` | React nodes                       | required   |                                   |
 
+The outermost `Theme` also shows the [toasts](../feedback/toast/).
+
 On the web, `"system"` is pure CSS, so the page never flashes the wrong colors while it loads.
 
 ## A theme inside a theme
@@ -35,14 +37,14 @@ The inner `Theme` needs both props if both should differ. It doesn't take over t
 
 All colors, spacing and font sizes are in `packages/styles/src/tokens.ts`. A palette is one object there, with six colors for light and six for dark. Add yours to `palettes`, and `palette="yours"` works everywhere, also in the previews on this site.
 
-| Color        | Used for                                     |
-| ------------ | -------------------------------------------- |
-| `background` | The page                                     |
-| `foreground` | Text                                         |
-| `muted`      | Quieter text, input lines, the focus outline |
-| `line`       | Divider                                      |
-| `hover`      | The pill in Nav                              |
-| `danger`     | Errors and danger buttons                    |
+| Color        | Used for                                        |
+| ------------ | ----------------------------------------------- |
+| `background` | The page                                        |
+| `foreground` | Text                                            |
+| `muted`      | Quieter text, input lines, the focus outline    |
+| `line`       | Divider, and the lines in List, Dialog and Menu |
+| `hover`      | The pill in Nav                                 |
+| `danger`     | Errors and danger buttons                       |
 
 In your own CSS, inside a `Theme`, the tokens are variables: `var(--ts-color-muted)`, `var(--ts-space-md)`.
 
